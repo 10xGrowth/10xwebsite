@@ -1,26 +1,35 @@
-import { motion } from "framer-motion";
-import { useState } from "react";
-import { Facebook, Twitter, Linkedin, Instagram, ArrowUpRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
+import { Facebook, Twitter, Linkedin, Instagram, ArrowUpRight, X } from "lucide-react";
 
 import logoPng from "@/assets/logo.png";
 
 export function Footer() {
   const [isHovered, setIsHovered] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   return (
-    <footer 
+    <footer
       className="fixed bottom-0 left-0 right-0 z-40 flex justify-center pointer-events-none"
     >
       <motion.div
+        onClick={() => setIsHovered(!isHovered)}
         onHoverStart={() => setIsHovered(true)}
         onHoverEnd={() => setIsHovered(false)}
         animate={{
-          width: isHovered ? "90%" : "280px",
-          height: isHovered ? "auto" : "60px",
-          y: isHovered ? -20 : -20,
+          width: isHovered ? (isMobile ? "94%" : "92%") : "220px",
+          height: isHovered ? "auto" : "50px",
+          y: isHovered ? -10 : -20,
         }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="pointer-events-auto bg-foreground/95 backdrop-blur-md text-white rounded-3xl overflow-hidden shadow-2xl border border-white/10"
+        className="pointer-events-auto bg-foreground/95 backdrop-blur-lg text-white rounded-[2rem] overflow-hidden shadow-2xl border border-white/10 mx-4 mb-4 md:mb-6"
       >
         {!isHovered ? (
           <div className="h-full flex items-center justify-center space-x-2 cursor-pointer">
@@ -28,14 +37,17 @@ export function Footer() {
             <ArrowUpRight size={16} />
           </div>
         ) : (
-          <div className="p-8 grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div className="space-y-4">
-              <img src={logoPng} alt="10xGrowth" className="h-8 w-auto brightness-0 invert" />
-              <p className="text-white/60 text-sm">
+          <div className="p-6 md:p-8 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+            <div className="col-span-2 md:col-span-1 space-y-4">
+              <div className="flex justify-between items-center md:block">
+                <img src={logoPng} alt="10xGrowth" className="h-7 w-auto brightness-0 invert" />
+                {isMobile && <X size={20} className="text-white/40" onClick={(e) => { e.stopPropagation(); setIsHovered(false); }} />}
+              </div>
+              <p className="text-white/60 text-xs md:text-sm max-w-[240px]">
                 Your partner in sustainable, scalable B2B growth.
               </p>
             </div>
-            
+
             <div>
               <h4 className="font-semibold mb-4 text-[hsl(var(--yellow-highlight))]">Explore</h4>
               <ul className="space-y-2 text-sm text-white/70">
@@ -68,7 +80,7 @@ export function Footer() {
                 </a>
               </div>
             </div>
-            
+
             <div className="md:col-span-4 border-t border-white/10 pt-4 text-center text-xs text-white/40">
               © {new Date().getFullYear()} 10xGrowth Inc. All rights reserved.
             </div>
