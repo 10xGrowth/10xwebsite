@@ -32,6 +32,8 @@ import logo4 from "@/assets/trusted-logos/WGS_Logo.png";
 import logo5 from "@/assets/trusted-logos/dun-bradstreet-vector-logo.png";
 import logo6 from "@/assets/trusted-logos/gen-logo-300x133-removebg-preview.png";
 import logo7 from "@/assets/trusted-logos/horizontal-pink-500px.png";
+import ceoImage from "@/assets/ceo.png";
+import davidImage from "@/assets/david.jpeg";
 
 const trustedLogos = [
   { name: "PathCheck", src: logo1 },
@@ -528,12 +530,14 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-4xl md:text-5xl font-display font-bold mb-16 text-center">Meet the <span className="text-gradient">Team</span></h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 md:gap-8">
             {[
-              { name: "Sarah Chen", role: "Strategy Lead", img: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=400&fit=crop" },
-              { name: "Marcus Johnson", role: "Tech Director", img: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop" },
-              { name: "Elena Rodriguez", role: "Creative Head", img: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&h=400&fit=crop" },
-              { name: "David Kim", role: "Growth Hacker", img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=400&fit=crop" }
+              { name: "Happy Ajay", role: "Strategy Lead", img: ceoImage },
+              { name: "David Wittenberg", role: "Tech Director", img: davidImage },
+              { name: "Santosh Pawaskar", role: "Creative Head", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop" },
+              { name: "Karan Grover", role: "Growth Hacker", img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=400&fit=crop" },
+              { name: "Parth Shah", role: "Operations Lead", img: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop" },
+              { name: "Spandana Reddy", role: "Product Manager", img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop" }
             ].map((member, i) => (
               <motion.div
                 key={i}
@@ -541,7 +545,7 @@ export default function Home() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1, duration: 0.5 }}
-                className="group flex flex-col items-center text-center"
+                className="group flex flex-col items-center text-center max-w-[180px] mx-auto"
               >
                 <div className="relative w-full aspect-square mb-6 overflow-hidden rounded-3xl">
                   <motion.div
@@ -563,10 +567,10 @@ export default function Home() {
                     <Linkedin size={20} />
                   </motion.a>
                 </div>
-                <h3 className="text-xl font-bold font-display text-foreground mb-1">
+                <h3 className="text-base font-bold font-display text-foreground mb-1">
                   {member.name}
                 </h3>
-                <p className="text-xs text-[hsl(var(--blue-tech))] font-semibold uppercase tracking-[0.2em]">
+                <p className="text-[10px] text-[hsl(var(--blue-tech))] font-semibold uppercase tracking-[0.15em]">
                   {member.role}
                 </p>
               </motion.div>

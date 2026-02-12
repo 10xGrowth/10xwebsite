@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
-import { Facebook, Twitter, Linkedin, Instagram, ArrowUpRight, X } from "lucide-react";
+import { Facebook, Twitter, Linkedin, Instagram, ArrowUpRight, X, Mail, Phone } from "lucide-react";
 
 import logoPng from "@/assets/logo.png";
 
@@ -37,7 +37,7 @@ export function Footer() {
             <ArrowUpRight size={16} />
           </div>
         ) : (
-          <div className="p-6 md:p-8 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+          <div className="p-6 md:p-8 grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-8">
             <div className="col-span-2 md:col-span-1 space-y-4">
               <div className="flex justify-between items-center md:block">
                 <img src={logoPng} alt="10xGrowth" className="h-7 w-auto brightness-0 invert" />
@@ -67,9 +67,23 @@ export function Footer() {
             </div>
 
             <div>
+              <h4 className="font-semibold mb-4 text-[hsl(var(--yellow-highlight))]">Contact</h4>
+              <ul className="space-y-3 text-sm text-white/70">
+                <li className="flex items-center gap-2">
+                  <Mail size={16} className="text-[hsl(var(--yellow-highlight))]" />
+                  <a href="mailto:info@10xgrowth.com" className="hover:text-white transition-colors">info@10xgrowth.com</a>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Phone size={16} className="text-[hsl(var(--yellow-highlight))]" />
+                  <a href="tel:+919820020753" className="hover:text-white transition-colors">+91 982 002 0753</a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="col-span-2 md:col-span-1">
               <h4 className="font-semibold mb-4 text-[hsl(var(--yellow-highlight))]">Social</h4>
               <div className="flex space-x-4">
-                <a href="#" className="bg-white/10 p-2 rounded-full hover:bg-white/20 transition-colors">
+                <a href="https://www.linkedin.com/company/10xgrowth-linkedin/" target="_blank" rel="noopener noreferrer" className="bg-white/10 p-2 rounded-full hover:bg-white/20 transition-colors">
                   <Linkedin size={18} />
                 </a>
                 <a href="#" className="bg-white/10 p-2 rounded-full hover:bg-white/20 transition-colors">

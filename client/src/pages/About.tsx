@@ -3,6 +3,7 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowRight, Users, Globe, Award, Briefcase } from "lucide-react";
+import ceoImage from "@/assets/ceo.png";
 
 export default function About() {
     const container = {
@@ -181,7 +182,7 @@ export default function About() {
                         <div className="relative w-64 h-64 mx-auto mb-8">
                             <div className="absolute inset-0 bg-gradient-to-tr from-[hsl(var(--blue-tech))] to-[hsl(var(--green-growth))] rounded-full blur-2xl opacity-30 transform translate-y-4" />
                             <img
-                                src="https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=1000&auto=format&fit=crop"
+                                src={ceoImage}
                                 alt="Ajay Sanghani"
                                 className="w-full h-full object-cover rounded-full border-4 border-white shadow-2xl relative z-10"
                             />
