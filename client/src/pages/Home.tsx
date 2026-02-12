@@ -532,12 +532,12 @@ export default function Home() {
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 md:gap-8">
             {[
-              { name: "Happy Ajay", role: "Strategy Lead", img: ceoImage },
-              { name: "David Wittenberg", role: "Tech Director", img: davidImage },
-              { name: "Santosh Pawaskar", role: "Creative Head", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop" },
-              { name: "Karan Grover", role: "Growth Hacker", img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=400&fit=crop" },
-              { name: "Parth Shah", role: "Operations Lead", img: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop" },
-              { name: "Spandana Reddy", role: "Product Manager", img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop" }
+              { name: "Happy Ajay", role: "Strategy Lead", img: ceoImage, linkedin: "https://www.linkedin.com/in/happyajay/" },
+              { name: "David Wittenberg", role: "Tech Director", img: davidImage, linkedin: "https://www.linkedin.com/in/davidfwittenberg/" },
+              { name: "Santosh Pawaskar", role: "Creative Head", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop", linkedin: "#" },
+              { name: "Karan Grover", role: "Growth Hacker", img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=400&fit=crop", linkedin: "#" },
+              { name: "Parth Shah", role: "Operations Lead", img: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop", linkedin: "#" },
+              { name: "Spandana Reddy", role: "Product Manager", img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop", linkedin: "#" }
             ].map((member, i) => (
               <motion.div
                 key={i}
@@ -560,7 +560,9 @@ export default function Home() {
                     />
                   </motion.div>
                   <motion.a
-                    href="#"
+                    href={member.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     whileHover={{ scale: 1.1 }}
                     className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm p-3 rounded-2xl text-[#0077b5] shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0"
                   >
