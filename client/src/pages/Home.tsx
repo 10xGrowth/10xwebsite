@@ -343,7 +343,7 @@ export default function Home() {
               icon={Zap}
               color="hsl(var(--orange-action))"
               delay={0.2}
-              href="https://strategy-action-spark.lovable.app/"
+              href="/services/continuous-innovation-framework"
             />
             <ServiceCard
               title="Zoho Business Operating System"
@@ -537,25 +537,38 @@ export default function Home() {
             ].map((member, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                whileHover={{ y: -10 }}
-                transition={{ delay: i * 0.1 }}
-                className="bg-white p-6 rounded-2xl shadow-lg border border-border text-center group"
+                transition={{ delay: i * 0.1, duration: 0.5 }}
+                className="group flex flex-col items-center text-center"
               >
-                <div className="relative w-32 h-32 mx-auto mb-6">
-                  <img
-                    src={member.img}
-                    alt={member.name}
-                    className="w-full h-full object-cover rounded-full border-4 border-white shadow-md group-hover:border-[hsl(var(--blue-tech))] transition-colors duration-300"
-                  />
-                  <a href="#" className="absolute bottom-0 right-0 bg-[#0077b5] p-2 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0">
-                    <Linkedin size={16} />
-                  </a>
+                <div className="relative w-full aspect-square mb-6 overflow-hidden rounded-3xl">
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    transition={{ duration: 0.4 }}
+                    className="w-full h-full"
+                  >
+                    <img
+                      src={member.img}
+                      alt={member.name}
+                      className="w-full h-full object-cover object-center transition-all duration-700 ease-in-out"
+                    />
+                  </motion.div>
+                  <motion.a
+                    href="#"
+                    whileHover={{ scale: 1.1 }}
+                    className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm p-3 rounded-2xl text-[#0077b5] shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0"
+                  >
+                    <Linkedin size={20} />
+                  </motion.a>
                 </div>
-                <h3 className="text-xl font-bold font-display group-hover:text-primary transition-colors">{member.name}</h3>
-                <p className="text-sm text-muted-foreground uppercase tracking-wider mt-1">{member.role}</p>
+                <h3 className="text-xl font-bold font-display text-foreground mb-1">
+                  {member.name}
+                </h3>
+                <p className="text-xs text-[hsl(var(--blue-tech))] font-semibold uppercase tracking-[0.2em]">
+                  {member.role}
+                </p>
               </motion.div>
             ))}
           </div>

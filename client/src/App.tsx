@@ -11,6 +11,7 @@ import ZohoBusinessOperatingSystem from "@/pages/ZohoBusinessOperatingSystem";
 import GrowthStudio from "@/pages/GrowthStudio";
 import WhatsappGrowthEngine from "@/pages/WhatsappGrowthEngine";
 import PerformanceMarketing from "@/pages/PerformanceMarketing";
+import ContinuousInnovationFramework from "@/pages/ContinuousInnovationFramework";
 
 function Router() {
   return (
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/services/growth-studio" component={GrowthStudio} />
       <Route path="/services/whatsapp-growth-engine" component={WhatsappGrowthEngine} />
       <Route path="/services/performance-marketing" component={PerformanceMarketing} />
+      <Route path="/services/continuous-innovation-framework" component={ContinuousInnovationFramework} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
