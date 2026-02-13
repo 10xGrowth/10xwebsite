@@ -34,6 +34,10 @@ import logo6 from "@/assets/trusted-logos/gen-logo-300x133-removebg-preview.png"
 import logo7 from "@/assets/trusted-logos/horizontal-pink-500px.png";
 import ceoImage from "@/assets/ceo.png";
 import davidImage from "@/assets/david.jpeg";
+import santoshImage from "@/assets/santosh.jpeg";
+import karanImage from "@/assets/karan.jpeg";
+import parthImage from "@/assets/parth.jpeg";
+import spandanaImage from "@/assets/spandana.png";
 
 const trustedLogos = [
   { name: "PathCheck", src: logo1 },
@@ -534,10 +538,10 @@ export default function Home() {
             {[
               { name: "Happy Ajay", role: "Strategy Lead", img: ceoImage, linkedin: "https://www.linkedin.com/in/happyajay/" },
               { name: "David Wittenberg", role: "Tech Director", img: davidImage, linkedin: "https://www.linkedin.com/in/davidfwittenberg/" },
-              { name: "Santosh Pawaskar", role: "Creative Head", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop", linkedin: "#" },
-              { name: "Karan Grover", role: "Growth Hacker", img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=400&fit=crop", linkedin: "#" },
-              { name: "Parth Shah", role: "Operations Lead", img: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop", linkedin: "#" },
-              { name: "Spandana Reddy", role: "Product Manager", img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop", linkedin: "#" }
+              { name: "Santosh Pawaskar", role: "Creative Head", img: santoshImage, linkedin: "#" },
+              { name: "Karan Grover", role: "Growth Hacker", img: karanImage, linkedin: "#" },
+              { name: "Parth Shah", role: "Operations Lead", img: parthImage, linkedin: "#" },
+              { name: "Spandana Reddy", role: "Product Manager", img: spandanaImage, linkedin: "#" }
             ].map((member, i) => (
               <motion.div
                 key={i}
