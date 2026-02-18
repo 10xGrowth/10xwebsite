@@ -1,27 +1,22 @@
 import { useMutation } from "@tanstack/react-query";
-import { api, type InsertSubscriber } from "@shared/routes";
+import { type InsertSubscriber } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/lib/supabase";
 
 export function useNewsletter() {
   const { toast } = useToast();
 
   return useMutation({
     mutationFn: async (data: InsertSubscriber) => {
-      const res = await fetch(api.newsletter.subscribe.path, {
-        method: api.newsletter.subscribe.method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+      const { error } = await supabase
+        .from('subscribers')
+        .insert([{ email: data.email }]);
 
-      if (!res.ok) {
-        if (res.status === 400) {
-          const error = await res.json();
-          throw new Error(error.message || "Invalid email address");
-        }
-        throw new Error("Failed to subscribe");
+      if (error) {
+        throw new Error(error.message || "Failed to subscribe");
       }
-      
-      return api.newsletter.subscribe.responses[201].parse(await res.json());
+
+      return data;
     },
     onSuccess: () => {
       toast({
