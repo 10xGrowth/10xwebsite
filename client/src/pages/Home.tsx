@@ -164,9 +164,9 @@ export default function Home() {
               </AnimatePresence>
             </div>
 
-            <h1 className="text-6xl md:text-7xl lg:text-8xl font-display font-bold leading-[1.1] mb-8 text-foreground">
-              Unified <br />
-              <span className="text-gradient">Ecosystem</span>
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-bold leading-[1.1] mb-8 text-foreground">
+              Where Vision <br />
+              <span className="text-gradient">Meets Execution</span>
             </h1>
 
             <motion.p
@@ -176,7 +176,7 @@ export default function Home() {
               transition={{ delay: 0.2 }}
               className="text-lg md:text-xl text-muted-foreground mb-10 max-w-lg leading-relaxed"
             >
-              We build bio-mimetic growth engines that adapt, evolve, and scale with your business. Stop forcing growth—let it thrive naturally.
+              We integrate strategy, technology, execution, and growth into one scalable system designed for sustainable expansion. At 10xGrowth, we go beyond advisory — partnering with leadership teams to translate vision into structured action and measurable outcomes.
             </motion.p>
 
             <motion.div
