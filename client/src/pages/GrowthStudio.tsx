@@ -37,8 +37,11 @@ export default function GrowthStudio() {
             <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center max-w-3xl mx-auto mb-20">
                     <h2 className="text-3xl md:text-4xl font-bold mb-6">Why Build When You Can Plug-In?</h2>
-                    <p className="text-lg text-muted-foreground leading-relaxed">
-                        10xGrowth is a Business Growth Accelerator. We provide a **handpicked pool of skilled professionals** and **dedicated studios** to accelerate your organization's growth. Whether you need an individual expert or a high-performing team, we provide the right talent on-demand.
+                    <p className="text-xl text-muted-foreground leading-relaxed font-light">
+                        10xGrowth is a <span className="text-foreground font-semibold">Business Growth Accelerator</span>.
+                        We provide a <span className="text-[hsl(var(--orange-action))] font-medium">handpicked pool of skilled professionals</span> and
+                        <span className="text-[hsl(var(--orange-action))] font-medium"> dedicated studios</span> to accelerate your organization's growth.
+                        Whether you need an individual expert or a high-performing team, we provide the right talent on-demand.
                     </p>
                 </div>
 

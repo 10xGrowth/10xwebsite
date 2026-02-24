@@ -12,12 +12,20 @@ import GrowthStudio from "@/pages/GrowthStudio";
 import WhatsappGrowthEngine from "@/pages/WhatsappGrowthEngine";
 import PerformanceMarketing from "@/pages/PerformanceMarketing";
 import ContinuousInnovationFramework from "@/pages/ContinuousInnovationFramework";
+import OurVision from "@/pages/OurVision";
+import Login from "@/pages/Login";
+import Signup from "@/pages/Signup";
+import Dashboard from "@/pages/Dashboard";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/about" component={About} />
+      <Route path="/our-vision" component={OurVision} />
+      <Route path="/login" component={Login} />
+      <Route path="/signup" component={Signup} />
+      <Route path="/dashboard" component={Dashboard} />
       <Route path="/services/growth-operating-system" component={GrowthOperatingSystem} />
       <Route path="/services/zoho-business-operating-system" component={ZohoBusinessOperatingSystem} />
       <Route path="/services/growth-studio" component={GrowthStudio} />

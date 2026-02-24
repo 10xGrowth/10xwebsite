@@ -174,9 +174,11 @@ export default function Home() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.2 }}
-              className="text-lg md:text-xl text-muted-foreground mb-10 max-w-lg leading-relaxed"
+              className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl leading-relaxed"
             >
-              We integrate strategy, technology, execution, and growth into one scalable system designed for sustainable expansion. At 10xGrowth, we go beyond advisory — partnering with leadership teams to translate vision into structured action and measurable outcomes.
+              <span className="italic font-medium text-foreground">What if scaling felt less like a leap and more like a system?</span>
+              <br />
+              We connect vision to real outcomes — integrating strategy, technology, and growth into one system built to scale.
             </motion.p>
 
             <motion.div
