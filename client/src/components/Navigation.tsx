@@ -22,6 +22,15 @@ export function Navigation() {
   const { scrollY } = useScroll();
   const [location, setLocation] = useLocation();
 
+  const darkHeroPages = [
+    "/services/continuous-innovation-framework",
+    "/services/growth-operating-system",
+    "/services/zoho-business-operating-system",
+    "/services/growth-studio",
+    "/services/performance-marketing"
+  ];
+  const isDarkHeroPage = darkHeroPages.includes(location);
+
   useEffect(() => {
     // Initial session check
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -126,7 +135,10 @@ export function Navigation() {
               <button
                 key={link.name}
                 onClick={() => handleNavClick(link.href, link.type)}
-                className={`relative text-sm font-medium transition-colors group ${location === link.href ? "text-[hsl(var(--blue-tech))]" : "text-foreground/80 hover:text-[hsl(var(--blue-tech))]"}`}
+                className={`relative text-sm font-medium transition-colors group ${location === link.href
+                  ? "text-[hsl(var(--blue-tech))]"
+                  : (isScrolled || !isDarkHeroPage ? "text-foreground/80 hover:text-[hsl(var(--blue-tech))]" : "text-white hover:text-[hsl(var(--blue-tech))]")
+                  }`}
               >
                 {link.name}
                 <span className={`absolute -bottom-1 left-0 h-0.5 bg-[hsl(var(--blue-tech))] transition-all ${location === link.href ? "w-full" : "w-0 group-hover:w-full"}`} />
@@ -171,7 +183,7 @@ export function Navigation() {
           <div className="md:hidden">
             <button
               onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="text-foreground p-2"
+              className={`${isScrolled || !isDarkHeroPage ? "text-foreground" : "text-white"} p-2`}
             >
               {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
