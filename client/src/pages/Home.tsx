@@ -539,7 +539,7 @@ export default function Home() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 md:gap-8">
             {[
               { name: "Happy Ajay", role: "Strategy Lead", img: ceoImage, linkedin: "https://www.linkedin.com/in/happyajay/" },
-              { name: "David Wittenberg", role: "Tech Director", img: davidImage, linkedin: "https://www.linkedin.com/in/davidfwittenberg/" },
+              { name: "David Wittenberg", role: "Chief Innovation Officer", img: davidImage, linkedin: "https://www.linkedin.com/in/davidfwittenberg/" },
               { name: "Santosh Pawaskar", role: "Creative Head", img: santoshImage, linkedin: "#" },
               { name: "Karan Grover", role: "Growth Hacker", img: karanImage, linkedin: "#" },
               { name: "Parth Shah", role: "Operations Lead", img: parthImage, linkedin: "#" },
