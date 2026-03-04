@@ -174,7 +174,7 @@ export default function Home() {
             </div>
 
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-bold leading-[1.1] mb-8 text-foreground">
-              Vision <br />
+              Where Vision <br />
               <span className="text-gradient">Meets Execution</span>
             </h1>
 
