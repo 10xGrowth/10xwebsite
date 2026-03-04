@@ -54,6 +54,15 @@ export default function Home() {
   const y1 = useTransform(scrollY, [0, 500], [0, 200]);
   const y2 = useTransform(scrollY, [0, 500], [0, -150]);
 
+  // Viewport tracking for parallax to prevent overlapping on mobile
+  const [isDesktop, setIsDesktop] = useState(true);
+  useEffect(() => {
+    const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
+    handleResize(); // trigger on mount
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   // Rotating Tagline State
   const taglines = ["Your Growth Partner", "The Future of B2B Growth", "Scalable Systems"];
   const [currentTagline, setCurrentTagline] = useState(0);
@@ -205,12 +214,13 @@ export default function Home() {
           </motion.div>
 
           {/* 3D Visualization Placeholder */}
+          {/* 3D Visualization Placeholder */}
           <motion.div
-            style={{ y: y1 }}
-            className="hidden lg:flex justify-center items-center relative"
+            style={{ y: isDesktop ? y1 : 0 }}
+            className="flex justify-center items-center relative mt-16 md:mt-20 lg:mt-0 pb-16 lg:pb-0"
           >
             {/* Using CSS/SVG to create an abstract "Nature-Tech" visual */}
-            <div className="relative w-[500px] h-[500px]">
+            <div className="relative w-[300px] h-[300px] sm:w-[400px] sm:h-[400px] lg:w-[500px] lg:h-[500px]">
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 50, repeat: Infinity, ease: "linear" }}
@@ -219,13 +229,13 @@ export default function Home() {
               <motion.div
                 animate={{ rotate: -360 }}
                 transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-10 border border-dashed border-[hsl(var(--green-growth))/30] rounded-full"
+                className="absolute inset-6 sm:inset-8 lg:inset-10 border border-dashed border-[hsl(var(--green-growth))/30] rounded-full"
               />
               <div className="absolute inset-0 flex items-center justify-center">
                 {/* Center Core */}
-                <div className="relative w-64 h-64 bg-gradient-to-br from-white to-gray-50 rounded-full shadow-2xl flex items-center justify-center border border-white/50 backdrop-blur-sm">
+                <div className="relative w-36 h-36 sm:w-48 sm:h-48 lg:w-64 lg:h-64 bg-gradient-to-br from-white to-gray-50 rounded-full shadow-2xl flex items-center justify-center border border-white/50 backdrop-blur-sm">
                   <div className="absolute inset-0 bg-gradient-to-tr from-[hsl(var(--blue-tech))/10] to-[hsl(var(--green-growth))/10] rounded-full animate-pulse" />
-                  <img src="/favicon.png" alt="Favicon" className="w-24 h-24 object-contain" />
+                  <img src="/favicon.png" alt="Favicon" className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 object-contain" />
                 </div>
 
                 {/* Floating Orbiting Elements */}
@@ -235,43 +245,43 @@ export default function Home() {
                     transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
                     className="absolute w-full h-full"
                   >
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-6">
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 sm:-translate-y-5 lg:-translate-y-6">
                       <motion.div
                         animate={{ rotate: -360 }}
                         transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                        className="bg-white/90 backdrop-blur-sm w-32 h-32 rounded-full shadow-lg border-2 border-blue-500 flex flex-col items-center justify-center p-3 text-center"
+                        className="bg-white/90 backdrop-blur-sm w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-full shadow-lg border-2 border-blue-500 flex flex-col items-center justify-center p-2 lg:p-3 text-center"
                       >
-                        <p className="text-[11px] font-bold text-blue-600 leading-tight">Entrepreneurs &<br />Founders</p>
+                        <p className="text-[9px] sm:text-[10px] lg:text-[11px] font-bold text-blue-600 leading-tight">Entrepreneurs &<br />Founders</p>
                       </motion.div>
                     </div>
 
-                    <div className="absolute top-1/2 right-0 translate-x-6 -translate-y-1/2">
+                    <div className="absolute top-1/2 right-0 translate-x-4 sm:translate-x-5 lg:translate-x-6 -translate-y-1/2">
                       <motion.div
                         animate={{ rotate: -360 }}
                         transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                        className="bg-white/90 backdrop-blur-sm w-32 h-32 rounded-full shadow-lg border-2 border-red-500 flex flex-col items-center justify-center p-3 text-center"
+                        className="bg-white/90 backdrop-blur-sm w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-full shadow-lg border-2 border-red-500 flex flex-col items-center justify-center p-2 lg:p-3 text-center"
                       >
-                        <p className="text-[11px] font-bold text-red-600 leading-tight">Professionals &<br />CXOs</p>
+                        <p className="text-[9px] sm:text-[10px] lg:text-[11px] font-bold text-red-600 leading-tight">Professionals &<br />CXOs</p>
                       </motion.div>
                     </div>
 
-                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-6">
+                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-4 sm:translate-y-5 lg:translate-y-6">
                       <motion.div
                         animate={{ rotate: -360 }}
                         transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                        className="bg-white/90 backdrop-blur-sm w-32 h-32 rounded-full shadow-lg border-2 border-green-500 flex flex-col items-center justify-center p-3 text-center"
+                        className="bg-white/90 backdrop-blur-sm w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-full shadow-lg border-2 border-green-500 flex flex-col items-center justify-center p-2 lg:p-3 text-center"
                       >
-                        <p className="text-[11px] font-bold text-green-600 leading-tight">Investors</p>
+                        <p className="text-[9px] sm:text-[10px] lg:text-[11px] font-bold text-green-600 leading-tight">Investors</p>
                       </motion.div>
                     </div>
 
-                    <div className="absolute top-1/2 left-0 -translate-x-6 -translate-y-1/2">
+                    <div className="absolute top-1/2 left-0 -translate-x-4 sm:-translate-x-5 lg:-translate-x-6 -translate-y-1/2">
                       <motion.div
                         animate={{ rotate: -360 }}
                         transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                        className="bg-white/90 backdrop-blur-sm w-32 h-32 rounded-full shadow-lg border-2 border-orange-500 flex flex-col items-center justify-center p-3 text-center"
+                        className="bg-white/90 backdrop-blur-sm w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-full shadow-lg border-2 border-orange-500 flex flex-col items-center justify-center p-2 lg:p-3 text-center"
                       >
-                        <p className="text-[11px] font-bold text-orange-600 leading-tight">Experts &<br />Talent</p>
+                        <p className="text-[9px] sm:text-[10px] lg:text-[11px] font-bold text-orange-600 leading-tight">Experts &<br />Talent</p>
                       </motion.div>
                     </div>
                   </motion.div>
@@ -471,7 +481,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <motion.div
-              style={{ y: y2 }}
+              style={{ y: isDesktop ? y2 : 0 }}
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
