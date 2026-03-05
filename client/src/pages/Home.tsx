@@ -32,6 +32,12 @@ import logo4 from "@/assets/trusted-logos/WGS_Logo.png";
 import logo5 from "@/assets/trusted-logos/dun-bradstreet-vector-logo.png";
 import logo6 from "@/assets/trusted-logos/gen-logo-300x133-removebg-preview.png";
 import logo7 from "@/assets/trusted-logos/horizontal-pink-500px.png";
+import logo8 from "@/assets/trusted-logos/bharatforge.png";
+import logo9 from "@/assets/trusted-logos/dept.jpg";
+import logo10 from "@/assets/trusted-logos/devi-sansthan.png";
+import logo11 from "@/assets/trusted-logos/download-removebg-preview-1.png";
+import logo12 from "@/assets/trusted-logos/garware-technical.png";
+
 import ceoImage from "@/assets/ceo.png";
 import davidImage from "@/assets/david.jpeg";
 import santoshImage from "@/assets/santosh.jpeg";
@@ -47,6 +53,11 @@ const trustedLogos = [
   { name: "Dun & Bradstreet", src: logo5 },
   { name: "Gen", src: logo6 },
   { name: "Horizontal", src: logo7 },
+  { name: "Bharat Forge", src: logo8 },
+  { name: "Dept", src: logo9 },
+  { name: "Devi Sansthan", src: logo10 },
+  { name: "Client", src: logo11 },
+  { name: "Garware Technical", src: logo12 },
 ];
 
 export default function Home() {
