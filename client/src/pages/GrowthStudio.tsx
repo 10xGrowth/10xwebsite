@@ -3,10 +3,16 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Target, Users, Code, PenTool, BarChart, Mic2, Rocket, Brain, Palette, Zap } from "lucide-react";
+import { SEO } from "@/components/SEO";
 
 export default function GrowthStudio() {
     return (
         <div className="min-h-screen bg-white">
+            <SEO
+                title="Growth Studio | 10xGrowth"
+                description="On-demand access to a full-stack growth studio — strategy, creative, and execution under one roof. Scale faster without scaling headcount."
+                url="https://10xgrowth.com/services/growth-studio"
+            />
             <Navigation />
 
             {/* Hero */}

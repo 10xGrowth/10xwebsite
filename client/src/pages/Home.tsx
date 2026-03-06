@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
+import { SEO } from "@/components/SEO";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
@@ -112,8 +113,28 @@ export default function Home() {
     });
   };
 
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "10xGrowth",
+    "url": "https://10xgrowth.com",
+    "logo": "https://10xgrowth.com/favicon.png",
+    "description": "B2B Growth & Innovation Consulting — 50+ domain experts helping ambitious businesses scale with strategy, innovation, and execution.",
+    "contactPoint": { "@type": "ContactPoint", "email": "hello@10xgrowth.com" },
+    "sameAs": ["https://www.linkedin.com/company/10xgrowth"]
+  };
+
   return (
     <div className="min-h-screen bg-background overflow-x-hidden selection:bg-[hsl(var(--green-growth))/20]">
+      <SEO
+        title="10xGrowth | B2B Growth & Innovation Consulting"
+        description="Where vision meets execution. 10xGrowth helps ambitious businesses scale with strategy, innovation, and execution. 50+ domain experts, 200+ clients served."
+        url="https://10xgrowth.com"
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+      />
       <Navigation />
 
       {/* Floating Background Blobs */}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { SEO } from "@/components/SEO";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -60,6 +61,12 @@ export default function Login() {
     };
 
     return (
+        <>
+        <SEO
+            title="Login | 10xGrowth"
+            description="Sign in to your 10xGrowth account."
+            noIndex
+        />
         <AuthLayout
             title="Welcome Back"
             subtitle="Sign in to your dashboard"
@@ -131,5 +138,6 @@ export default function Login() {
                 </p>
             </form>
         </AuthLayout>
+        </>
     );
 }

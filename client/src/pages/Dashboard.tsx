@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
+import { SEO } from "@/components/SEO";
 import { supabase } from "@/lib/supabase";
 import { Navigation } from "@/components/Navigation";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,11 @@ export default function Dashboard() {
 
     return (
         <div className="min-h-screen bg-slate-50 pt-24">
+            <SEO
+                title="Dashboard | 10xGrowth"
+                description="Your 10xGrowth dashboard."
+                noIndex
+            />
             <Navigation />
 
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

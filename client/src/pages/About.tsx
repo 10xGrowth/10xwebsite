@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowRight, Users, Globe, Award, Briefcase } from "lucide-react";
 import ceoImage from "@/assets/ceo.png";
+import { SEO } from "@/components/SEO";
 
 export default function About() {
     const container = {
@@ -23,6 +24,11 @@ export default function About() {
 
     return (
         <div className="min-h-screen bg-background overflow-x-hidden selection:bg-[hsl(var(--green-growth))/20]">
+            <SEO
+                title="About Us | 10xGrowth"
+                description="Meet the team behind 10xGrowth — 50+ domain experts helping 200+ clients achieve breakthrough growth through strategy, innovation, and execution."
+                url="https://10xgrowth.com/about"
+            />
             <Navigation />
 
             {/* Hero Section */}

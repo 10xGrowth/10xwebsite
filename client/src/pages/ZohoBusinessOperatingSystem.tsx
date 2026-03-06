@@ -4,10 +4,16 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowRight, Shield, Smile, DollarSign, Layout } from "lucide-react";
 import zoho1 from "@/assets/zoho1.png";
+import { SEO } from "@/components/SEO";
 
 export default function ZohoBusinessOperatingSystem() {
     return (
         <div className="min-h-screen bg-white">
+            <SEO
+                title="Zoho Business Operating System | 10xGrowth"
+                description="Unify your business on Zoho — CRM, operations, and analytics in one integrated growth platform. 10xGrowth's certified Zoho implementation experts."
+                url="https://10xgrowth.com/services/zoho-business-operating-system"
+            />
             <Navigation />
 
             {/* Hero Section */}
