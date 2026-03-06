@@ -3,10 +3,16 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, Send, Users, BarChart } from "lucide-react";
+import { SEO } from "@/components/SEO";
 
 export default function WhatsappGrowthEngine() {
     return (
         <div className="min-h-screen bg-background overflow-x-hidden">
+            <SEO
+                title="WhatsApp Growth Engine | 10xGrowth"
+                description="Turn WhatsApp into a high-conversion growth channel with automated, personalized customer journeys. Drive engagement, retention, and revenue."
+                url="https://10xgrowth.com/services/whatsapp-growth-engine"
+            />
             <Navigation />
 
             <motion.section

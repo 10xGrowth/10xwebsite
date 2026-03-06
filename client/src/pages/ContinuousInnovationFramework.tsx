@@ -15,10 +15,16 @@ import {
     Award
 } from "lucide-react";
 import DavidVideo from "@/assets/David-Innovation.mp4";
+import { SEO } from "@/components/SEO";
 
 export default function ContinuousInnovationFramework() {
     return (
         <div className="min-h-screen bg-white">
+            <SEO
+                title="Continuous Innovation Framework | 10xGrowth"
+                description="Build a culture of continuous innovation with a proven framework adopted by leading organizations. Design Thinking, strategy, and execution at scale."
+                url="https://10xgrowth.com/services/continuous-innovation-framework"
+            />
             <Navigation />
 
             {/* Hero Section */}

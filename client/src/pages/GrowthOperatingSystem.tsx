@@ -3,10 +3,16 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle2, Leaf, Zap, Target, Network, Layers, Lightbulb } from "lucide-react";
+import { SEO } from "@/components/SEO";
 
 export default function GrowthOperatingSystem() {
     return (
         <div className="min-h-screen bg-white">
+            <SEO
+                title="Growth Operating System | 10xGrowth"
+                description="A structured system to architect predictable, scalable growth across your entire organization. Strategy, execution, and measurement in one framework."
+                url="https://10xgrowth.com/services/growth-operating-system"
+            />
             <Navigation />
 
             {/* Hero Section */}

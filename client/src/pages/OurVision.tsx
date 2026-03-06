@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Navigation } from "@/components/Navigation";
+import { SEO } from "@/components/SEO";
 import { ChevronLeft, ChevronRight, MessageSquare, Lightbulb, TrendingUp, Users, Target, Rocket, GraduationCap, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -156,6 +157,11 @@ export default function OurVision() {
 
     return (
         <div className="min-h-screen bg-background">
+            <SEO
+                title="Our Vision | 10xGrowth"
+                description="Discover 10xGrowth's capabilities, three focus areas, and philosophy for driving innovation and growth. Innovation, Strategy, and Leadership."
+                url="https://10xgrowth.com/our-vision"
+            />
             <Navigation />
 
             <main className="pt-24 pb-12 px-4 container mx-auto">

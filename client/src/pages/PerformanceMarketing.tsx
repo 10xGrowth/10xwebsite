@@ -3,10 +3,16 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { TrendingUp, Target, Search, MousePointerClick, PieChart, Repeat, ArrowUpRight } from "lucide-react";
+import { SEO } from "@/components/SEO";
 
 export default function PerformanceMarketing() {
     return (
         <div className="min-h-screen bg-white">
+            <SEO
+                title="Performance Marketing | 10xGrowth"
+                description="Data-driven performance marketing campaigns that generate qualified leads and measurable ROI. SEO, paid media, and conversion optimization."
+                url="https://10xgrowth.com/services/performance-marketing"
+            />
             <Navigation />
 
             {/* Hero Section */}
