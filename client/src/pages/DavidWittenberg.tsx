@@ -1,4 +1,6 @@
+import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
+import { Helmet } from "react-helmet-async";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import davidImage from "@/assets/david.jpeg";
@@ -8,6 +10,36 @@ import davidStrategyVideo from "@/assets/David-Strategy.mp4";
 import davidHigherEducationVideo from "@/assets/David-Higher-Education.mp4";
 
 export default function DavidWittenberg() {
+    const observerRef = useRef<IntersectionObserver | null>(null);
+
+    const initializeObserver = () => {
+        if (!observerRef.current) {
+            observerRef.current = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            const video = entry.target as HTMLVideoElement;
+                            if (video.dataset.src) {
+                                video.src = video.dataset.src;
+                                video.removeAttribute('data-src');
+                                video.load(); // necessary to initialize with new src
+                            }
+                            observerRef.current?.unobserve(video);
+                        }
+                    });
+                },
+                { rootMargin: "200px 0px" } // Pre-load 200px before scroll
+            );
+        }
+        return observerRef.current;
+    };
+
+    useEffect(() => {
+        return () => {
+            if (observerRef.current) observerRef.current.disconnect();
+        };
+    }, []);
+
     const container = {
         hidden: { opacity: 0 },
         show: {
@@ -46,8 +78,30 @@ export default function DavidWittenberg() {
         }
     ];
 
+    const currentUrl = "https://10xgrowth.com/David-Wittenberg";
+    const seoTitle = "Prof. David Wittenberg | Innovation & growth Strategy at 10xGrowth";
+    const profileDescription = "Meet Prof. David Wittenberg, Chief Innovation Officer at 10xGrowth. Globally respected thought leader with 50+ years of experience in Design Thinking, Strategy, and Scaling Organizations.";
+
     return (
         <div className="min-h-screen bg-background overflow-x-hidden selection:bg-[hsl(var(--green-growth))/20]">
+            <Helmet>
+                <title>{seoTitle}</title>
+                <meta name="description" content={profileDescription} />
+
+                {/* OpenGraph Tags */}
+                <meta property="og:title" content={seoTitle} />
+                <meta property="og:description" content={profileDescription} />
+                <meta property="og:image" content={`https://10xgrowth.com${davidImage}`} />
+                <meta property="og:url" content={currentUrl} />
+                <meta property="og:type" content="profile" />
+
+                {/* Twitter Tags (optional but recommended) */}
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content={seoTitle} />
+                <meta name="twitter:description" content={profileDescription} />
+                <meta name="twitter:image" content={`https://10xgrowth.com${davidImage}`} />
+            </Helmet>
+
             <Navigation />
 
             {/* Hero Section */}
@@ -122,18 +176,24 @@ export default function DavidWittenberg() {
                         initial="hidden"
                         whileInView="show"
                         viewport={{ once: true, margin: "-100px" }}
-                        className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12"
+                        className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-3xl mx-auto"
                     >
                         {services.map((service, index) => (
                             <motion.div key={index} variants={item} className="group flex flex-col bg-white rounded-3xl overflow-hidden shadow-lg border border-border hover:shadow-2xl hover:border-[hsl(var(--orange-action))/30] transition-all duration-300">
-                                <div className="relative aspect-[9/16] sm:aspect-[4/5] object-contain w-full overflow-hidden bg-slate-900 flex justify-center items-center">
+                                <div className="relative aspect-[9/16] sm:aspect-[3/4] object-contain w-full overflow-hidden bg-slate-900 flex justify-center items-center">
                                     <video
-                                        src={service.video}
+                                        ref={(el) => {
+                                            if (el && !el.src && el.dataset.src) {
+                                                const observer = initializeObserver();
+                                                observer.observe(el);
+                                            }
+                                        }}
+                                        data-src={service.video}
+                                        poster={davidImage}
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90 group-hover:opacity-100"
-                                        muted
                                         playsInline
                                         controls
-                                        preload="metadata"
+                                        preload="none"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 pointer-events-none" />
                                 </div>

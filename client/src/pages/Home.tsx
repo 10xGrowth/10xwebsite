@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
@@ -560,7 +561,7 @@ export default function Home() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 md:gap-8">
             {[
               { name: "Happy Ajay", role: "Strategy Lead", img: ceoImage, linkedin: "https://www.linkedin.com/in/happyajay/" },
-              { name: "David Wittenberg", role: "Chief Innovation Officer", img: davidImage, linkedin: "https://www.linkedin.com/in/davidfwittenberg/" },
+              { name: "David Wittenberg", role: "Chief Innovation Officer", img: davidImage, linkedin: "https://www.linkedin.com/in/davidfwittenberg/", profileLink: "/David-Wittenberg" },
               { name: "Santosh Pawaskar", role: "Creative Head", img: santoshImage, linkedin: "#" },
               { name: "Karan Grover", role: "Growth Hacker", img: karanImage, linkedin: "#" },
               { name: "Parth Shah", role: "Operations Lead", img: parthImage, linkedin: "#" },
@@ -574,31 +575,68 @@ export default function Home() {
                 transition={{ delay: i * 0.1, duration: 0.5 }}
                 className="group flex flex-col items-center text-center max-w-[180px] mx-auto"
               >
-                <div className="relative w-full aspect-square mb-6 overflow-hidden rounded-3xl">
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    transition={{ duration: 0.4 }}
-                    className="w-full h-full"
-                  >
-                    <img
-                      src={member.img}
-                      alt={member.name}
-                      className="w-full h-full object-cover object-center transition-all duration-700 ease-in-out"
-                    />
-                  </motion.div>
-                  <motion.a
-                    href={member.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    whileHover={{ scale: 1.1 }}
-                    className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm p-3 rounded-2xl text-[#0077b5] shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0"
-                  >
-                    <Linkedin size={20} />
-                  </motion.a>
-                </div>
-                <h3 className="text-base font-bold font-display text-foreground mb-1">
-                  {member.name}
-                </h3>
+                {member.profileLink ? (
+                  <Link href={member.profileLink} className="w-full">
+                    <div className="relative w-full aspect-square mb-6 overflow-hidden rounded-3xl cursor-pointer">
+                      <motion.div
+                        whileHover={{ scale: 1.05 }}
+                        transition={{ duration: 0.4 }}
+                        className="w-full h-full"
+                      >
+                        <img
+                          src={member.img}
+                          alt={member.name}
+                          className="w-full h-full object-cover object-center transition-all duration-700 ease-in-out"
+                        />
+                      </motion.div>
+                      <div className="absolute inset-0 ring-2 ring-transparent group-hover:ring-[hsl(var(--orange-action))] transition-all duration-300 rounded-3xl pointer-events-none" />
+                      <motion.a
+                        href={member.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        whileHover={{ scale: 1.1 }}
+                        className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm p-3 rounded-2xl text-[#0077b5] shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-10"
+                      >
+                        <Linkedin size={20} />
+                      </motion.a>
+                    </div>
+                  </Link>
+                ) : (
+                  <div className="relative w-full aspect-square mb-6 overflow-hidden rounded-3xl">
+                    <motion.div
+                      whileHover={{ scale: 1.05 }}
+                      transition={{ duration: 0.4 }}
+                      className="w-full h-full"
+                    >
+                      <img
+                        src={member.img}
+                        alt={member.name}
+                        className="w-full h-full object-cover object-center transition-all duration-700 ease-in-out"
+                      />
+                    </motion.div>
+                    <motion.a
+                      href={member.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      whileHover={{ scale: 1.1 }}
+                      className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm p-3 rounded-2xl text-[#0077b5] shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0"
+                    >
+                      <Linkedin size={20} />
+                    </motion.a>
+                  </div>
+                )}
+                {member.profileLink ? (
+                  <Link href={member.profileLink}>
+                    <h3 className="text-base font-bold font-display text-foreground mb-1 cursor-pointer hover:text-[hsl(var(--orange-action))] transition-colors">
+                      {member.name}
+                    </h3>
+                  </Link>
+                ) : (
+                  <h3 className="text-base font-bold font-display text-foreground mb-1">
+                    {member.name}
+                  </h3>
+                )}
                 <p className="text-[10px] text-[hsl(var(--blue-tech))] font-semibold uppercase tracking-[0.15em]">
                   {member.role}
                 </p>
