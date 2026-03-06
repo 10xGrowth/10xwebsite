@@ -13,6 +13,7 @@ import WhatsappGrowthEngine from "@/pages/WhatsappGrowthEngine";
 import PerformanceMarketing from "@/pages/PerformanceMarketing";
 import ContinuousInnovationFramework from "@/pages/ContinuousInnovationFramework";
 import OurVision from "@/pages/OurVision";
+import DavidWittenberg from "@/pages/DavidWittenberg";
 import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
 import Dashboard from "@/pages/Dashboard";
@@ -22,6 +23,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/about" component={About} />
+      <Route path="/David-Wittenberg" component={DavidWittenberg} />
       <Route path="/our-vision" component={OurVision} />
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />

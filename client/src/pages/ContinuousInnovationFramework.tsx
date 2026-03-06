@@ -14,7 +14,7 @@ import {
     Briefcase,
     Award
 } from "lucide-react";
-import DavidVideo from "@/assets/DavidVideo.mp4";
+import DavidVideo from "@/assets/David-Innovation.mp4";
 
 export default function ContinuousInnovationFramework() {
     return (
