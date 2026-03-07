@@ -77,7 +77,7 @@ export default function DavidWittenberg() {
         {
             title: "Higher Education",
             video: davidHigherEducationVideo,
-            description: "Served as Professor of Entrepreneurial Innovation at a leading university in Mumbai."
+            description: "Founded University 4.0, equipping professors and administrators to deliver world-class education. Popular speaker at universities. Past professor of management at leading business schools."
         }
     ];
 
