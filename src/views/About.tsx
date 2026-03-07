@@ -5,8 +5,8 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowRight, Users, Globe, Award, Briefcase } from "lucide-react";
-import _ceoImage from "@/assets/ceo.png";
-const ceoImage = _ceoImage.src;
+import Image from "next/image";
+import ceoImage from "@/assets/ceo.png";
 
 export default function About() {
     const container = {
@@ -184,10 +184,11 @@ export default function About() {
                     >
                         <div className="relative w-64 h-64 mx-auto mb-8">
                             <div className="absolute inset-0 bg-gradient-to-tr from-[hsl(var(--blue-tech))] to-[hsl(var(--green-growth))] rounded-full blur-2xl opacity-30 transform translate-y-4" />
-                            <img
+                            <Image
                                 src={ceoImage}
                                 alt="Ajay Sanghani"
-                                className="w-full h-full object-cover rounded-full border-4 border-white shadow-2xl relative z-10"
+                                fill
+                                className="object-cover rounded-full border-4 border-white shadow-2xl relative z-10"
                             />
                         </div>
                         <h3 className="text-3xl font-display font-bold text-foreground">AJAY SANGHANI</h3>

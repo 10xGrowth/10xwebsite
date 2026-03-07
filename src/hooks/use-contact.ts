@@ -3,22 +3,24 @@
 import { useMutation } from "@tanstack/react-query";
 import { type InsertInquiry } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/lib/supabase";
 
 export function useContact() {
   const { toast } = useToast();
 
   return useMutation({
     mutationFn: async (data: InsertInquiry) => {
-      const { error } = await supabase
-        .from('inquiries')
-        .insert([data]);
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
 
-      if (error) {
-        throw new Error(error.message || "Failed to send message");
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.message || "Failed to send message");
       }
 
-      return data;
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -27,7 +29,7 @@ export function useContact() {
         variant: "default",
       });
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       toast({
         title: "Failed to send",
         description: error.message,
