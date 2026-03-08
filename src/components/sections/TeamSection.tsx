@@ -24,7 +24,7 @@ const teamMembers: TeamMember[] = [
   { name: "Happy Ajay", role: "Growth Accelerator", img: ceoImage, linkedin: "https://www.linkedin.com/in/happyajay/" },
   { name: "David Wittenberg", role: "Chief Innovation Officer", img: davidImage, linkedin: "https://www.linkedin.com/in/davidfwittenberg/", profileLink: "/David-Wittenberg" },
   { name: "Santosh Pawaskar", role: "Zoho Expert", img: santoshImage, linkedin: "#" },
-  { name: "Karan Grover", role: "Zoho Expert", img: karanImage, linkedin: "#" },
+  { name: "Karan Grover", role: "Zoho Expert", img: karanImage, linkedin: "https://www.linkedin.com/in/karangrover04/" },
   { name: "Parth Shah", role: "Performance Marketing", img: parthImage, linkedin: "#" },
   { name: "Spandana Reddy", role: "Insta Growth", img: spandanaImage, linkedin: "#" },
 ];
@@ -80,12 +80,12 @@ export function TeamSection() {
 function MemberCard({ member }: { member: TeamMember }) {
   const photoInner = (
     <>
-      <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.4 }} className="w-full h-full relative">
+      <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.4 }} className="w-full h-full relative overflow-hidden rounded-3xl">
         <Image
           src={member.img}
           alt={member.name}
           fill
-          sizes="(max-width: 768px) 140px, 180px"
+          sizes="160px"
           className="object-cover object-top transition-all duration-700 ease-in-out"
         />
       </motion.div>
@@ -96,15 +96,15 @@ function MemberCard({ member }: { member: TeamMember }) {
         rel="noopener noreferrer"
         onClick={(e) => e.stopPropagation()}
         whileHover={{ scale: 1.1 }}
-        className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm p-3 rounded-2xl text-[#0077b5] shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-10"
+        className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm p-2.5 rounded-2xl text-[#0077b5] shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-10"
       >
-        <Linkedin size={20} />
+        <Linkedin size={18} />
       </motion.a>
     </>
   );
 
   const wrapper = (
-    <div className="relative w-full aspect-square mb-6 overflow-hidden rounded-3xl">
+    <div className="relative w-[160px] h-[160px] mb-6 overflow-hidden rounded-3xl mx-auto">
       {photoInner}
     </div>
   );
