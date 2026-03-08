@@ -134,18 +134,18 @@ export function HeroSection() {
                   className="absolute w-full h-full"
                 >
                   {[
-                    { label: "Entrepreneurs &\nFounders", color: "blue", pos: "top-0 left-1/2 -translate-x-1/2 -translate-y-4 sm:-translate-y-5 lg:-translate-y-6" },
-                    { label: "Professionals &\nCXOs", color: "red", pos: "top-1/2 right-0 translate-x-4 sm:translate-x-5 lg:translate-x-6 -translate-y-1/2" },
-                    { label: "Investors", color: "green", pos: "bottom-0 left-1/2 -translate-x-1/2 translate-y-4 sm:translate-y-5 lg:translate-y-6" },
-                    { label: "Experts &\nTalent", color: "orange", pos: "top-1/2 left-0 -translate-x-4 sm:-translate-x-5 lg:-translate-x-6 -translate-y-1/2" },
-                  ].map(({ label, color, pos }) => (
+                    { label: "Entrepreneurs &\nFounders", border: "border-blue-500", text: "text-blue-600", pos: "top-0 left-1/2 -translate-x-1/2 -translate-y-4 sm:-translate-y-5 lg:-translate-y-6" },
+                    { label: "Professionals &\nCXOs", border: "border-red-500", text: "text-red-600", pos: "top-1/2 right-0 translate-x-4 sm:translate-x-5 lg:translate-x-6 -translate-y-1/2" },
+                    { label: "Investors", border: "border-green-500", text: "text-green-600", pos: "bottom-0 left-1/2 -translate-x-1/2 translate-y-4 sm:translate-y-5 lg:translate-y-6" },
+                    { label: "Experts &\nTalent", border: "border-orange-500", text: "text-orange-600", pos: "top-1/2 left-0 -translate-x-4 sm:-translate-x-5 lg:-translate-x-6 -translate-y-1/2" },
+                  ].map(({ label, border, text, pos }) => (
                     <div key={label} className={`absolute ${pos}`}>
                       <motion.div
                         animate={{ rotate: -360 }}
                         transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                        className={`bg-white/90 backdrop-blur-sm w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-full shadow-lg border-2 border-${color}-500 flex flex-col items-center justify-center p-2 lg:p-3 text-center`}
+                        className={`bg-white/90 backdrop-blur-sm w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-full shadow-lg border-2 ${border} flex flex-col items-center justify-center p-2 lg:p-3 text-center`}
                       >
-                        <p className={`text-[9px] sm:text-[10px] lg:text-[11px] font-bold text-${color}-600 leading-tight`}>
+                        <p className={`text-[9px] sm:text-[10px] lg:text-[11px] font-bold ${text} leading-tight`}>
                           {label.split("\n").map((line, i) => (
                             <span key={i}>{line}{i === 0 && label.includes("\n") ? <br /> : null}</span>
                           ))}

@@ -4,9 +4,6 @@ import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import _davidImage from "@/assets/david.jpeg";
-const davidImage = _davidImage.src;
-
 const davidInnovationVideo = "/David-Innovation.mp4";
 const davidLeadershipVideo = "/David-Leadership.mp4";
 const davidStrategyVideo = "/David-Strategy.mp4";

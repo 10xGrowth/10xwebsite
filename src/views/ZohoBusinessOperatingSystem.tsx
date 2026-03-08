@@ -5,9 +5,6 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowRight, Shield, Smile, DollarSign, Layout } from "lucide-react";
-import _zoho1 from "@/assets/zoho1.png";
-const zoho1 = _zoho1.src;
-
 export default function ZohoBusinessOperatingSystem() {
     return (
         <div className="min-h-screen bg-white">

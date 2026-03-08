@@ -58,7 +58,8 @@ export default function Login() {
     };
 
     const handleSSORedirect = () => {
-        window.location.href = "https://sas-saarjan.vercel.app/login?redirect=10xgrowth.com";
+        const ssoBase = process.env.NEXT_PUBLIC_SSO_URL || "https://sas-saarjan.vercel.app";
+        window.location.href = `${ssoBase}/login?redirect=10xgrowth.com`;
     };
 
     return (

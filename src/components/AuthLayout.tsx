@@ -2,8 +2,8 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import _logoPng from "@/assets/logo.png";
-const logoPng = _logoPng.src;
+import Image from "next/image";
+import logoImg from "@/assets/logo.png";
 
 interface AuthLayoutProps {
     children: React.ReactNode;
@@ -26,7 +26,7 @@ export default function AuthLayout({ children, title, subtitle }: AuthLayoutProp
             >
                 <div className="text-center mb-8">
                     <Link href="/">
-                        <img src={logoPng} alt="10xGrowth" className="h-12 w-auto mx-auto mb-6 cursor-pointer hover:opacity-80 transition-opacity" />
+                        <Image src={logoImg} alt="10xGrowth" height={48} className="h-12 w-auto mx-auto mb-6 cursor-pointer hover:opacity-80 transition-opacity" />
                     </Link>
                     <h1 className="text-3xl font-bold text-slate-900 mb-2">{title}</h1>
                     <p className="text-slate-500">{subtitle}</p>

@@ -5,7 +5,9 @@
       "Bash(grep -n \"Helmet\\\\|title\\\\|meta\\\\|og:\" client/src/pages/*.tsx)",
       "Bash(gh auth status)",
       "Bash(where gh)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(gh pr:*)",
+      "Bash(grep:*)"
     ]
   }
 }

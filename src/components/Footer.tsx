@@ -124,18 +124,21 @@ export function Footer() {
                   href="https://www.linkedin.com/company/10xgrowth-linkedin/"
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="Follow us on LinkedIn"
                   className="bg-white/10 p-2 rounded-full hover:bg-white/20 transition-colors"
                 >
                   <Linkedin size={18} />
                 </a>
                 <a
                   href="#"
+                  aria-label="Follow us on Twitter"
                   className="bg-white/10 p-2 rounded-full hover:bg-white/20 transition-colors"
                 >
                   <Twitter size={18} />
                 </a>
                 <a
                   href="#"
+                  aria-label="Follow us on Instagram"
                   className="bg-white/10 p-2 rounded-full hover:bg-white/20 transition-colors"
                 >
                   <Instagram size={18} />
