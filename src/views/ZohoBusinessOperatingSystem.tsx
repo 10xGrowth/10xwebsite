@@ -5,6 +5,9 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowRight, Shield, Smile, DollarSign, Layout } from "lucide-react";
+import Image from "next/image";
+import zoho1Img from "@/assets/zoho1.png";
+
 export default function ZohoBusinessOperatingSystem() {
     return (
         <div className="min-h-screen bg-white">
@@ -182,7 +185,7 @@ export default function ZohoBusinessOperatingSystem() {
                                 </Button>
                             </div>
                             <div className="hidden md:block">
-                                <img src={zoho1} alt="Zoho One Showcase" className="w-full h-[300px] object-contain rounded-2xl shadow-lg brightness-110" />
+                                <Image src={zoho1Img} alt="Zoho One Showcase" height={300} className="w-full h-[300px] object-contain rounded-2xl shadow-lg brightness-110" />
                             </div>
                         </div>
                     </div>

@@ -2,8 +2,10 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
+import Image from "next/image";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
+import davidImage from "@/assets/david.jpeg";
 const davidInnovationVideo = "/David-Innovation.mp4";
 const davidLeadershipVideo = "/David-Leadership.mp4";
 const davidStrategyVideo = "/David-Strategy.mp4";
@@ -103,10 +105,11 @@ export default function DavidWittenberg() {
                             className="md:w-1/3 flex-shrink-0"
                         >
                             <div className="relative w-64 h-64 md:w-full md:h-auto md:aspect-square mx-auto rounded-full md:rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-                                <img
+                                <Image
                                     src={davidImage}
                                     alt="Prof. David Wittenberg"
-                                    className="w-full h-full object-cover"
+                                    fill
+                                    className="object-cover"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                             </div>
@@ -167,7 +170,7 @@ export default function DavidWittenberg() {
                                             }
                                         }}
                                         data-src={service.video}
-                                        poster={davidImage}
+                                        poster={davidImage.src}
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90 group-hover:opacity-100"
                                         playsInline
                                         controls
