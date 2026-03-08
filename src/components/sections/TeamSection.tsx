@@ -21,12 +21,12 @@ interface TeamMember {
 }
 
 const teamMembers: TeamMember[] = [
-  { name: "Happy Ajay", role: "Strategy Lead", img: ceoImage, linkedin: "https://www.linkedin.com/in/happyajay/" },
+  { name: "Happy Ajay", role: "Growth Accelerator", img: ceoImage, linkedin: "https://www.linkedin.com/in/happyajay/" },
   { name: "David Wittenberg", role: "Chief Innovation Officer", img: davidImage, linkedin: "https://www.linkedin.com/in/davidfwittenberg/", profileLink: "/David-Wittenberg" },
-  { name: "Santosh Pawaskar", role: "Creative Head", img: santoshImage, linkedin: "#" },
-  { name: "Karan Grover", role: "Growth Hacker", img: karanImage, linkedin: "#" },
-  { name: "Parth Shah", role: "Operations Lead", img: parthImage, linkedin: "#" },
-  { name: "Spandana Reddy", role: "Product Manager", img: spandanaImage, linkedin: "#" },
+  { name: "Santosh Pawaskar", role: "Zoho Expert", img: santoshImage, linkedin: "#" },
+  { name: "Karan Grover", role: "Zoho Expert", img: karanImage, linkedin: "#" },
+  { name: "Parth Shah", role: "Performance Marketing", img: parthImage, linkedin: "#" },
+  { name: "Spandana Reddy", role: "Insta Growth", img: spandanaImage, linkedin: "#" },
 ];
 
 export function TeamSection() {
@@ -80,12 +80,13 @@ export function TeamSection() {
 function MemberCard({ member }: { member: TeamMember }) {
   const photoInner = (
     <>
-      <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.4 }} className="w-full h-full">
+      <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.4 }} className="w-full h-full relative">
         <Image
           src={member.img}
           alt={member.name}
           fill
-          className="object-cover object-center transition-all duration-700 ease-in-out"
+          sizes="(max-width: 768px) 140px, 180px"
+          className="object-cover object-top transition-all duration-700 ease-in-out"
         />
       </motion.div>
       <div className="absolute inset-0 ring-2 ring-transparent group-hover:ring-[hsl(var(--orange-action))] transition-all duration-300 rounded-3xl pointer-events-none" />
