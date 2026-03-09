@@ -124,19 +124,18 @@ export function Navigation() {
               <button
                 key={link.name}
                 onClick={() => handleNavClick(link.href, link.type)}
-                className={`relative text-sm font-medium transition-colors group ${
-                  pathname === link.href
+                suppressHydrationWarning
+                className={`relative text-sm font-medium transition-colors group ${pathname === link.href
                     ? "text-[hsl(var(--blue-tech))]"
                     : isScrolled || !isDarkHeroPage
-                    ? "text-foreground/80 hover:text-[hsl(var(--blue-tech))]"
-                    : "text-white hover:text-[hsl(var(--blue-tech))]"
-                }`}
+                      ? "text-foreground/80 hover:text-[hsl(var(--blue-tech))]"
+                      : "text-white hover:text-[hsl(var(--blue-tech))]"
+                  }`}
               >
                 {link.name}
                 <span
-                  className={`absolute -bottom-1 left-0 h-0.5 bg-[hsl(var(--blue-tech))] transition-all ${
-                    pathname === link.href ? "w-full" : "w-0 group-hover:w-full"
-                  }`}
+                  className={`absolute -bottom-1 left-0 h-0.5 bg-[hsl(var(--blue-tech))] transition-all ${pathname === link.href ? "w-full" : "w-0 group-hover:w-full"
+                    }`}
                 />
               </button>
             ))}
@@ -189,6 +188,7 @@ export function Navigation() {
           <div className="md:hidden">
             <button
               onClick={() => setIsMobileOpen(!isMobileOpen)}
+              suppressHydrationWarning
               className={`${isScrolled || !isDarkHeroPage ? "text-foreground" : "text-white"} p-2`}
             >
               {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
@@ -211,9 +211,9 @@ export function Navigation() {
                 <button
                   key={link.name}
                   onClick={() => handleNavClick(link.href, link.type)}
-                  className={`block w-full text-left px-3 py-4 text-base font-medium hover:bg-muted rounded-lg ${
-                    pathname === link.href ? "text-[hsl(var(--blue-tech))]" : "text-foreground"
-                  }`}
+                  suppressHydrationWarning
+                  className={`block w-full text-left px-3 py-4 text-base font-medium hover:bg-muted rounded-lg ${pathname === link.href ? "text-[hsl(var(--blue-tech))]" : "text-foreground"
+                    }`}
                 >
                   {link.name}
                 </button>
