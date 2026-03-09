@@ -10,10 +10,10 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-export const pool = process.env.DATABASE_URL 
+export const pool = process.env.DATABASE_URL
   ? new Pool({ connectionString: process.env.DATABASE_URL })
   : undefined;
 
-export const db = pool 
+export const db = pool
   ? drizzle(pool, { schema })
   : undefined as any;
