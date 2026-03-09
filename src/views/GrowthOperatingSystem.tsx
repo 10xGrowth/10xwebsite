@@ -16,7 +16,7 @@ export default function GrowthOperatingSystem() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 1 }}
-                className="relative h-[40vh] flex items-center justify-center overflow-hidden"
+                className="relative h-[50vh] flex items-center justify-center overflow-hidden"
             >
                 <div
                     className="absolute inset-0 z-0"
@@ -29,7 +29,7 @@ export default function GrowthOperatingSystem() {
                 <div className="absolute inset-0 bg-gradient-to-br from-[rgba(45,95,63,0.8)] to-transparent z-10" />
 
                 <div className="relative z-20 text-center text-white px-4 max-w-4xl mx-auto">
-                    <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">Growth Operating System</h1>
+                    <h1 className="text-5xl md:text-6xl font-display font-bold mb-6">Growth Operating System</h1>
                     <p className="text-xl md:text-2xl font-light opacity-90">Partner Architecture and Capability Building</p>
                 </div>
             </motion.section>

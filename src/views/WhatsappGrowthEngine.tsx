@@ -12,15 +12,24 @@ export default function WhatsappGrowthEngine() {
             <Navigation />
 
             <motion.section
-                className="pt-32 pb-20 bg-gradient-to-br from-green-50 to-white"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
+                transition={{ duration: 1 }}
+                className="relative h-[50vh] flex items-center justify-center overflow-hidden"
             >
-                <div className="max-w-7xl mx-auto px-4 text-center">
-                    <h1 className="text-5xl md:text-7xl font-bold mb-6 font-display text-[#25D366]">WhatsApp <span className="text-foreground">Growth Engine</span></h1>
-                    <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-                        Unlock the power of direct communication. Engage, Support, and Sell on the world's most popular messaging app.
-                    </p>
+                <div
+                    className="absolute inset-0 z-0"
+                    style={{
+                        backgroundImage: "url('https://images.unsplash.com/photo-1611162616475-46b635cb6868?q=80&w=2074&auto=format&fit=crop')",
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                    }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-br from-green-500/90 to-slate-900/80 z-10" />
+
+                <div className="relative z-20 text-center text-white px-4 max-w-4xl mx-auto">
+                    <h1 className="text-5xl md:text-6xl font-display font-bold mb-6 leading-tight">WhatsApp Growth Engine</h1>
+                    <p className="text-xl md:text-2xl font-light opacity-90">Unlock the power of direct communication on the world's most popular messaging app.</p>
                 </div>
             </motion.section>
 

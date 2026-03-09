@@ -29,7 +29,7 @@ export default function PerformanceMarketing() {
                 <div className="absolute inset-0 bg-gradient-to-r from-[#E91E63]/90 to-purple-900/80 z-10" />
 
                 <div className="relative z-20 text-center text-white px-4 max-w-4xl mx-auto">
-                    <h1 className="text-5xl md:text-6xl font-display font-bold mb-6">Revenue Focused Performance Marketing</h1>
+                    <h1 className="text-5xl md:text-6xl font-display font-bold mb-6">Revenue Focused Digital Marketing</h1>
                     <p className="text-xl md:text-2xl font-light opacity-90">Stop Paying for Traffic. Start Investing in Results.</p>
                 </div>
             </motion.section>

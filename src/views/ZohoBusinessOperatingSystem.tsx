@@ -18,7 +18,7 @@ export default function ZohoBusinessOperatingSystem() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 1 }}
-                className="relative h-[40vh] flex items-center justify-center overflow-hidden"
+                className="relative h-[50vh] flex items-center justify-center overflow-hidden"
             >
                 <div
                     className="absolute inset-0 z-0"
@@ -28,11 +28,11 @@ export default function ZohoBusinessOperatingSystem() {
                         backgroundPosition: "center",
                     }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-br from-[#FF6B35]/90 to-transparent z-10" />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#FF6B35]/90 to-blue-900/80 z-10" />
 
                 <div className="relative z-20 text-center text-white px-4 max-w-4xl mx-auto">
-                    <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">Zoho Business Operating System</h1>
-                    <p className="text-xl md:text-2xl font-light opacity-90">Take Your Business to the Next Level with Zoho</p>
+                    <h1 className="text-5xl md:text-6xl font-display font-bold mb-6">Zoho Business Operating System</h1>
+                    <p className="text-xl md:text-2xl font-light opacity-90">Streamline. Automate. Scale with Zoho.</p>
                 </div>
             </motion.section>
 

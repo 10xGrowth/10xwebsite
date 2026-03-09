@@ -26,7 +26,7 @@ const teamMembers: TeamMember[] = [
   { name: "Santosh Pawaskar", role: "Zoho Expert", img: santoshImage, linkedin: "#" },
   { name: "Karan Grover", role: "Zoho Expert", img: karanImage, linkedin: "https://www.linkedin.com/in/karangrover04/" },
   { name: "Parth Shah", role: "Performance Marketing", img: parthImage, linkedin: "#" },
-  { name: "Spandana Reddy", role: "Insta Growth", img: spandanaImage, linkedin: "#" },
+  { name: "Spandana Reddy", role: "Insta Growth", img: spandanaImage, linkedin: "#", profileLink: "/services/instagram-brand-story" },
 ];
 
 export function TeamSection() {

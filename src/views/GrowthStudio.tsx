@@ -16,7 +16,7 @@ export default function GrowthStudio() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 1 }}
-                className="relative h-[60vh] flex items-center justify-center overflow-hidden"
+                className="relative h-[50vh] flex items-center justify-center overflow-hidden"
             >
                 <div
                     className="absolute inset-0 z-0"
@@ -29,9 +29,8 @@ export default function GrowthStudio() {
                 <div className="absolute inset-0 bg-gradient-to-br from-[#FF5722]/90 to-purple-900/80 z-10" />
 
                 <div className="relative z-20 text-center text-white px-4 max-w-4xl mx-auto">
-
-                    <h1 className="text-5xl md:text-7xl font-display font-bold mb-6">Growth Studio as a Service</h1>
-                    <p className="text-xl md:text-3xl font-light opacity-90">On-Demand Growth. Powered by Top Talent & AI.</p>
+                    <h1 className="text-5xl md:text-6xl font-display font-bold mb-6">Growth Studio as a Service</h1>
+                    <p className="text-xl md:text-2xl font-light opacity-90">On-Demand Growth. Powered by Top Talent & AI.</p>
                 </div>
             </motion.section>
 

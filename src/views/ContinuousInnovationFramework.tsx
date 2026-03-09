@@ -29,7 +29,7 @@ export default function ContinuousInnovationFramework() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 1 }}
-                className="relative min-h-[80vh] flex items-center justify-center overflow-hidden pt-20"
+                className="relative h-[50vh] flex items-center justify-center overflow-hidden"
             >
                 <div
                     className="absolute inset-0 z-0"
@@ -42,27 +42,24 @@ export default function ContinuousInnovationFramework() {
                     <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 to-slate-900/70" />
                 </div>
 
-                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white">
+                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-white text-center">
                     <motion.div
                         initial={{ y: 30, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
                         transition={{ delay: 0.2, duration: 0.8 }}
-                        className="max-w-4xl"
+                        className="max-w-4xl mx-auto"
                     >
-                        <h1 className="text-5xl md:text-7xl font-display font-bold mb-6 leading-tight">
+                        <h1 className="text-5xl md:text-6xl font-display font-bold mb-6 leading-tight">
                             Insight Wins. <br />
                             <span className="text-[hsl(var(--orange-action))]">Ideas Don't.</span>
                         </h1>
-                        <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-2xl font-light">
+                        <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-2xl mx-auto font-light">
                             I help leaders turn insight into innovation, strategy into action, and leadership into measurable results.
                         </p>
 
-                        <div className="flex flex-wrap gap-4 mb-10 text-sm md:text-base font-semibold text-[hsl(var(--orange-action))]">
+                        <div className="flex flex-wrap gap-4 justify-center text-sm md:text-base font-semibold text-[hsl(var(--orange-action))]">
                             <span className="flex items-center gap-2"><Award size={20} /> 50 years of experience</span>
-                            <span className="hidden md:inline text-gray-500">|</span>
-                            <span>Worked with Reliance, Tata Group, Aditya Birla, Nestlé, SAP, Accenture & more</span>
                         </div>
-
                     </motion.div>
                 </div>
             </motion.section>

@@ -94,7 +94,7 @@ export const services: ServiceItem[] = [
     icon: MessageSquare,
     color: "#00BCD4",
     delay: 0.6,
-    href: "https://spandanareddy.my.canva.site/",
+    href: "/services/instagram-brand-story",
   },
   {
     title: "Growth Studio as a Service - GSaaS",
