@@ -78,9 +78,13 @@ export function TeamSection() {
 }
 
 function MemberCard({ member }: { member: TeamMember }) {
-  const photoInner = (
-    <>
-      <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.4 }} className="w-full h-full relative overflow-hidden rounded-3xl">
+  const content = (
+    <div className="relative w-[160px] h-[160px] mb-6 overflow-hidden rounded-3xl mx-auto ring-offset-background transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 overflow-visible group">
+      <motion.div
+        whileHover={{ scale: 1.05 }}
+        transition={{ duration: 0.4 }}
+        className="w-full h-full relative overflow-hidden rounded-3xl"
+      >
         <Image
           src={member.img}
           alt={member.name}
@@ -90,28 +94,29 @@ function MemberCard({ member }: { member: TeamMember }) {
         />
       </motion.div>
       <div className="absolute inset-0 ring-2 ring-transparent group-hover:ring-[hsl(var(--orange-action))] transition-all duration-300 rounded-3xl pointer-events-none" />
+
+      {/* Stretched Link for Profile */}
+      {member.profileLink && (
+        <Link
+          href={member.profileLink}
+          className="absolute inset-0 z-0 rounded-3xl"
+          aria-label={`View ${member.name}'s profile`}
+        />
+      )}
+
+      {/* LinkedIn Link on top */}
       <motion.a
         href={member.linkedin}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
         whileHover={{ scale: 1.1 }}
         className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm p-2.5 rounded-2xl text-[#0077b5] shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 z-10"
       >
         <Linkedin size={18} />
       </motion.a>
-    </>
-  );
-
-  const wrapper = (
-    <div className="relative w-[160px] h-[160px] mb-6 overflow-hidden rounded-3xl mx-auto">
-      {photoInner}
     </div>
   );
 
-  return member.profileLink ? (
-    <Link href={member.profileLink} className="w-full">
-      {wrapper}
-    </Link>
-  ) : wrapper;
+  return content;
 }
+
