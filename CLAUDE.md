@@ -18,6 +18,18 @@ There is no test suite configured.
 
 This is a **Next.js 15 App Router** marketing website for 10xGrowth, a B2B consulting company.
 
+### Multi-app identity system
+
+The database schema is designed to be **shared across multiple apps** (10xgrowth.com, sasarjan.com, talentexcel.com). Key tables:
+
+- `apps` — Registry of all apps (slug, name, domain)
+- `profile_types` — Extensible types: entrepreneur, investor, student, professional
+- `global_profiles` — One per user (keyed by `auth.users.id`), shared across all apps
+- `user_profiles` — Many per user, scoped to an app + type. Users can have **multiple profiles of the same type** (e.g. two student profiles)
+- `user_app_memberships` — Tracks which apps a user has joined
+
+Authentication uses **Supabase Auth** (shared across all apps). On signup, a `global_profile`, `user_app_membership`, and initial `user_profile` are created.
+
 ### Page structure pattern
 
 Pages in `src/app/` are thin wrappers that export metadata and render a single view component:
@@ -38,16 +50,14 @@ All substantial page content lives in `src/views/`. This keeps Next.js route fil
 
 Contains code used by both client and server:
 
-- `shared/schema.ts` — Drizzle ORM table definitions (`subscribers`, `inquiries`) and Zod schemas generated via `drizzle-zod`
+- `shared/schema.ts` — Drizzle ORM table definitions (subscribers, inquiries, apps, profile_types, global_profiles, user_profiles, user_app_memberships) and Zod schemas
 - `shared/routes.ts` — Typed API contract object defining endpoint methods, paths, and input/response schemas
 
 ### Data layer
 
-There are two parallel data paths:
-
-1. **Client-side mutations** (`src/hooks/use-contact.ts`, `src/hooks/use-newsletter.ts`): Write directly to Supabase via the JS client. This is the active path for form submissions.
-
-2. **API routes** (`src/app/api/contact/route.ts`, `src/app/api/newsletter/route.ts`): Use a storage abstraction in `src/lib/storage.ts` that automatically selects `DatabaseStorage` (Drizzle + PostgreSQL) when `DATABASE_URL` is set, or falls back to `MemStorage` (in-memory) otherwise.
+- **Client-side mutations** (`src/hooks/use-contact.ts`, `src/hooks/use-newsletter.ts`): POST to API routes for form submissions.
+- **API routes** (`src/app/api/contact/route.ts`, `src/app/api/newsletter/route.ts`): Use Drizzle + PostgreSQL via `src/lib/storage.ts`.
+- **Profile hooks** (`src/hooks/use-profile.ts`): Read/write global profiles and user profiles directly via Supabase JS client.
 
 ### Environment variables
 
@@ -55,7 +65,7 @@ There are two parallel data paths:
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anon key |
-| `DATABASE_URL` | Optional | PostgreSQL connection string for API routes and `db:push` |
+| `DATABASE_URL` | Yes | PostgreSQL connection string for API routes and `db:push` |
 
 ### UI components
 

@@ -1,0 +1,155 @@
+'use client';
+
+import { useState, useEffect, useCallback } from "react";
+import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/hooks/use-auth";
+import type { GlobalProfile, UserProfile, ProfileType } from "@shared/schema";
+
+export type UserProfileWithType = UserProfile & { profile_type: ProfileType };
+
+export function useGlobalProfile() {
+  const { user } = useAuth();
+  const [profile, setProfile] = useState<GlobalProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const fetchProfile = useCallback(async () => {
+    if (!user) { setProfile(null); setLoading(false); return; }
+    setLoading(true);
+    const { data } = await supabase
+      .from("global_profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
+    setProfile(data);
+    setLoading(false);
+  }, [user]);
+
+  useEffect(() => { fetchProfile(); }, [fetchProfile]);
+
+  const updateProfile = async (updates: Partial<Pick<GlobalProfile, "fullName" | "phone" | "avatarUrl" | "dateOfBirth" | "location">>) => {
+    if (!user) return;
+    const payload: Record<string, unknown> = {};
+    if (updates.fullName !== undefined) payload.full_name = updates.fullName;
+    if (updates.phone !== undefined) payload.phone = updates.phone;
+    if (updates.avatarUrl !== undefined) payload.avatar_url = updates.avatarUrl;
+    if (updates.dateOfBirth !== undefined) payload.date_of_birth = updates.dateOfBirth;
+    if (updates.location !== undefined) payload.location = updates.location;
+    payload.updated_at = new Date().toISOString();
+
+    const { error } = await supabase
+      .from("global_profiles")
+      .update(payload)
+      .eq("id", user.id);
+    if (!error) await fetchProfile();
+    return { error };
+  };
+
+  return { profile, loading, updateProfile, refetch: fetchProfile };
+}
+
+export function useUserProfiles(appSlug: string = "10xgrowth") {
+  const { user } = useAuth();
+  const [profiles, setProfiles] = useState<UserProfileWithType[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchProfiles = useCallback(async () => {
+    if (!user) { setProfiles([]); setLoading(false); return; }
+    setLoading(true);
+
+    const { data } = await supabase
+      .from("user_profiles")
+      .select(`
+        *,
+        profile_type:profile_types(*),
+        app:apps!inner(slug)
+      `)
+      .eq("user_id", user.id)
+      .eq("apps.slug", appSlug);
+
+    setProfiles((data as UserProfileWithType[]) || []);
+    setLoading(false);
+  }, [user, appSlug]);
+
+  useEffect(() => { fetchProfiles(); }, [fetchProfiles]);
+
+  const createProfile = async (input: {
+    profileTypeId: string;
+    title: string;
+    bio?: string;
+    organization?: string;
+    metadata?: Record<string, unknown>;
+    isPrimary?: boolean;
+  }) => {
+    if (!user) return { error: new Error("Not authenticated") };
+
+    // Get app ID from slug
+    const { data: app } = await supabase
+      .from("apps")
+      .select("id")
+      .eq("slug", appSlug)
+      .single();
+
+    if (!app) return { error: new Error("App not found") };
+
+    const { error } = await supabase.from("user_profiles").insert({
+      user_id: user.id,
+      app_id: app.id,
+      profile_type_id: input.profileTypeId,
+      title: input.title,
+      bio: input.bio || null,
+      organization: input.organization || null,
+      metadata: input.metadata || null,
+      is_primary: input.isPrimary || false,
+    });
+
+    if (!error) await fetchProfiles();
+    return { error };
+  };
+
+  const updateProfile = async (profileId: string, updates: {
+    title?: string;
+    bio?: string;
+    organization?: string;
+    metadata?: Record<string, unknown>;
+    isPrimary?: boolean;
+  }) => {
+    const payload: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (updates.title !== undefined) payload.title = updates.title;
+    if (updates.bio !== undefined) payload.bio = updates.bio;
+    if (updates.organization !== undefined) payload.organization = updates.organization;
+    if (updates.metadata !== undefined) payload.metadata = updates.metadata;
+    if (updates.isPrimary !== undefined) payload.is_primary = updates.isPrimary;
+
+    const { error } = await supabase
+      .from("user_profiles")
+      .update(payload)
+      .eq("id", profileId);
+    if (!error) await fetchProfiles();
+    return { error };
+  };
+
+  const deleteProfile = async (profileId: string) => {
+    const { error } = await supabase
+      .from("user_profiles")
+      .delete()
+      .eq("id", profileId);
+    if (!error) await fetchProfiles();
+    return { error };
+  };
+
+  return { profiles, loading, createProfile, updateProfile, deleteProfile, refetch: fetchProfiles };
+}
+
+export function useProfileTypes() {
+  const [types, setTypes] = useState<ProfileType[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    supabase.from("profile_types").select("*").then(({ data }) => {
+      setTypes(data || []);
+      setLoading(false);
+    });
+  }, []);
+
+  return { types, loading };
+}

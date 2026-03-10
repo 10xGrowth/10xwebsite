@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mail, Lock, ExternalLink } from "lucide-react";
+import { Loader2, Mail, Lock } from "lucide-react";
 
 const loginSchema = z.object({
     email: z.string().email("Please enter a valid email address"),
@@ -33,19 +33,60 @@ export default function Login() {
     const onSubmit = async (data: LoginFormValues) => {
         setLoading(true);
         try {
-            const { error } = await supabase.auth.signInWithPassword({
+            const { data: authData, error } = await supabase.auth.signInWithPassword({
                 email: data.email,
                 password: data.password,
             });
 
             if (error) throw error;
 
+            // Ensure global profile and app membership exist (for users who signed up before this system or via other apps)
+            if (authData.user) {
+                const userId = authData.user.id;
+
+                const { data: existingProfile } = await supabase
+                    .from("global_profiles")
+                    .select("id")
+                    .eq("id", userId)
+                    .single();
+
+                if (!existingProfile) {
+                    await supabase.from("global_profiles").upsert({
+                        id: userId,
+                        full_name: authData.user.user_metadata?.full_name || data.email.split("@")[0],
+                        email: data.email,
+                    });
+                }
+
+                const { data: app } = await supabase
+                    .from("apps")
+                    .select("id")
+                    .eq("slug", "10xgrowth")
+                    .single();
+
+                if (app) {
+                    const { data: existingMembership } = await supabase
+                        .from("user_app_memberships")
+                        .select("id")
+                        .eq("user_id", userId)
+                        .eq("app_id", app.id)
+                        .single();
+
+                    if (!existingMembership) {
+                        await supabase.from("user_app_memberships").insert({
+                            user_id: userId,
+                            app_id: app.id,
+                        });
+                    }
+                }
+            }
+
             toast({
                 title: "Welcome back!",
                 description: "Successfully logged in.",
             });
 
-            router.push("/");
+            router.push("/dashboard");
         } catch (error: any) {
             toast({
                 variant: "destructive",
@@ -55,11 +96,6 @@ export default function Login() {
         } finally {
             setLoading(false);
         }
-    };
-
-    const handleSSORedirect = () => {
-        const ssoBase = process.env.NEXT_PUBLIC_SSO_URL || "https://sas-saarjan.vercel.app";
-        window.location.href = `${ssoBase}/login?redirect=10xgrowth.com`;
     };
 
     return (
@@ -105,25 +141,6 @@ export default function Login() {
                     className="w-full bg-[hsl(var(--blue-tech))] hover:bg-[hsl(var(--blue-tech))]/90 text-white h-11 shadow-md"
                 >
                     {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Sign In"}
-                </Button>
-
-                <div className="relative my-6">
-                    <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t border-slate-100" />
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-white px-2 text-slate-400 font-medium">Or</span>
-                    </div>
-                </div>
-
-                <Button
-                    variant="outline"
-                    type="button"
-                    className="w-full border-slate-200 hover:bg-slate-50 text-slate-700 h-11"
-                    onClick={handleSSORedirect}
-                >
-                    <ExternalLink className="mr-2 h-4 w-4 text-[hsl(var(--blue-tech))]" />
-                    Sign in with SaSarjan
                 </Button>
 
                 <p className="text-center text-sm text-slate-500 mt-6">

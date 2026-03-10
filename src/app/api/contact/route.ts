@@ -1,40 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { api } from "@shared/routes";
 import { z } from "zod";
+import { storage } from "@/lib/storage";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const input = api.contact.submit.input.parse(body);
 
-    // Forward to Frappe Cloud
-    const frappeUrl = process.env.FRAPPE_URL;
-    const apiKey = process.env.FRAPPE_API_KEY;
-    const apiSecret = process.env.FRAPPE_API_SECRET;
-
-    if (!frappeUrl || !apiKey || !apiSecret) {
-      throw new Error("Frappe configuration missing");
-    }
-
-    const frappeResponse = await fetch(`${frappeUrl}/api/resource/TenX Inquiry`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `token ${apiKey}:${apiSecret}`,
-      },
-      body: JSON.stringify({
-        full_name: input.name,
-        email: input.email,
-        phone: input.phone,
-        message: input.message,
-      }),
-    });
-
-    if (!frappeResponse.ok) {
-      const errData = await frappeResponse.json();
-      console.error("Frappe error:", errData);
-      throw new Error("Failed to sync with Frappe");
-    }
+    await storage.createInquiry(input);
 
     return NextResponse.json({
       message: "Inquiry submitted successfully",
