@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertSubscriberSchema, insertInquirySchema, subscribers, inquiries } from './schema';
+import { insertSubscriberSchema, insertInquirySchema, subscribers, inquiries } from '@platform/db';
 
 export const errorSchemas = {
   validation: z.object({

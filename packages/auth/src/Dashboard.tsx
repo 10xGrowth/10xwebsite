@@ -2,10 +2,9 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/use-auth";
-import { useGlobalProfile, useUserProfiles } from "@/hooks/use-profile";
-import { Navigation } from "@/components/Navigation";
-import { Button } from "@/components/ui/button";
+import { useAuth } from "./use-auth";
+import { useGlobalProfile, useUserProfiles } from "./use-profile";
+import { Button } from "@platform/ui/components/button";
 import { motion } from "framer-motion";
 import { User, Shield, Zap, TrendingUp, BarChart3, Briefcase, GraduationCap, Lightbulb, ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -31,7 +30,7 @@ const typeColors: Record<string, string> = {
   professional: "bg-purple-100 text-purple-700",
 };
 
-export default function Dashboard() {
+export default function Dashboard({ navigation }: { navigation?: React.ReactNode }) {
   const router = useRouter();
   const { user, loading } = useAuth();
   const { profile } = useGlobalProfile();
@@ -57,7 +56,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-slate-50 pt-24">
-      <Navigation />
+      {navigation}
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <motion.div

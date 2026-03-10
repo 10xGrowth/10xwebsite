@@ -1,8 +1,8 @@
 'use client';
 
 import { useMutation } from "@tanstack/react-query";
-import { type InsertSubscriber } from "@shared/schema";
-import { useToast } from "@/hooks/use-toast";
+import { type InsertSubscriber } from "@platform/db";
+import { useToast } from "@platform/ui";
 
 export function useNewsletter() {
   const { toast } = useToast();

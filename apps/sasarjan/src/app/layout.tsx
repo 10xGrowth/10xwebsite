@@ -1,0 +1,75 @@
+import React from "react";
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import { AppProviders } from "@/components/AppProviders";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+};
+
+export const metadata: Metadata = {
+  title: "SaSarjan | Collective Prosperity Platform",
+  description:
+    "An ecosystem where entrepreneurs, institutions, and changemakers connect, contribute, and create shared value for collective prosperity.",
+  openGraph: {
+    title: "SaSarjan | Collective Prosperity Platform",
+    description:
+      "An ecosystem where entrepreneurs, institutions, and changemakers connect, contribute, and create shared value for collective prosperity.",
+    url: "https://sasarjan.com",
+    siteName: "SaSarjan",
+    images: [
+      {
+        url: "/og-placeholder.png",
+        width: 1200,
+        height: 630,
+        alt: "SaSarjan - Collective Prosperity Platform",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SaSarjan | Collective Prosperity Platform",
+    description:
+      "An ecosystem where entrepreneurs, institutions, and changemakers connect, contribute, and create shared value for collective prosperity.",
+    images: ["/og-placeholder.png"],
+  },
+  icons: {
+    icon: "/logo.png",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="antialiased">
+        <AppProviders>
+          <Navbar />
+          {children}
+          <Footer />
+        </AppProviders>
+      </body>
+    </html>
+  );
+}

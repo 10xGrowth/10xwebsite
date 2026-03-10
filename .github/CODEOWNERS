@@ -1,0 +1,8 @@
+# Platform / shared packages
+/packages/                @central-dev-1 @central-dev-2
+turbo.json                @central-dev-1 @central-dev-2
+pnpm-workspace.yaml       @central-dev-1 @central-dev-2
+
+# App-specific
+/apps/10xgrowth/          @10x-dev-1 @10x-dev-2
+/apps/sasarjan/           @sasarjan-dev-1 @sasarjan-dev-2

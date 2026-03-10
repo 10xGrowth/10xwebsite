@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
+import { Button } from "@platform/ui/components/button";
 import { Target, Users, Code, PenTool, BarChart, Mic2, Rocket, Brain, Palette, Zap } from "lucide-react";
 
 export default function GrowthStudio() {

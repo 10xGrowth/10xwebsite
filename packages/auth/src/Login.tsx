@@ -6,12 +6,13 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { supabase } from "@/lib/supabase";
-import AuthLayout from "@/components/AuthLayout";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useToast } from "@/hooks/use-toast";
+import { supabase } from "./supabase";
+import AuthLayout from "./AuthLayout";
+import { Button } from "@platform/ui/components/button";
+import { Input } from "@platform/ui/components/input";
+import { Label } from "@platform/ui/components/label";
+import { useToast } from "@platform/ui";
+import { useAppConfig } from "@platform/config";
 import { Loader2, Mail, Lock } from "lucide-react";
 
 const loginSchema = z.object({
@@ -24,6 +25,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function Login() {
     const router = useRouter();
     const { toast } = useToast();
+    const { slug: appSlug } = useAppConfig();
     const [loading, setLoading] = useState(false);
 
     const { register, handleSubmit, formState: { errors } } = useForm<LoginFormValues>({
@@ -61,7 +63,7 @@ export default function Login() {
                 const { data: app } = await supabase
                     .from("apps")
                     .select("id")
-                    .eq("slug", "10xgrowth")
+                    .eq("slug", appSlug)
                     .single();
 
                 if (app) {

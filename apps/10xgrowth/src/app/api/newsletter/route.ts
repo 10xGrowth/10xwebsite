@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { api } from "@shared/routes";
+import { api } from "@platform/api-contract";
 import { z } from "zod";
-import { storage } from "@/lib/storage";
+import { storage } from "@platform/db/server";
 
 export async function POST(request: NextRequest) {
   try {

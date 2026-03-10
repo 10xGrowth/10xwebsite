@@ -5,10 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import { Button } from "@platform/ui/components/button";
 import { Menu, X, User, LogOut } from "lucide-react";
-import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@platform/auth";
+import { useAuth } from "@platform/auth";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +16,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@platform/ui/components/dropdown-menu";
 
 import logoImg from "@/assets/logo.png";
 

@@ -9,4 +9,7 @@ vite.config.ts.*
 .env.local
 .env.production
 .next/
+.turbo/
 .claude/worktrees/
+.claude/settings.local.json
+*.tsbuildinfo

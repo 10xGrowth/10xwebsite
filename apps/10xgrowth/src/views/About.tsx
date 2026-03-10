@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
+import { Button } from "@platform/ui/components/button";
 import { CheckCircle2, ArrowRight, Users, Globe, Award, Briefcase } from "lucide-react";
 import Image from "next/image";
 import ceoImage from "@/assets/ceo.png";

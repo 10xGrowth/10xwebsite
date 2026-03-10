@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect, useCallback } from "react";
-import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/hooks/use-auth";
-import type { GlobalProfile, UserProfile, ProfileType } from "@shared/schema";
+import { supabase } from "./supabase";
+import { useAuth } from "./use-auth";
+import { useAppConfig } from "@platform/config";
+import type { GlobalProfile, UserProfile, ProfileType } from "@platform/db";
 
 export type UserProfileWithType = UserProfile & { profile_type: ProfileType };
 
@@ -47,7 +48,8 @@ export function useGlobalProfile() {
   return { profile, loading, updateProfile, refetch: fetchProfile };
 }
 
-export function useUserProfiles(appSlug: string = "10xgrowth") {
+export function useUserProfiles() {
+  const { slug: appSlug } = useAppConfig();
   const { user } = useAuth();
   const [profiles, setProfiles] = useState<UserProfileWithType[]>([]);
   const [loading, setLoading] = useState(true);

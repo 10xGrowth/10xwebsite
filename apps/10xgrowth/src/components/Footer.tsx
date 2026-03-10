@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Linkedin, Twitter, Instagram, ArrowUpRight, X, Mail, Phone } from "lucide-react";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useIsMobile } from "@platform/ui";
 
 import logoImg from "@/assets/logo.png";
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Login from "@/views/Login";
+import { Login } from "@platform/auth";
 
 export const metadata: Metadata = {
   title: "Login | 10xGrowth",

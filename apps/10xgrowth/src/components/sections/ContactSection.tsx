@@ -4,13 +4,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { insertInquirySchema, insertSubscriberSchema, type InsertInquiry, type InsertSubscriber } from "@shared/schema";
+import { insertInquirySchema, insertSubscriberSchema, type InsertInquiry, type InsertSubscriber } from "@platform/db";
 import { useContact } from "@/hooks/use-contact";
 import { useNewsletter } from "@/hooks/use-newsletter";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import { Button } from "@platform/ui/components/button";
+import { Input } from "@platform/ui/components/input";
+import { Textarea } from "@platform/ui/components/textarea";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@platform/ui/components/form";
 
 export function ContactSection() {
   const contactForm = useForm<InsertInquiry>({

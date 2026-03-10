@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Navigation } from "@/components/Navigation";
 import { ChevronLeft, ChevronRight, MessageSquare, Lightbulb, TrendingUp, Users, Target, Rocket, GraduationCap, Briefcase } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@platform/ui/components/button";
 
 const slides = [
     {

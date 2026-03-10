@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Signup from "@/views/Signup";
+import { Signup } from "@platform/auth";
 
 export const metadata: Metadata = {
   title: "Sign Up | 10xGrowth",

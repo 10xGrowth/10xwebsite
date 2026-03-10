@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* SaSarjan Brand Colors */
+  --color-background: #FAFBFC;
+  --color-foreground: #2D3748;
+
+  /* Journey Design System Colors */
+  --color-journey-1: #0F172A;
+  --color-journey-1-alt: #1E293B;
+  --color-journey-2: #F8FAFC;
+  --color-journey-3: #FFFBEB;
+  --color-journey-teal: #134E4A;
+  --color-journey-accent: #5FA3D0;
+
+  /* Text Contrast Helpers */
+  --color-text-on-dark: #F1F5F9;
+  --color-text-on-light: #2D3748;
+  --color-heading-on-dark: #FFFFFF;
+  --color-heading-on-light: #1A4D6F;
+
+  /* Primary Colors */
+  --color-primary: #1A4D6F;
+  --color-primary-hover: #153E5A;
+  --color-secondary: #4B5563;
+  --color-muted: #9CA3AF;
+
+  /* Fonts */
+  --font-heading: 'Merriweather', serif;
+  --font-body: 'Inter', sans-serif;
+
+  /* Glassmorphism */
+  --color-glass-bg: rgba(255, 255, 255, 0.05);
+  --color-glass-border: rgba(255, 255, 255, 0.1);
+
+  /* shadcn/ui system colors */
+  --background: 210 20% 98%;
+  --foreground: 215 25% 27%;
+  --primary: 207 62% 27%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 220 9% 46%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%;
+  --accent: 200 55% 59%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 207 62% 27%;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-journey-1);
+  }
+
+  body {
+    background-color: transparent;
+    color: var(--color-foreground);
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    font-family: var(--font-body);
+    @apply antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
+}

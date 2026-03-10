@@ -6,7 +6,7 @@ import {
   type InsertInquiry,
   type Subscriber,
   type Inquiry
-} from "@shared/schema";
+} from "./schema";
 import { eq } from "drizzle-orm";
 
 export interface IStorage {

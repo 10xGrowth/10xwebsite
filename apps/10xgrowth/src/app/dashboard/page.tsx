@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Dashboard from "@/views/Dashboard";
+import DashboardPage from "@/views/DashboardPage";
 
 export const metadata: Metadata = {
   title: "Dashboard | 10xGrowth",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <Dashboard />;
+  return <DashboardPage />;
 }

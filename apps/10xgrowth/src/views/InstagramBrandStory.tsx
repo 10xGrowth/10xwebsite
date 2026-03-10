@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
+import { Button } from "@platform/ui/components/button";
 import { Camera, Heart, Users, TrendingUp, Star, Instagram } from "lucide-react";
 import Image from "next/image";
 import spandanaImage from "@/assets/spandana.png";

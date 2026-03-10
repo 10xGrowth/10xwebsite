@@ -6,13 +6,14 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { supabase } from "@/lib/supabase";
-import AuthLayout from "@/components/AuthLayout";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
+import { supabase } from "./supabase";
+import AuthLayout from "./AuthLayout";
+import { Button } from "@platform/ui/components/button";
+import { Input } from "@platform/ui/components/input";
+import { Label } from "@platform/ui/components/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@platform/ui/components/select";
+import { useToast } from "@platform/ui";
+import { useAppConfig } from "@platform/config";
 import { Loader2, Mail, Lock, User, CheckCircle2 } from "lucide-react";
 
 const signupSchema = z.object({
@@ -34,6 +35,7 @@ const profileTypeOptions = [
 export default function Signup() {
     const router = useRouter();
     const { toast } = useToast();
+    const { slug: appSlug, name: appName } = useAppConfig();
     const [loading, setLoading] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
 
@@ -69,11 +71,11 @@ export default function Signup() {
                     email: data.email,
                 });
 
-                // Get 10xgrowth app ID
+                // Get app ID from slug
                 const { data: app } = await supabase
                     .from("apps")
                     .select("id")
-                    .eq("slug", "10xgrowth")
+                    .eq("slug", appSlug)
                     .single();
 
                 if (app) {
@@ -140,7 +142,7 @@ export default function Signup() {
     return (
         <AuthLayout
             title="Create Account"
-            subtitle="Start your growth journey with 10xGrowth"
+            subtitle={`Start your growth journey with ${appName}`}
         >
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <div className="space-y-2">

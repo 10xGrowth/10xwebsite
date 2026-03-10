@@ -2,15 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/use-auth";
-import { useGlobalProfile, useUserProfiles, useProfileTypes } from "@/hooks/use-profile";
-import { Navigation } from "@/components/Navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "./use-auth";
+import { useGlobalProfile, useUserProfiles, useProfileTypes } from "./use-profile";
+import { Button } from "@platform/ui/components/button";
+import { Input } from "@platform/ui/components/input";
+import { Label } from "@platform/ui/components/label";
+import { Textarea } from "@platform/ui/components/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@platform/ui/components/select";
+import { useToast } from "@platform/ui";
 import { motion } from "framer-motion";
 import { User, Plus, Pencil, Trash2, Save, X, Briefcase, GraduationCap, TrendingUp, Lightbulb } from "lucide-react";
 
@@ -28,7 +27,7 @@ const typeColors: Record<string, string> = {
   professional: "bg-purple-100 text-purple-700",
 };
 
-export default function Profile() {
+export default function Profile({ navigation }: { navigation?: React.ReactNode }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
@@ -36,14 +35,12 @@ export default function Profile() {
   const { profiles: userProfiles, loading: profilesLoading, createProfile, updateProfile: updateUserProfile, deleteProfile } = useUserProfiles();
   const { types: profileTypes } = useProfileTypes();
 
-  // Global profile form state
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [location, setLocation] = useState("");
   const [editingGlobal, setEditingGlobal] = useState(false);
   const [savingGlobal, setSavingGlobal] = useState(false);
 
-  // New profile form state
   const [showNewProfile, setShowNewProfile] = useState(false);
   const [newProfileTypeId, setNewProfileTypeId] = useState("");
   const [newTitle, setNewTitle] = useState("");
@@ -51,7 +48,6 @@ export default function Profile() {
   const [newOrg, setNewOrg] = useState("");
   const [creatingProfile, setCreatingProfile] = useState(false);
 
-  // Edit profile state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editBio, setEditBio] = useState("");
@@ -149,9 +145,8 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-slate-50 pt-24">
-      <Navigation />
+      {navigation}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Global Profile Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -215,7 +210,6 @@ export default function Profile() {
           )}
         </motion.div>
 
-        {/* User Profiles Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -229,10 +223,9 @@ export default function Profile() {
             </Button>
           </div>
           <p className="text-sm text-slate-500 mb-6">
-            You can have multiple profiles — e.g. &quot;Student of Technology&quot; and &quot;Student of Business&quot; are two separate student profiles.
+            You can have multiple profiles &mdash; e.g. &quot;Student of Technology&quot; and &quot;Student of Business&quot; are two separate student profiles.
           </p>
 
-          {/* New Profile Form */}
           {showNewProfile && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
@@ -274,7 +267,6 @@ export default function Profile() {
             </motion.div>
           )}
 
-          {/* Existing Profiles */}
           {profilesLoading ? (
             <div className="text-center py-8 text-slate-400">Loading profiles...</div>
           ) : userProfiles.length === 0 ? (

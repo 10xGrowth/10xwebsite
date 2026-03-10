@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import logoImg from "@/assets/logo.png";
+import { useAppConfig } from "@platform/config";
 
 interface AuthLayoutProps {
     children: React.ReactNode;
@@ -12,6 +12,8 @@ interface AuthLayoutProps {
 }
 
 export default function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
+    const { logo, name } = useAppConfig();
+
     return (
         <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] p-4 relative overflow-hidden">
             {/* Background Decorative Elements */}
@@ -26,7 +28,7 @@ export default function AuthLayout({ children, title, subtitle }: AuthLayoutProp
             >
                 <div className="text-center mb-8">
                     <Link href="/">
-                        <Image src={logoImg} alt="10xGrowth" height={48} className="h-12 w-auto mx-auto mb-6 cursor-pointer hover:opacity-80 transition-opacity" />
+                        <Image src={logo} alt={name} height={48} className="h-12 w-auto mx-auto mb-6 cursor-pointer hover:opacity-80 transition-opacity" />
                     </Link>
                     <h1 className="text-3xl font-bold text-slate-900 mb-2">{title}</h1>
                     <p className="text-slate-500">{subtitle}</p>
@@ -40,7 +42,7 @@ export default function AuthLayout({ children, title, subtitle }: AuthLayoutProp
                 </div>
 
                 <p className="mt-8 text-center text-sm text-slate-400">
-                    © {new Date().getFullYear()} 10xGrowth. All rights reserved.
+                    &copy; {new Date().getFullYear()} {name}. All rights reserved.
                 </p>
             </motion.div>
         </div>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import { Button } from "@platform/ui/components/button";
 import { taglines } from "@/data/home-data";
 
 export function HeroSection() {

@@ -1,8 +1,8 @@
 'use client';
 
 import { useMutation } from "@tanstack/react-query";
-import { type InsertInquiry } from "@shared/schema";
-import { useToast } from "@/hooks/use-toast";
+import { type InsertInquiry } from "@platform/db";
+import { useToast } from "@platform/ui";
 
 export function useContact() {
   const { toast } = useToast();
