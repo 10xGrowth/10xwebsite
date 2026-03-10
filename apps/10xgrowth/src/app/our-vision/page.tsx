@@ -2,19 +2,15 @@ import type { Metadata } from "next";
 import OurVision from "@/views/OurVision";
 
 export const metadata: Metadata = {
-  title: "Our Vision | 10xGrowth",
+  title: "Our Vision — Innovation, Strategy & Leadership",
   description:
-    "Discover 10xGrowth's capabilities, three focus areas, and philosophy for driving innovation and growth. Innovation, Strategy, and Leadership.",
+    "Discover 10xGrowth's vision for driving business growth through innovation, strategy, and leadership. Learn about our three focus areas and consulting philosophy.",
   alternates: { canonical: "https://10xgrowth.com/our-vision" },
   openGraph: {
     url: "https://10xgrowth.com/our-vision",
-    images: [{ url: "https://10xgrowth.com/favicon.png" }],
-    type: "website",
-    siteName: "10xGrowth",
-  },
-  twitter: {
-    card: "summary_large_image",
-    images: ["https://10xgrowth.com/favicon.png"],
+    title: "Our Vision — Innovation, Strategy & Leadership | 10xGrowth",
+    description:
+      "Discover how 10xGrowth drives business growth through innovation, strategy, and leadership.",
   },
 };
 

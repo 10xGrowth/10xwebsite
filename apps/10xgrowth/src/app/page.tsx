@@ -2,19 +2,15 @@ import type { Metadata } from "next";
 import Home from "@/views/Home";
 
 export const metadata: Metadata = {
-  title: "10xGrowth | B2B Growth & Innovation Consulting",
+  title: "10xGrowth | Business Growth Acceleration, Consulting & Execution Services",
   description:
-    "Where vision meets execution. 10xGrowth helps ambitious businesses scale with strategy, innovation, and execution. 50+ domain experts, 200+ clients served.",
+    "Where vision meets execution. 10xGrowth accelerates business growth through strategy consulting, innovation frameworks, and hands-on execution. 50+ domain experts, 200+ clients served.",
   alternates: { canonical: "https://10xgrowth.com" },
   openGraph: {
     url: "https://10xgrowth.com",
-    images: [{ url: "https://10xgrowth.com/favicon.png" }],
-    type: "website",
-    siteName: "10xGrowth",
-  },
-  twitter: {
-    card: "summary_large_image",
-    images: ["https://10xgrowth.com/favicon.png"],
+    title: "10xGrowth | Business Growth Acceleration, Consulting & Execution Services",
+    description:
+      "Accelerate your business growth with strategy, innovation, and execution. 50+ domain experts, 200+ clients served.",
   },
 };
 

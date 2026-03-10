@@ -10,13 +10,59 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "10xGrowth | B2B Growth & Innovation Consulting",
+  metadataBase: new URL("https://10xgrowth.com"),
+  title: {
+    default: "10xGrowth | Business Growth Acceleration, Consulting & Execution Services",
+    template: "%s | 10xGrowth",
+  },
   description:
-    "10xGrowth helps ambitious businesses scale with strategy, innovation, and execution. 50+ domain experts, 200+ clients served.",
+    "10xGrowth accelerates business growth through strategy consulting, innovation frameworks, and hands-on execution. 50+ domain experts, 200+ clients served across industries.",
+  keywords: [
+    "business growth consulting",
+    "growth acceleration",
+    "business strategy",
+    "innovation consulting",
+    "execution services",
+    "digital transformation",
+    "performance marketing",
+    "business operating system",
+  ],
+  authors: [{ name: "10xGrowth" }],
+  creator: "10xGrowth",
   openGraph: {
     siteName: "10xGrowth",
     type: "website",
-    images: ["https://www.10xgrowth.com/logo.png"],
+    locale: "en_US",
+    url: "https://10xgrowth.com",
+    title: "10xGrowth | Business Growth Acceleration, Consulting & Execution Services",
+    description:
+      "Accelerate your business growth with strategy, innovation, and execution. 50+ domain experts, 200+ clients served.",
+    images: [
+      {
+        url: "/logo.png",
+        width: 1200,
+        height: 630,
+        alt: "10xGrowth - Business Growth Acceleration",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "10xGrowth | Business Growth Acceleration, Consulting & Execution Services",
+    description:
+      "Accelerate your business growth with strategy, innovation, and execution. 50+ domain experts, 200+ clients served.",
+    images: ["/logo.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
   icons: {
     icon: "/favicon.png",

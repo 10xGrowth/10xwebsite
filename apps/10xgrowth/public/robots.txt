@@ -4,5 +4,6 @@ Allow: /
 Disallow: /login
 Disallow: /signup
 Disallow: /dashboard
+Disallow: /profile
 
 Sitemap: https://10xgrowth.com/sitemap.xml
