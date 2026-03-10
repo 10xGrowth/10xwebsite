@@ -12,9 +12,24 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "SaSarjan | Collective Prosperity Platform",
+  metadataBase: new URL("https://sasarjan.com"),
+  title: {
+    default: "SaSarjan | Collective Prosperity Platform",
+    template: "%s | SaSarjan",
+  },
   description:
     "An ecosystem where entrepreneurs, institutions, and changemakers connect, contribute, and create shared value for collective prosperity.",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
     title: "SaSarjan | Collective Prosperity Platform",
     description:

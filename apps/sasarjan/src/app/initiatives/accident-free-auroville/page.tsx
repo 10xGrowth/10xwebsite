@@ -10,8 +10,15 @@ import FooterSection from '@/components/auroville/FooterSection';
 import { ShieldAlert } from 'lucide-react';
 
 export const metadata = {
-    title: 'Accident Free Auroville | SaSarjan Initiative',
-    description: 'A community initiative to make Auroville roads safer for cyclists, pedestrians, residents and visitors.',
+    title: 'Accident Free Auroville — Community Road Safety Initiative',
+    description: 'A community-driven initiative by SaSarjan to make Auroville roads safer for cyclists, pedestrians, residents and visitors through practical solutions and collaborative action.',
+    alternates: {
+        canonical: '/initiatives/accident-free-auroville',
+    },
+    openGraph: {
+        title: 'Accident Free Auroville — Community Road Safety Initiative',
+        description: 'A community-driven initiative to make Auroville roads safer through practical solutions, awareness, and collaborative action.',
+    },
 };
 
 export default function AccidentFreeAurovillePage() {

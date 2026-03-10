@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { initiatives } from '@/data/initiativesData';
 import { Playfair_Display, Inter } from 'next/font/google';
@@ -6,6 +7,31 @@ import Link from 'next/link';
 
 const playfair = Playfair_Display({ subsets: ['latin'] });
 const inter = Inter({ subsets: ['latin'] });
+
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+    const { slug } = await params;
+    const initiative = initiatives.find((i) => i.slug === slug);
+
+    if (!initiative) {
+        return { title: 'Initiative Not Found' };
+    }
+
+    return {
+        title: `${initiative.title} — ${initiative.subtitle}`,
+        description: initiative.detailDescription || initiative.description,
+        alternates: {
+            canonical: `/initiatives/${slug}`,
+        },
+        openGraph: {
+            title: `${initiative.title} — ${initiative.subtitle}`,
+            description: initiative.detailDescription || initiative.description,
+        },
+    };
+}
 
 export function generateStaticParams() {
     return initiatives
