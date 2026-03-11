@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@platform/ui";
 import { useAppConfig } from "@platform/config";
 import { Loader2, Mail, Lock, User, CheckCircle2 } from "lucide-react";
+import { PROFILE_TYPE_OPTIONS } from "./constants";
 
 const signupSchema = z.object({
     fullName: z.string().min(2, "Full name is required"),
@@ -25,14 +26,14 @@ const signupSchema = z.object({
 
 type SignupFormValues = z.infer<typeof signupSchema>;
 
-const profileTypeOptions = [
-    { value: "entrepreneur", label: "Entrepreneur" },
-    { value: "investor", label: "Investor" },
-    { value: "student", label: "Student" },
-    { value: "professional", label: "Professional" },
-];
 
-export default function Signup() {
+export default function Signup({ 
+    containerClassName, 
+    cardClassName 
+}: { 
+    containerClassName?: string; 
+    cardClassName?: string; 
+}) {
     const router = useRouter();
     const { toast } = useToast();
     const { slug: appSlug, name: appName } = useAppConfig();
@@ -86,18 +87,38 @@ export default function Signup() {
                     });
 
                     // Get profile type ID and create initial profile
-                    const { data: profileType } = await supabase
+                    // Resolve slug to UUID with self-healing
+                    let profileTypeId = null;
+                    const { data: profileTypeData } = await supabase
                         .from("profile_types")
                         .select("id")
                         .eq("slug", data.profileType)
                         .single();
 
-                    if (profileType) {
-                        const typeLabel = profileTypeOptions.find(o => o.value === data.profileType)?.label || data.profileType;
+                    if (profileTypeData) {
+                        profileTypeId = profileTypeData.id;
+                    } else {
+                        // Attempt to create the missing type on the fly
+                        const option = PROFILE_TYPE_OPTIONS.find(o => o.value === data.profileType);
+                        if (option) {
+                            const { data: newType, error: insertError } = await supabase
+                                .from("profile_types")
+                                .insert({ slug: option.slug, label: option.label })
+                                .select()
+                                .single();
+                            
+                            if (!insertError && newType) {
+                                profileTypeId = newType.id;
+                            }
+                        }
+                    }
+
+                    if (profileTypeId) {
+                        const typeLabel = PROFILE_TYPE_OPTIONS.find(o => o.value === data.profileType)?.label || data.profileType;
                         await supabase.from("user_profiles").insert({
                             user_id: userId,
                             app_id: app.id,
-                            profile_type_id: profileType.id,
+                            profile_type_id: profileTypeId,
                             title: typeLabel,
                             is_primary: true,
                         });
@@ -123,15 +144,20 @@ export default function Signup() {
 
     if (isSuccess) {
         return (
-            <AuthLayout title="Check your inbox" subtitle="Verification link sent">
+            <AuthLayout 
+                title="Check your inbox" 
+                subtitle="Verification link sent"
+                containerClassName={containerClassName}
+                cardClassName={cardClassName}
+            >
                 <div className="text-center py-6">
                     <div className="bg-emerald-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
                         <CheckCircle2 className="h-10 w-10 text-emerald-500" />
                     </div>
-                    <p className="text-slate-600 mb-8">
+                    <p className="text-muted-foreground mb-8">
                         Success! We've sent a verification link to your email. Please click the link to activate your account.
                     </p>
-                    <Button onClick={() => router.push("/login")} className="w-full bg-[hsl(var(--blue-tech))] text-white">
+                    <Button onClick={() => router.push("/login")} className="w-full bg-primary text-primary-foreground">
                         Return to Login
                     </Button>
                 </div>
@@ -143,16 +169,18 @@ export default function Signup() {
         <AuthLayout
             title="Create Account"
             subtitle={`Start your growth journey with ${appName}`}
+            containerClassName={containerClassName}
+            cardClassName={cardClassName}
         >
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <div className="space-y-2">
                     <Label htmlFor="fullName">Full Name</Label>
                     <div className="relative">
-                        <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                        <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                         <Input
                             id="fullName"
                             placeholder="John Doe"
-                            className="pl-10 border-slate-200 focus:border-[hsl(var(--blue-tech))]"
+                            className="pl-10 border-input focus:border-primary"
                             {...register("fullName")}
                         />
                     </div>
@@ -162,11 +190,11 @@ export default function Signup() {
                 <div className="space-y-2">
                     <Label htmlFor="email">Email Address</Label>
                     <div className="relative">
-                        <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                        <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                         <Input
                             id="email"
                             placeholder="name@example.com"
-                            className="pl-10 border-slate-200 focus:border-[hsl(var(--blue-tech))]"
+                            className="pl-10 border-input focus:border-primary"
                             {...register("email")}
                         />
                     </div>
@@ -176,12 +204,12 @@ export default function Signup() {
                 <div className="space-y-2">
                     <Label htmlFor="password">Password</Label>
                     <div className="relative">
-                        <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                        <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                         <Input
                             id="password"
                             type="password"
                             placeholder="••••••••"
-                            className="pl-10 border-slate-200 focus:border-[hsl(var(--blue-tech))]"
+                            className="pl-10 border-input focus:border-primary"
                             {...register("password")}
                         />
                     </div>
@@ -191,11 +219,11 @@ export default function Signup() {
                 <div className="space-y-2">
                     <Label>I am a...</Label>
                     <Select value={selectedType} onValueChange={(val) => setValue("profileType", val, { shouldValidate: true })}>
-                        <SelectTrigger className="border-slate-200 focus:border-[hsl(var(--blue-tech))]">
+                        <SelectTrigger className="border-input focus:border-primary">
                             <SelectValue placeholder="Select your role" />
                         </SelectTrigger>
                         <SelectContent>
-                            {profileTypeOptions.map(opt => (
+                            {PROFILE_TYPE_OPTIONS.map(opt => (
                                 <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
                             ))}
                         </SelectContent>
@@ -206,15 +234,15 @@ export default function Signup() {
                 <Button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-[hsl(var(--blue-tech))] hover:bg-[hsl(var(--blue-tech))]/90 text-white h-11 mt-2 shadow-md"
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground h-11 mt-2 shadow-md"
                 >
                     {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Create Account"}
                 </Button>
 
-                <p className="text-center text-sm text-slate-500 mt-6">
+                <p className="text-center text-sm text-muted-foreground mt-6">
                     Already have an account?{" "}
                     <Link href="/login">
-                        <span className="text-[hsl(var(--blue-tech))] hover:underline cursor-pointer font-semibold">Sign in</span>
+                        <span className="text-primary hover:underline cursor-pointer font-semibold">Sign in</span>
                     </Link>
                 </p>
             </form>

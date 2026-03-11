@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import LoginPage from "./LoginPage";
+import { Login } from "@platform/auth";
 
 export const metadata: Metadata = {
   title: "Log In",
@@ -15,5 +15,10 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <LoginPage />;
+  return (
+    <Login 
+      containerClassName="pt-32 bg-transparent" 
+      cardClassName="bg-white/5 backdrop-blur-md border-white/10 shadow-2xl"
+    />
+  );
 }

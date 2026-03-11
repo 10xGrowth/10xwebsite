@@ -23,6 +23,11 @@ CREATE POLICY "Profile types are publicly readable"
   ON profile_types FOR SELECT
   USING (true);
 
+-- Allow authenticated users to create types (supports auto-setup)
+CREATE POLICY "Authenticated users can create profile types"
+  ON profile_types FOR INSERT
+  WITH CHECK (auth.role() = 'authenticated');
+
 -- 4. GLOBAL_PROFILES
 -- Users can read their own profile
 CREATE POLICY "Users can read own global profile"

@@ -4,18 +4,30 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { useAppConfig } from "@platform/config";
+import { cn } from "@platform/ui";
 
 interface AuthLayoutProps {
     children: React.ReactNode;
     title: string;
     subtitle: string;
+    containerClassName?: string;
+    cardClassName?: string;
 }
 
-export default function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
+export default function AuthLayout({ 
+    children, 
+    title, 
+    subtitle,
+    containerClassName,
+    cardClassName 
+}: AuthLayoutProps) {
     const { logo, name } = useAppConfig();
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] p-4 relative overflow-hidden">
+        <div className={cn(
+            "min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-slate-50/50 dark:bg-transparent",
+            containerClassName
+        )}>
             {/* Background Decorative Elements */}
             <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[hsl(var(--blue-tech))]/5 rounded-full blur-[100px] pointer-events-none" />
             <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[hsl(var(--orange-action))]/5 rounded-full blur-[100px] pointer-events-none" />
@@ -30,18 +42,21 @@ export default function AuthLayout({ children, title, subtitle }: AuthLayoutProp
                     <Link href="/">
                         <Image src={logo} alt={name} height={48} className="h-12 w-auto mx-auto mb-6 cursor-pointer hover:opacity-80 transition-opacity" />
                     </Link>
-                    <h1 className="text-3xl font-bold text-slate-900 mb-2">{title}</h1>
-                    <p className="text-slate-500">{subtitle}</p>
+                    <h1 className="text-3xl font-bold text-foreground mb-2">{title}</h1>
+                    <p className="text-muted-foreground">{subtitle}</p>
                 </div>
 
-                <div className="bg-white p-8 rounded-2xl shadow-xl border border-slate-100 relative overflow-hidden">
+                <div className={cn(
+                    "bg-background p-8 rounded-2xl shadow-xl border border-border relative overflow-hidden",
+                    cardClassName
+                )}>
                     {/* Accent line */}
                     <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[hsl(var(--blue-tech))] to-[hsl(var(--orange-action))]" />
 
                     {children}
                 </div>
 
-                <p className="mt-8 text-center text-sm text-slate-400">
+                <p className="mt-8 text-center text-sm text-muted-foreground/60">
                     &copy; {new Date().getFullYear()} {name}. All rights reserved.
                 </p>
             </motion.div>

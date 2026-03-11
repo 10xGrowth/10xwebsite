@@ -4,30 +4,25 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "./use-auth";
 import { useGlobalProfile, useUserProfiles, useProfileTypes } from "./use-profile";
+import { supabase } from "./supabase";
 import { Button } from "@platform/ui/components/button";
 import { Input } from "@platform/ui/components/input";
 import { Label } from "@platform/ui/components/label";
 import { Textarea } from "@platform/ui/components/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@platform/ui/components/select";
-import { useToast } from "@platform/ui";
+import { useToast, cn } from "@platform/ui";
 import { motion } from "framer-motion";
-import { User, Plus, Pencil, Trash2, Save, X, Briefcase, GraduationCap, TrendingUp, Lightbulb } from "lucide-react";
+import { User, Plus, Pencil, Trash2, Save, X } from "lucide-react";
+import { PROFILE_TYPE_OPTIONS, TYPE_ICONS, TYPE_COLORS } from "./constants";
 
-const typeIcons: Record<string, React.ElementType> = {
-  entrepreneur: Lightbulb,
-  investor: TrendingUp,
-  student: GraduationCap,
-  professional: Briefcase,
-};
 
-const typeColors: Record<string, string> = {
-  entrepreneur: "bg-amber-100 text-amber-700",
-  investor: "bg-emerald-100 text-emerald-700",
-  student: "bg-blue-100 text-blue-700",
-  professional: "bg-purple-100 text-purple-700",
-};
-
-export default function Profile({ navigation }: { navigation?: React.ReactNode }) {
+export default function Profile({ 
+  navigation,
+  containerClassName 
+}: { 
+  navigation?: React.ReactNode;
+  containerClassName?: string;
+}) {
   const router = useRouter();
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
@@ -83,15 +78,49 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
       return;
     }
     setCreatingProfile(true);
+    
+    // Resolve slug to UUID with self-healing
+    let selectedType = profileTypes.find(t => t.slug === newProfileTypeId);
+    
+    if (!selectedType) {
+      // Attempt to create the missing type on the fly
+      const option = PROFILE_TYPE_OPTIONS.find(o => o.value === newProfileTypeId);
+      if (option) {
+        const { data, error: insertError } = await supabase
+          .from("profile_types")
+          .insert({ slug: option.slug, label: option.label })
+          .select()
+          .single();
+        
+        if (!insertError && data) {
+          selectedType = data;
+        }
+      }
+    }
+
+    if (!selectedType) {
+      toast({ 
+        variant: "destructive", 
+        title: "Configuration Error", 
+        description: "Could not resolve profile type. This usually happens if the database isn't seeded and RLS prevents auto-setup." 
+      });
+      setCreatingProfile(false);
+      return;
+    }
+
     const { error } = await createProfile({
-      profileTypeId: newProfileTypeId,
+      profileTypeId: selectedType.id,
       title: newTitle,
       bio: newBio || undefined,
       organization: newOrg || undefined,
       isPrimary: userProfiles.length === 0,
     });
     if (error) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to create profile" });
+      toast({ 
+        variant: "destructive", 
+        title: "Error", 
+        description: error.message || "Failed to create profile" 
+      });
     } else {
       toast({ title: "Profile created" });
       setShowNewProfile(false);
@@ -135,8 +164,8 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
 
   if (authLoading || profileLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[hsl(var(--blue-tech))]" />
+      <div className="min-h-screen flex items-center justify-center bg-background/50">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary" />
       </div>
     );
   }
@@ -144,17 +173,17 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-24">
+    <div className={cn("min-h-screen bg-background/50 pt-24", containerClassName)}>
       {navigation}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm mb-8"
+          className="bg-card rounded-3xl p-8 border border-border shadow-sm mb-8"
         >
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-slate-900 flex items-center">
-              <User className="mr-3 text-[hsl(var(--blue-tech))]" /> Global Profile
+            <h2 className="text-2xl font-bold text-foreground flex items-center">
+              <User className="mr-3 text-primary" /> Global Profile
             </h2>
             {!editingGlobal && (
               <Button variant="outline" size="sm" onClick={() => setEditingGlobal(true)}>
@@ -163,7 +192,7 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
             )}
           </div>
 
-          <p className="text-sm text-slate-500 mb-6">This information is shared across all apps (10xGrowth, SaSarjan, TalentExcel).</p>
+          <p className="text-sm text-muted-foreground mb-6">This information is shared across all apps (10xGrowth, SaSarjan, TalentExcel).</p>
 
           {editingGlobal ? (
             <div className="space-y-4 max-w-lg">
@@ -180,7 +209,7 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
                 <Input id="location" value={location} onChange={e => setLocation(e.target.value)} placeholder="City, Country" />
               </div>
               <div className="flex gap-3 pt-2">
-                <Button onClick={handleSaveGlobal} disabled={savingGlobal} className="bg-[hsl(var(--blue-tech))] text-white">
+                <Button onClick={handleSaveGlobal} disabled={savingGlobal} className="bg-primary text-primary-foreground">
                   <Save className="mr-2 h-4 w-4" /> {savingGlobal ? "Saving..." : "Save"}
                 </Button>
                 <Button variant="outline" onClick={() => setEditingGlobal(false)}>
@@ -190,21 +219,21 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
             </div>
           ) : (
             <div className="space-y-3 max-w-lg">
-              <div className="flex justify-between py-3 border-b border-slate-50">
-                <span className="text-slate-500">Email</span>
-                <span className="text-slate-900 font-medium">{user.email}</span>
+              <div className="flex justify-between py-3 border-b border-border/50">
+                <span className="text-muted-foreground">Email</span>
+                <span className="text-foreground font-medium">{user.email}</span>
               </div>
-              <div className="flex justify-between py-3 border-b border-slate-50">
-                <span className="text-slate-500">Full Name</span>
-                <span className="text-slate-900 font-medium">{profile?.fullName || "Not set"}</span>
+              <div className="flex justify-between py-3 border-b border-border/50">
+                <span className="text-muted-foreground">Full Name</span>
+                <span className="text-foreground font-medium">{profile?.fullName || "Not set"}</span>
               </div>
-              <div className="flex justify-between py-3 border-b border-slate-50">
-                <span className="text-slate-500">Phone</span>
-                <span className="text-slate-900 font-medium">{profile?.phone || "Not set"}</span>
+              <div className="flex justify-between py-3 border-b border-border/50">
+                <span className="text-muted-foreground">Phone</span>
+                <span className="text-foreground font-medium">{profile?.phone || "Not set"}</span>
               </div>
-              <div className="flex justify-between py-3 border-b border-slate-50">
-                <span className="text-slate-500">Location</span>
-                <span className="text-slate-900 font-medium">{profile?.location || "Not set"}</span>
+              <div className="flex justify-between py-3 border-b border-border/50">
+                <span className="text-muted-foreground">Location</span>
+                <span className="text-foreground font-medium">{profile?.location || "Not set"}</span>
               </div>
             </div>
           )}
@@ -214,15 +243,15 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm"
+          className="bg-card rounded-3xl p-8 border border-border shadow-sm"
         >
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-slate-900">My Profiles</h2>
-            <Button onClick={() => setShowNewProfile(true)} className="bg-[hsl(var(--blue-tech))] text-white">
+            <h2 className="text-2xl font-bold text-foreground">My Profiles</h2>
+            <Button onClick={() => setShowNewProfile(true)} className="bg-primary text-primary-foreground">
               <Plus className="mr-2 h-4 w-4" /> Add Profile
             </Button>
           </div>
-          <p className="text-sm text-slate-500 mb-6">
+          <p className="text-sm text-muted-foreground mb-6">
             You can have multiple profiles &mdash; e.g. &quot;Student of Technology&quot; and &quot;Student of Business&quot; are two separate student profiles.
           </p>
 
@@ -230,17 +259,19 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
-              className="bg-slate-50 rounded-2xl p-6 mb-6 border border-slate-200"
+              className="bg-muted/50 rounded-2xl p-6 mb-6 border border-border"
             >
-              <h3 className="font-semibold text-slate-900 mb-4">Create New Profile</h3>
+              <h3 className="font-semibold text-foreground mb-4">Create New Profile</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label>Profile Type</Label>
                   <Select value={newProfileTypeId} onValueChange={setNewProfileTypeId}>
-                    <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                    <SelectTrigger className="border-input focus:border-primary">
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
                     <SelectContent>
-                      {profileTypes.map(t => (
-                        <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>
+                      {PROFILE_TYPE_OPTIONS.map(opt => (
+                        <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -259,7 +290,7 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
                 </div>
               </div>
               <div className="flex gap-3 mt-4">
-                <Button onClick={handleCreateProfile} disabled={creatingProfile} className="bg-[hsl(var(--blue-tech))] text-white">
+                <Button onClick={handleCreateProfile} disabled={creatingProfile} className="bg-primary text-primary-foreground">
                   {creatingProfile ? "Creating..." : "Create Profile"}
                 </Button>
                 <Button variant="outline" onClick={() => setShowNewProfile(false)}>Cancel</Button>
@@ -268,9 +299,9 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
           )}
 
           {profilesLoading ? (
-            <div className="text-center py-8 text-slate-400">Loading profiles...</div>
+            <div className="text-center py-8 text-muted-foreground">Loading profiles...</div>
           ) : userProfiles.length === 0 ? (
-            <div className="text-center py-12 text-slate-400">
+            <div className="text-center py-12 text-muted-foreground">
               <User className="mx-auto h-12 w-12 mb-4 opacity-50" />
               <p>No profiles yet. Click &quot;Add Profile&quot; to create your first one.</p>
             </div>
@@ -278,8 +309,8 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
             <div className="space-y-4">
               {userProfiles.map((p, i) => {
                 const typeSlug = (p as any).profile_type?.slug || "";
-                const Icon = typeIcons[typeSlug] || User;
-                const colorClass = typeColors[typeSlug] || "bg-slate-100 text-slate-700";
+                const Icon = TYPE_ICONS[typeSlug] || User;
+                const colorClass = TYPE_COLORS[typeSlug] || "bg-muted text-muted-foreground";
                 const isEditing = editingId === p.id;
 
                 return (
@@ -288,7 +319,7 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.05 }}
-                    className="border border-slate-100 rounded-2xl p-6"
+                    className="border border-border rounded-2xl p-6"
                   >
                     {isEditing ? (
                       <div className="space-y-3">
@@ -296,7 +327,7 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
                         <Input value={editOrg} onChange={e => setEditOrg(e.target.value)} placeholder="Organization" />
                         <Textarea value={editBio} onChange={e => setEditBio(e.target.value)} placeholder="Bio" rows={2} />
                         <div className="flex gap-2">
-                          <Button size="sm" onClick={() => handleUpdateUserProfile(p.id)} className="bg-[hsl(var(--blue-tech))] text-white">
+                          <Button size="sm" onClick={() => handleUpdateUserProfile(p.id)} className="bg-primary text-primary-foreground">
                             <Save className="mr-1 h-3 w-3" /> Save
                           </Button>
                           <Button size="sm" variant="outline" onClick={() => setEditingId(null)}>Cancel</Button>
@@ -310,9 +341,9 @@ export default function Profile({ navigation }: { navigation?: React.ReactNode }
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <h3 className="font-semibold text-slate-900">{p.title}</h3>
+                              <h3 className="font-semibold text-foreground">{p.title}</h3>
                               {p.isPrimary && (
-                                <span className="text-xs bg-[hsl(var(--blue-tech))]/10 text-[hsl(var(--blue-tech))] px-2 py-0.5 rounded-full">Primary</span>
+                                <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">Primary</span>
                               )}
                             </div>
                             <p className="text-sm text-slate-500 capitalize">{(p as any).profile_type?.label || "Unknown type"}</p>

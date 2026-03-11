@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from "framer-motion";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -22,7 +23,13 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-export default function Login() {
+export default function Login({ 
+    containerClassName, 
+    cardClassName 
+}: { 
+    containerClassName?: string; 
+    cardClassName?: string; 
+}) {
     const router = useRouter();
     const { toast } = useToast();
     const { slug: appSlug } = useAppConfig();
@@ -104,16 +111,18 @@ export default function Login() {
         <AuthLayout
             title="Welcome Back"
             subtitle="Sign in to your dashboard"
+            containerClassName={containerClassName}
+            cardClassName={cardClassName}
         >
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <div className="space-y-2">
                     <Label htmlFor="email">Email Address</Label>
                     <div className="relative">
-                        <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                        <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                         <Input
                             id="email"
                             placeholder="name@example.com"
-                            className="pl-10 border-slate-200 focus:border-[hsl(var(--blue-tech))]"
+                            className="pl-10 border-input focus:border-primary"
                             {...register("email")}
                         />
                     </div>
@@ -125,7 +134,7 @@ export default function Login() {
                         <Label htmlFor="password">Password</Label>
                     </div>
                     <div className="relative">
-                        <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                        <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                         <Input
                             id="password"
                             type="password"
@@ -140,15 +149,15 @@ export default function Login() {
                 <Button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-[hsl(var(--blue-tech))] hover:bg-[hsl(var(--blue-tech))]/90 text-white h-11 shadow-md"
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground h-11 shadow-md"
                 >
                     {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Sign In"}
                 </Button>
 
-                <p className="text-center text-sm text-slate-500 mt-6">
+                <p className="text-center text-sm text-muted-foreground mt-6">
                     Don't have an account?{" "}
                     <Link href="/signup">
-                        <span className="text-[hsl(var(--blue-tech))] hover:underline cursor-pointer font-semibold">Join us</span>
+                        <span className="text-primary hover:underline cursor-pointer font-semibold">Join us</span>
                     </Link>
                 </p>
             </form>
