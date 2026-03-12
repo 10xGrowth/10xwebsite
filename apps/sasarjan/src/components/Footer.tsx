@@ -31,16 +31,13 @@ const Footer = () => {
     <footer
       className={`relative bg-gradient-to-b from-[#FDFBF7] to-[#F1F5F9] pt-24 pb-12 border-t border-[#1A4D6F]/10 ${inter.className}`}
     >
-      {/* Top gradient line */}
       <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#1A4D6F]/20 to-transparent" />
 
-      {/* Glow orbs */}
       <div className="absolute top-[10%] right-[15%] w-[30rem] h-[30rem] bg-purple-500/15 rounded-full blur-[100px] pointer-events-none animate-[slow-glow_18s_ease-in-out_infinite]" />
       <div className="absolute bottom-[20%] left-[10%] w-[25rem] h-[25rem] bg-pink-500/15 rounded-full blur-[90px] pointer-events-none animate-[slow-glow_22s_ease-in-out_infinite]" />
 
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 mb-12">
-          {/* Brand */}
           <div className="md:col-span-4 space-y-6">
             <Link
               href="/"
@@ -64,9 +61,7 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Links */}
           <div className="md:col-span-8 grid grid-cols-2 md:grid-cols-3 gap-8 md:gap-4">
-            {/* Explore */}
             <div className="space-y-4">
               <h4 className={`text-[#1A4D6F] font-semibold text-lg ${playfair.className}`}>
                 Explore
@@ -85,7 +80,6 @@ const Footer = () => {
               </ul>
             </div>
 
-            {/* Ecosystem */}
             <div className="space-y-4">
               <h4 className={`text-[#1A4D6F] font-semibold text-lg ${playfair.className}`}>
                 Ecosystem
@@ -104,7 +98,6 @@ const Footer = () => {
               </ul>
             </div>
 
-            {/* Resources */}
             <div className="space-y-4">
               <h4 className={`text-[#1A4D6F] font-semibold text-lg ${playfair.className}`}>
                 Resources
@@ -125,10 +118,9 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Bottom Bar */}
         <div className="pt-8 border-t border-[#1A4D6F]/5 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-[#2D3748]/50 text-xs">
-            &copy; {new Date().getFullYear()} SaSarjan. All rights reserved.
+            &copy; <span suppressHydrationWarning>{new Date().getFullYear()}</span> SaSarjan. All rights reserved.
           </p>
           <div className="flex gap-6">
             <Link href="#" className="text-[#2D3748]/50 hover:text-[#1A4D6F] text-xs transition-colors">

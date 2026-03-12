@@ -147,7 +147,7 @@ export function Footer() {
             </div>
 
             <div className="md:col-span-4 border-t border-white/10 pt-4 text-center text-xs text-white/40">
-              © {new Date().getFullYear()} 10xGrowth Inc. All rights reserved.
+              &copy; <span suppressHydrationWarning>{new Date().getFullYear()}</span> 10xGrowth Inc. All rights reserved.
             </div>
           </div>
         )}
