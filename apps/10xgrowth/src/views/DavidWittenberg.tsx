@@ -3,8 +3,11 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
+import { Button } from "@platform/ui/components/button";
+import { ArrowRight } from "lucide-react";
 import davidImage from "@/assets/david.jpeg";
 const davidInnovationVideo = "/David-Innovation.mp4";
 const davidLeadershipVideo = "/David-Leadership.mp4";
@@ -186,6 +189,37 @@ export default function DavidWittenberg() {
                             </motion.div>
                         ))}
                     </motion.div>
+                </div>
+            </section>
+
+            <section className="relative z-10 px-4 pb-28 pt-8 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-5xl">
+                    <div className="overflow-hidden rounded-[2rem] border border-[hsl(var(--blue-tech))/12] bg-white shadow-[0_24px_80px_-36px_rgba(15,23,42,0.35)]">
+                        <div className="grid gap-8 px-6 py-8 md:grid-cols-[1.35fr_0.9fr] md:px-10 md:py-10">
+                            <div>
+                                <p className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] text-[hsl(var(--blue-tech))]">
+                                    David&apos;s Offerings
+                                </p>
+                                <h2 className="text-2xl font-display font-bold text-slate-900 md:text-3xl">
+                                    Explore how David supports growth through coaching, training, and strategic project work.
+                                </h2>
+                                <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
+                                    Review David&apos;s full offerings across innovation, leadership, and strategy to see where his approach can create the strongest fit for your team.
+                                </p>
+                            </div>
+                            <div className="flex items-center md:justify-end">
+                                <Button
+                                    asChild
+                                    className="w-full rounded-full bg-[hsl(var(--orange-action))] px-6 py-6 text-base text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-[hsl(var(--orange-action))/90] md:w-auto"
+                                >
+                                    <Link href="/david-offerings" className="inline-flex items-center justify-center gap-2">
+                                        View David&apos;s Offerings
+                                        <ArrowRight className="h-4 w-4" />
+                                    </Link>
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
