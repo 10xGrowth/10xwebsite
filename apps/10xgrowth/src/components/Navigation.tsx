@@ -21,7 +21,7 @@ import {
 import logoImg from "@/assets/logo.png";
 
 const darkHeroPages = [
-  "/services/continuous-innovation-framework",
+  "/David-Innovation-Strategy-Leadership",
   "/services/growth-operating-system",
   "/services/zoho-business-operating-system",
   "/services/growth-studio",

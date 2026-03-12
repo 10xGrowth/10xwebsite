@@ -198,13 +198,13 @@ export default function DavidWittenberg() {
                         <div className="grid gap-8 px-6 py-8 md:grid-cols-[1.35fr_0.9fr] md:px-10 md:py-10">
                             <div>
                                 <p className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] text-[hsl(var(--blue-tech))]">
-                                    David&apos;s Offerings
+                                    David&apos;s Focus Areas
                                 </p>
                                 <h2 className="text-2xl font-display font-bold text-slate-900 md:text-3xl">
-                                    Explore how David supports growth through coaching, training, and strategic project work.
+                                    Explore how David approaches innovation, strategy, and leadership through practical, outcome-focused work.
                                 </h2>
                                 <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
-                                    Review David&apos;s full offerings across innovation, leadership, and strategy to see where his approach can create the strongest fit for your team.
+                                    Go deeper into David&apos;s perspective on the three areas he helps organizations strengthen when they need sharper decisions and stronger execution.
                                 </p>
                             </div>
                             <div className="flex items-center md:justify-end">
@@ -212,8 +212,8 @@ export default function DavidWittenberg() {
                                     asChild
                                     className="w-full rounded-full bg-[hsl(var(--orange-action))] px-6 py-6 text-base text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-[hsl(var(--orange-action))/90] md:w-auto"
                                 >
-                                    <Link href="/david-offerings" className="inline-flex items-center justify-center gap-2">
-                                        View David&apos;s Offerings
+                                    <Link href="/David-Innovation-Strategy-Leadership" className="inline-flex items-center justify-center gap-2">
+                                        Explore Innovation, Strategy & Leadership
                                         <ArrowRight className="h-4 w-4" />
                                     </Link>
                                 </Button>

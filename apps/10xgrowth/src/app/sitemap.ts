@@ -10,10 +10,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/David-Wittenberg`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/david-offerings`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     {
-      url: `${baseUrl}/services/continuous-innovation-framework`,
+      url: `${baseUrl}/David-Innovation-Strategy-Leadership`,
       lastModified,
       changeFrequency: "monthly",
-      priority: 0.7,
+      priority: 0.8,
     },
     {
       url: `${baseUrl}/services/growth-operating-system`,

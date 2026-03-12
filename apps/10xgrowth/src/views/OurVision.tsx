@@ -314,8 +314,8 @@ export default function OurVision() {
                                     asChild
                                     className="w-full rounded-full bg-[hsl(var(--blue-tech))] px-6 py-6 text-base text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-[hsl(var(--blue-tech))/90] md:w-auto"
                                 >
-                                    <Link href="/David-Wittenberg" className="inline-flex items-center justify-center gap-2">
-                                        View Introduction & Videos
+                                    <Link href="/David-Innovation-Strategy-Leadership" className="inline-flex items-center justify-center gap-2">
+                                        Explore Innovation, Strategy & Leadership
                                         <ArrowRight className="h-4 w-4" />
                                     </Link>
                                 </Button>
