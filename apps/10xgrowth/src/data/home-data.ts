@@ -57,8 +57,8 @@ export const services: ServiceItem[] = [
     href: "/services/growth-operating-system",
   },
   {
-    title: "David: Innovation, Strategy & Leadership",
-    description: "Prof. David Wittenberg's approach to turning insight into innovation, strategy, and measurable leadership outcomes.",
+    title: "Innovation, Strategy & Leadership",
+    description: "Helping Leaders make better decisions and act on them.",
     icon: Zap,
     color: "hsl(var(--orange-action))",
     delay: 0.2,
