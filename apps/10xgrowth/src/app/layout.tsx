@@ -1,7 +1,9 @@
 import React from "react";
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { AppProviders } from "@/components/AppProviders";
+import davidImage from "@/assets/david.jpeg";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -39,10 +41,10 @@ export const metadata: Metadata = {
       "Accelerate your business growth with strategy, innovation, and execution. 50+ domain experts, 200+ clients served.",
     images: [
       {
-        url: "/logo.png",
-        width: 1200,
-        height: 630,
-        alt: "10xGrowth - Business Growth Acceleration",
+        url: davidImage.src,
+        width: davidImage.width,
+        height: davidImage.height,
+        alt: "Prof. David Wittenberg at 10xGrowth",
       },
     ],
   },
@@ -51,7 +53,7 @@ export const metadata: Metadata = {
     title: "10xGrowth | Business Growth Acceleration, Consulting & Execution Services",
     description:
       "Accelerate your business growth with strategy, innovation, and execution. 50+ domain experts, 200+ clients served.",
-    images: ["/logo.png"],
+    images: [davidImage.src],
   },
   robots: {
     index: true,
@@ -75,8 +77,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-LLPPZYY1SV"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics-10xgrowth" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-LLPPZYY1SV');
+          `}
+        </Script>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -88,7 +102,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

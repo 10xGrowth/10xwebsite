@@ -57,12 +57,12 @@ export const services: ServiceItem[] = [
     href: "/services/growth-operating-system",
   },
   {
-    title: "Continuous Innovation Framework (CIF)",
-    description: "Iterative loops that turn experimentation into predictable, high-value outcomes.",
+    title: "Innovation, Strategy & Leadership",
+    description: "Helping Leaders make better decisions and act on them.",
     icon: Zap,
     color: "hsl(var(--orange-action))",
     delay: 0.2,
-    href: "/services/continuous-innovation-framework",
+    href: "/David-Innovation-Strategy-Leadership",
   },
   {
     title: "Zoho Business Operating System",

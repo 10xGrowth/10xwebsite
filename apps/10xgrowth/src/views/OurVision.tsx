@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Navigation } from "@/components/Navigation";
-import { ChevronLeft, ChevronRight, MessageSquare, Lightbulb, TrendingUp, Users, Target, Rocket, GraduationCap, Briefcase } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageSquare, Lightbulb, TrendingUp, Users, Target, Rocket, GraduationCap, Briefcase, ArrowRight } from "lucide-react";
 import { Button } from "@platform/ui/components/button";
+import { Footer } from "@/components/Footer";
 
 const slides = [
     {
@@ -293,7 +295,37 @@ export default function OurVision() {
                     </div>
                 </div>
 
+                <section className="max-w-5xl mx-auto mt-12 pb-28">
+                    <div className="overflow-hidden rounded-[2rem] border border-[hsl(var(--blue-tech))/12] bg-white shadow-[0_24px_80px_-36px_rgba(15,23,42,0.35)]">
+                        <div className="grid gap-8 px-6 py-8 md:grid-cols-[1.25fr_0.95fr] md:px-10 md:py-10">
+                            <div>
+                                <p className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] text-[hsl(var(--blue-tech))]">
+                                    David&apos;s Introduction
+                                </p>
+                                <h2 className="text-2xl md:text-3xl font-bold text-foreground leading-tight">
+                                    Meet Prof. David Wittenberg and watch his introduction videos.
+                                </h2>
+                                <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
+                                    Visit David&apos;s profile page for his background, introduction, and a curated set of videos covering innovation, leadership, strategy, and higher education.
+                                </p>
+                            </div>
+                            <div className="flex items-center md:justify-end">
+                                <Button
+                                    asChild
+                                    className="w-full rounded-full bg-[hsl(var(--blue-tech))] px-6 py-6 text-base text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-[hsl(var(--blue-tech))/90] md:w-auto"
+                                >
+                                    <Link href="/David-Innovation-Strategy-Leadership" className="inline-flex items-center justify-center gap-2">
+                                        Explore Innovation, Strategy & Leadership
+                                        <ArrowRight className="h-4 w-4" />
+                                    </Link>
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
             </main>
+            <Footer />
         </div>
     );
 }

@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/login", "/api/"],
+      disallow: ["/api/", "/login", "/signup", "/dashboard", "/profile"],
     },
     sitemap: "https://sasarjan.com/sitemap.xml",
   };

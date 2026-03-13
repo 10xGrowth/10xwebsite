@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import HeroSection from '@/components/auroville/HeroSection';
 import WhySection from '@/components/auroville/WhySection';
 import ChallengesSection from '@/components/auroville/ChallengesSection';
@@ -9,15 +10,17 @@ import VisionSection from '@/components/auroville/VisionSection';
 import FooterSection from '@/components/auroville/FooterSection';
 import { ShieldAlert } from 'lucide-react';
 
-export const metadata = {
-    title: 'Accident Free Auroville — Community Road Safety Initiative',
+export const metadata: Metadata = {
+    title: "Accident Free Auroville | Community Road Safety Initiative",
     description: 'A community-driven initiative by SaSarjan to make Auroville roads safer for cyclists, pedestrians, residents and visitors through practical solutions and collaborative action.',
     alternates: {
         canonical: '/initiatives/accident-free-auroville',
     },
     openGraph: {
-        title: 'Accident Free Auroville — Community Road Safety Initiative',
+        url: '/initiatives/accident-free-auroville',
+        title: "Accident Free Auroville | Community Road Safety Initiative",
         description: 'A community-driven initiative to make Auroville roads safer through practical solutions, awareness, and collaborative action.',
+        type: "article",
     },
 };
 

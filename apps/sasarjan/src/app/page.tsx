@@ -10,11 +10,23 @@ import CoCreationInAction from "@/components/sections/CoCreationInAction";
 import JoinMovement from "@/components/sections/JoinMovement";
 
 export const metadata: Metadata = {
-  title: "SaSarjan | Collective Prosperity Platform — Co-Learn, Co-Build, Co-Earn, Co-Create",
+  title: "SaSarjan | Collective Prosperity Platform",
   description:
     "SaSarjan is an ecosystem where entrepreneurs, institutions, and changemakers connect, contribute, and co-create shared value for collective prosperity.",
   alternates: {
     canonical: "/",
+  },
+  openGraph: {
+    url: "/",
+    title: "SaSarjan | Collective Prosperity Platform",
+    description:
+      "SaSarjan is an ecosystem where entrepreneurs, institutions, and changemakers connect, contribute, and co-create shared value for collective prosperity.",
+    type: "website",
+  },
+  twitter: {
+    title: "SaSarjan | Collective Prosperity Platform",
+    description:
+      "SaSarjan is an ecosystem where entrepreneurs, institutions, and changemakers connect, contribute, and co-create shared value for collective prosperity.",
   },
 };
 

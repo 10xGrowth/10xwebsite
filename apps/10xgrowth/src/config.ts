@@ -13,7 +13,6 @@ export const appConfig: AppConfig = {
     { label: "Process", href: "/#process" },
     { label: "Why Us", href: "/#why-us" },
     { label: "Team", href: "/#team" },
-    { label: "Our Vision", href: "/our-vision" },
     { label: "About Us", href: "/about" },
   ],
 };

@@ -21,14 +21,16 @@ export async function generateMetadata({
     }
 
     return {
-        title: `${initiative.title} — ${initiative.subtitle}`,
+        title: `${initiative.title} | ${initiative.subtitle}`,
         description: initiative.detailDescription || initiative.description,
         alternates: {
             canonical: `/initiatives/${slug}`,
         },
         openGraph: {
-            title: `${initiative.title} — ${initiative.subtitle}`,
+            url: `/initiatives/${slug}`,
+            title: `${initiative.title} | ${initiative.subtitle}`,
             description: initiative.detailDescription || initiative.description,
+            type: "article",
         },
     };
 }
@@ -54,12 +56,8 @@ export default async function InitiativePage({
         notFound();
     }
 
-    // Double check to ensure we aren't rendering the internal page this way (though routing should handle it)
-    // if (initiative.isInternalPage) { ... } // Optional safeguard, but folder precedence handles it.
-
     return (
         <main className={`min-h-screen bg-gradient-to-b from-[#113046] via-[#1E293B] to-[#F8FAFC] pt-32 pb-16 px-6 relative overflow-hidden ${inter.className}`}>
-            {/* Soft Journey Accents */}
             <div className="absolute top-[10%] left-[-5%] w-[30rem] h-[30rem] bg-[#5FA3D0]/5 rounded-full blur-[100px] pointer-events-none" />
 
             <div className="max-w-3xl mx-auto text-center relative z-10">

@@ -21,7 +21,7 @@ import {
 import logoImg from "@/assets/logo.png";
 
 const darkHeroPages = [
-  "/services/continuous-innovation-framework",
+  "/David-Innovation-Strategy-Leadership",
   "/services/growth-operating-system",
   "/services/zoho-business-operating-system",
   "/services/growth-studio",
@@ -34,7 +34,6 @@ const navLinks = [
   { name: "Process", href: "/#process", type: "hash" },
   { name: "Why Us", href: "/#why-us", type: "hash" },
   { name: "Team", href: "/#team", type: "hash" },
-  { name: "Our Vision", href: "/our-vision", type: "route" },
   { name: "About Us", href: "/about", type: "route" },
 ];
 

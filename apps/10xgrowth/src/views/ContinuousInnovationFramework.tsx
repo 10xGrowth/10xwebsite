@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@platform/ui/components/button";
@@ -356,6 +357,37 @@ export default function ContinuousInnovationFramework() {
                                 </div>
                             </motion.div>
                         ))}
+                    </div>
+                </div>
+            </section>
+
+            <section className="py-24 bg-slate-900 text-white">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 shadow-[0_24px_80px_-36px_rgba(15,23,42,0.65)] backdrop-blur-sm">
+                        <div className="grid gap-8 px-6 py-8 md:grid-cols-[1.2fr_0.9fr] md:px-10 md:py-10">
+                            <div>
+                                <p className="mb-3 text-sm font-semibold uppercase tracking-[0.24em] text-[hsl(var(--orange-action))]">
+                                    Meet David
+                                </p>
+                                <h2 className="text-2xl font-display font-bold md:text-3xl">
+                                    Want the full story behind David&apos;s perspective, experience, and leadership journey?
+                                </h2>
+                                <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-300">
+                                    Visit Prof. David Wittenberg&apos;s introduction page to learn more about his background, watch his videos, and see the experience behind this work.
+                                </p>
+                            </div>
+                            <div className="flex items-center md:justify-end">
+                                <Button
+                                    asChild
+                                    className="w-full rounded-full bg-[hsl(var(--orange-action))] px-6 py-6 text-base text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-[hsl(var(--orange-action))/90] md:w-auto"
+                                >
+                                    <Link href="/David-Wittenberg" className="inline-flex items-center justify-center gap-2">
+                                        View David&apos;s Introduction
+                                        <ArrowRight className="h-4 w-4" />
+                                    </Link>
+                                </Button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
