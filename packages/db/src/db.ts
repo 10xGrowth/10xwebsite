@@ -11,8 +11,12 @@ if (!process.env.DATABASE_URL) {
 }
 
 export const pool = process.env.DATABASE_URL
-  ? new Pool({ connectionString: process.env.DATABASE_URL })
+  ? new Pool({ 
+      connectionString: process.env.DATABASE_URL,
+      ssl: process.env.DATABASE_URL.includes("supabase.co") ? { rejectUnauthorized: false } : false
+    })
   : undefined;
+
 
 export const db = pool
   ? drizzle(pool, { schema })
