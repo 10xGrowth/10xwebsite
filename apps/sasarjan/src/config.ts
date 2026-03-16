@@ -9,6 +9,7 @@ export const appConfig: AppConfig = {
   email: "info@sasarjan.com",
   navLinks: [
     { label: "Home", href: "/" },
+    { label: "Community", href: "/community" },
     { label: "About", href: "/#what-is-sasarjan" },
     { label: "Areas", href: "/#areas" },
     { label: "Ecosystem", href: "/#ecosystem" },
