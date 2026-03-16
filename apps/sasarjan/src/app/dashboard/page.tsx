@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Dashboard } from "@platform/auth";
+import DashboardWrapper from "./DashboardWrapper";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <Dashboard containerClassName="pt-32 bg-transparent" />;
+  return <DashboardWrapper />;
 }
