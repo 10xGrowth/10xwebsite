@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, uuid, boolean, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, uuid, boolean, jsonb, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -69,6 +69,39 @@ export const userAppMemberships = pgTable("user_app_memberships", {
   joinedAt: timestamp("joined_at").defaultNow(),
 });
 
+// ── Community tables ──
+
+export const posts = pgTable("posts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  appId: uuid("app_id").notNull().references(() => apps.id),
+  parentPostId: uuid("parent_post_id"), // for threaded posts or shares
+  title: text("title"),
+  description: text("description").notNull(),
+  imageUrl: text("image_url"),
+  linkUrl: text("link_url"),
+  postType: text("post_type").default("story").notNull(), // story, idea, event, etc.
+  likesCount: integer("likes_count").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const comments = pgTable("comments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  postId: uuid("post_id").notNull().references(() => posts.id),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  commentText: text("comment_text").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const likes = pgTable("likes", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  postId: uuid("post_id").notNull().references(() => posts.id),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // ── Zod schemas ──
 
 export const insertSubscriberSchema = createInsertSchema(subscribers).pick({ email: true });
@@ -79,6 +112,12 @@ export const updateGlobalProfileSchema = insertGlobalProfileSchema.partial().omi
 
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true, createdAt: true, updatedAt: true });
 export const updateUserProfileSchema = insertUserProfileSchema.partial().omit({ userId: true, appId: true });
+
+export const insertPostSchema = createInsertSchema(posts).omit({ id: true, createdAt: true, updatedAt: true, likesCount: true });
+export const updatePostSchema = insertPostSchema.partial();
+
+export const insertCommentSchema = createInsertSchema(comments).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertLikeSchema = createInsertSchema(likes).omit({ id: true, createdAt: true });
 
 export const profileTypeEnum = z.enum(["entrepreneur", "investor", "student", "professional"]);
 
@@ -95,7 +134,16 @@ export type GlobalProfile = typeof globalProfiles.$inferSelect;
 export type UserProfile = typeof userProfiles.$inferSelect;
 export type UserAppMembership = typeof userAppMemberships.$inferSelect;
 
+export type Post = typeof posts.$inferSelect;
+export type Comment = typeof comments.$inferSelect;
+export type Like = typeof likes.$inferSelect;
+
 export type InsertGlobalProfile = z.infer<typeof insertGlobalProfileSchema>;
 export type UpdateGlobalProfile = z.infer<typeof updateGlobalProfileSchema>;
 export type InsertUserProfile = z.infer<typeof insertUserProfileSchema>;
 export type UpdateUserProfile = z.infer<typeof updateUserProfileSchema>;
+
+export type InsertPost = z.infer<typeof insertPostSchema>;
+export type UpdatePost = z.infer<typeof updatePostSchema>;
+export type InsertComment = z.infer<typeof insertCommentSchema>;
+export type InsertLike = z.infer<typeof insertLikeSchema>;
