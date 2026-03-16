@@ -164,7 +164,7 @@ export function Navigation() {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/profile" className="cursor-pointer">
+                    <Link href="/myprofile" className="cursor-pointer">
                       My Profile
                     </Link>
                   </DropdownMenuItem>
