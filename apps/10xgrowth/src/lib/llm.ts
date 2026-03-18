@@ -5,6 +5,8 @@ export interface LLMMessage {
 
 export interface LLMOptions {
     userName?: string;
+    aiProvider?: string;
+    aiApiKey?: string;
 }
 
 function sanitise(text: string): string {
@@ -29,6 +31,8 @@ export async function callLLM(
         body: JSON.stringify({
             messages: safe,
             userName: options.userName || "",
+            aiProvider: options.aiProvider || "",
+            aiApiKey: options.aiApiKey || "",
         }),
     });
 
