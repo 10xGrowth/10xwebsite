@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
 async function getPosts() {
+  console.log('Server Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL);
   const { data, error } = await supabase
     .from('posts')
     .select(`
@@ -29,12 +30,8 @@ async function getPosts() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    console.error('Error fetching posts:', {
-      message: error.message,
-      details: error.details,
-      hint: error.hint,
-      code: error.code
-    });
+    console.error('Error fetching posts FULL:', JSON.stringify(error, null, 2));
+    console.error('Plain error:', error);
     return [];
   }
 

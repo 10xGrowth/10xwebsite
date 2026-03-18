@@ -104,8 +104,10 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
-        <AppProviders>{children}</AppProviders>
-        <ChatWidget />
+        <AppProviders>
+          {children}
+          <ChatWidget />
+        </AppProviders>
       </body>
     </html>
   );

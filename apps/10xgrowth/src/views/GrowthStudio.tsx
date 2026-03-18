@@ -30,7 +30,7 @@ export default function GrowthStudio() {
 
                 <div className="relative z-20 text-center text-white px-4 max-w-4xl mx-auto">
                     <h1 className="text-5xl md:text-6xl font-display font-bold mb-6">Growth Studio as a Service</h1>
-                    <p className="text-xl md:text-2xl font-light opacity-90">On-Demand Growth. Powered by Top Talent & AI.</p>
+                    <p className="text-xl md:text-2xl font-light opacity-90">On-Demand Growth.</p>
                 </div>
             </motion.section>
 

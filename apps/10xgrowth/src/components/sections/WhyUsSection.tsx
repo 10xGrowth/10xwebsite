@@ -57,7 +57,7 @@ export function WhyUsSection() {
           >
             <h2 className="text-4xl md:text-5xl font-display font-bold mb-8">
               Inspired by <span className="text-[hsl(var(--green-growth))]">Nature</span>, <br />
-              Powered by <span className="text-[hsl(var(--blue-tech))]">Data</span>
+              <span className="text-[hsl(var(--blue-tech))]">Data Driven</span>
             </h2>
             <p className="text-xl text-gray-300 mb-8 leading-relaxed">
               Nature doesn't rush. It doesn't force. It adapts efficiently to its environment. We
