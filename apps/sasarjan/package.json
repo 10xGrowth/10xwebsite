@@ -13,6 +13,8 @@
     "@platform/config": "workspace:*",
     "@platform/db": "workspace:*",
     "@platform/tailwind-config": "workspace:*",
+    "@platform/community": "workspace:*",
+    "@platform/llm": "workspace:*",
     "@platform/ui": "workspace:*",
     "@supabase/supabase-js": "^2.96.0",
     "class-variance-authority": "^0.7.1",

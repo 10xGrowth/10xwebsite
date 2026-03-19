@@ -8,12 +8,15 @@ const nextConfig: NextConfig = {
     "@platform/ui",
     "@platform/auth",
     "@platform/config",
+    "@platform/community",
+    "@platform/llm",
     "@platform/tailwind-config",
   ],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "sasarjan.com" },
+      { protocol: "https", hostname: "*.supabase.co" },
     ],
   },
 };

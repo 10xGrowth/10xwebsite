@@ -16,6 +16,21 @@ import { useToast } from "@platform/ui";
 import { useAppConfig } from "@platform/config";
 import { Loader2, Mail, Lock } from "lucide-react";
 
+function getAuthErrorMessage(error: unknown): string {
+    if (!error) return "Failed to log in. Please try again.";
+    if (typeof error === "string") return error;
+    const msg = (error as any)?.message;
+    if (typeof msg === "string" && msg.length > 0) {
+        if (msg.includes("Invalid login credentials")) return "Incorrect email or password.";
+        if (msg.includes("Email not confirmed")) return "Please verify your email address before logging in.";
+        if (msg.includes("User not found")) return "No account found with this email.";
+        if (msg.includes("Too many requests")) return "Too many attempts. Please wait a moment and try again.";
+        if (msg.includes("Network")) return "Network error. Check your connection and try again.";
+        return msg;
+    }
+    return "Failed to log in. Please try again.";
+}
+
 const loginSchema = z.object({
     email: z.string().email("Please enter a valid email address"),
     password: z.string().min(6, "Password must be at least 6 characters"),
@@ -47,45 +62,64 @@ export default function Login({
                 password: data.password,
             });
 
-            if (error) throw error;
+            if (error) {
+                console.error("[Login] signInWithPassword error:", error);
+                const msg = getAuthErrorMessage(error);
+                toast({ variant: "destructive", title: "Login failed", description: msg });
+                return;
+            }
 
             // Ensure global profile and app membership exist (for users who signed up before this system or via other apps)
             if (authData.user) {
                 const userId = authData.user.id;
 
-                const { data: existingProfile } = await supabase
+                const { data: existingProfile, error: profileFetchError } = await supabase
                     .from("global_profiles")
                     .select("id")
                     .eq("id", userId)
                     .single();
 
+                if (profileFetchError && profileFetchError.code !== "PGRST116") {
+                    console.error("[Login] global_profiles fetch error:", profileFetchError);
+                }
+
                 if (!existingProfile) {
-                    await supabase.from("global_profiles").upsert({
+                    const { error: upsertError } = await supabase.from("global_profiles").upsert({
                         id: userId,
                         full_name: authData.user.user_metadata?.full_name || data.email.split("@")[0],
                         email: data.email,
                     });
+                    if (upsertError) console.error("[Login] global_profiles upsert error:", upsertError);
                 }
 
-                const { data: app } = await supabase
+                const { data: app, error: appError } = await supabase
                     .from("apps")
                     .select("id")
                     .eq("slug", appSlug)
                     .single();
 
+                if (appError && appError.code !== "PGRST116") {
+                    console.error("[Login] apps fetch error:", appError);
+                }
+
                 if (app) {
-                    const { data: existingMembership } = await supabase
+                    const { data: existingMembership, error: membershipError } = await supabase
                         .from("user_app_memberships")
                         .select("id")
                         .eq("user_id", userId)
                         .eq("app_id", app.id)
                         .single();
 
+                    if (membershipError && membershipError.code !== "PGRST116") {
+                        console.error("[Login] membership fetch error:", membershipError);
+                    }
+
                     if (!existingMembership) {
-                        await supabase.from("user_app_memberships").insert({
+                        const { error: insertError } = await supabase.from("user_app_memberships").insert({
                             user_id: userId,
                             app_id: app.id,
                         });
+                        if (insertError) console.error("[Login] membership insert error:", insertError);
                     }
                 }
             }
@@ -96,11 +130,12 @@ export default function Login({
             });
 
             router.push("/dashboard");
-        } catch (error: any) {
+        } catch (error: unknown) {
+            console.error("[Login] unexpected error:", error);
             toast({
                 variant: "destructive",
-                title: "Error",
-                description: error.message || "Failed to log in",
+                title: "Login failed",
+                description: getAuthErrorMessage(error),
             });
         } finally {
             setLoading(false);

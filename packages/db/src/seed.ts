@@ -1,6 +1,6 @@
 import { db } from "./db";
-import { apps, profileTypes } from "./schema";
-import { eq } from "drizzle-orm";
+import { apps, profileTypes, postTypePermissions } from "./schema";
+import { eq, and } from "drizzle-orm";
 
 async function seed() {
   console.log("🌱 Seeding database...");
@@ -43,6 +43,54 @@ async function seed() {
       await db.insert(profileTypes).values(type);
     } else {
       console.log(`  Profile type already exists: ${type.label}`);
+    }
+  }
+
+  // Seed Post Type Permissions
+  // Fetch all profile type records
+  const allProfileTypes = await db.query.profileTypes.findMany();
+  const profileTypeMap = Object.fromEntries(allProfileTypes.map((pt) => [pt.slug, pt.id]));
+
+  const permissionsToSeed: { profileTypeSlug: string; postTypes: string[] }[] = [
+    {
+      profileTypeSlug: "entrepreneur",
+      postTypes: ["knowledge", "story", "idea", "event", "job", "internship", "solution"],
+    },
+    {
+      profileTypeSlug: "investor",
+      postTypes: ["knowledge", "story", "idea", "event", "fellowship", "investment"],
+    },
+    {
+      profileTypeSlug: "student",
+      postTypes: ["knowledge", "story", "idea", "event", "internship", "learning"],
+    },
+    {
+      profileTypeSlug: "professional",
+      postTypes: ["knowledge", "story", "idea", "event", "job", "problem"],
+    },
+  ];
+
+  for (const { profileTypeSlug, postTypes } of permissionsToSeed) {
+    const profileTypeId = profileTypeMap[profileTypeSlug];
+    if (!profileTypeId) {
+      console.log(`  ⚠️  Profile type not found: ${profileTypeSlug}`);
+      continue;
+    }
+
+    for (const postType of postTypes) {
+      const existing = await db.query.postTypePermissions.findFirst({
+        where: and(
+          eq(postTypePermissions.profileTypeId, profileTypeId),
+          eq(postTypePermissions.postType, postType)
+        ),
+      });
+
+      if (!existing) {
+        console.log(`  Creating permission: ${profileTypeSlug} → ${postType}`);
+        await db.insert(postTypePermissions).values({ profileTypeId, postType });
+      } else {
+        console.log(`  Permission already exists: ${profileTypeSlug} → ${postType}`);
+      }
     }
   }
 

@@ -1,23 +1,40 @@
 'use client';
 
-import { Sidebar } from "@/components/dashboard/Sidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
-import { Profile } from "@platform/auth";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth, useUserProfiles, Profile } from "@platform/auth";
+import { DashboardLayout } from "@platform/ui/components/dashboard";
+import { useDashboardMenu } from "@/hooks/use-dashboard-menu";
 
 export default function MyProfilePage() {
-  return (
-    <div className="min-h-screen bg-[#0F172A]">
-      <div className="flex w-full mx-auto">
-        <Sidebar className="z-10" />
-        <main className="flex-1 flex flex-col min-h-screen pt-[110px]">
-          <DashboardHeader />
-          <div className="p-6">
-            <div className="bg-white/5 rounded-3xl border border-white/10 shadow-sm overflow-hidden">
-               <Profile containerClassName="pt-6 pb-12 bg-transparent" />
-            </div>
-          </div>
-        </main>
+  const router = useRouter();
+  const { user, loading } = useAuth();
+  const { profiles } = useUserProfiles();
+  const menuItems = useDashboardMenu();
+  const activeProfile = profiles.find((p) => p.isPrimary) ?? profiles[0];
+
+  useEffect(() => {
+    if (!loading && !user) router.push("/login");
+  }, [user, loading, router]);
+
+  if (loading || !user) {
+    return (
+      <div className="min-h-screen pt-32 flex items-center justify-center bg-background">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary" />
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <DashboardLayout
+      menuItems={menuItems}
+      activeProfileTitle={activeProfile?.title ?? "My Dashboard"}
+    >
+      <div className="p-6">
+        <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden">
+          <Profile containerClassName="pt-6 pb-12 bg-transparent" />
+        </div>
+      </div>
+    </DashboardLayout>
   );
 }

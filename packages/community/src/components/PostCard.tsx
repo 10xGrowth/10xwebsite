@@ -1,0 +1,187 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Avatar, AvatarFallback, AvatarImage } from '@platform/ui/components/avatar';
+import { Badge } from '@platform/ui/components/badge';
+import { ThumbsUp, MessageSquare, ExternalLink } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { toggleLikeAction } from '../actions/like-actions';
+import { useAuth } from '@platform/auth';
+import { CommentSection } from './CommentSection';
+import { BookmarkButton } from './BookmarkButton';
+import { ShareButton } from './ShareButton';
+import { PostMetadataDisplay } from './PostMetadataDisplay';
+import { getPostTypeConfig } from '../lib/post-types';
+import type { PostType } from '@platform/db';
+
+export interface PostCardPost {
+  id: string;
+  title: string | null;
+  description: string;
+  imageUrl: string | null;
+  linkUrl: string | null;
+  postType: string;
+  createdAt: Date | string | null;
+  likesCount: number;
+  metadata?: Record<string, unknown>;
+  user: {
+    fullName: string;
+    avatarUrl: string | null;
+  };
+  comments: {
+    id: string;
+    commentText: string;
+    createdAt: Date | string | null;
+    user: { fullName: string; avatarUrl: string | null };
+  }[];
+  likes: { user_id?: string; id?: string }[];
+}
+
+interface PostCardProps {
+  post: PostCardPost;
+}
+
+export function PostCard({ post }: PostCardProps) {
+  const { user } = useAuth();
+  const [showComments, setShowComments] = useState(false);
+  const [optimisticLikes, setOptimisticLikes] = useState(post.likesCount);
+  const [isLiked, setIsLiked] = useState(
+    user ? post.likes?.some((l: any) => l.user_id === user.id) : false
+  );
+
+  const typeConfig = getPostTypeConfig(post.postType);
+
+  const handleLike = async () => {
+    if (!user) return;
+    const newLiked = !isLiked;
+    setIsLiked(newLiked);
+    setOptimisticLikes((prev: number) => (newLiked ? prev + 1 : prev - 1));
+
+    const result = await toggleLikeAction(post.id, user.id);
+    if (!result.success) {
+      setIsLiked(!newLiked);
+      setOptimisticLikes((prev: number) => (!newLiked ? prev + 1 : prev - 1));
+    }
+  };
+
+  return (
+    <div className="rounded-2xl border border-border bg-card text-card-foreground shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden">
+      {/* Header */}
+      <div className="flex items-start justify-between p-4 pb-3">
+        <div className="flex items-center gap-3">
+          <Avatar className="h-10 w-10">
+            <AvatarImage src={post.user.avatarUrl ?? ''} />
+            <AvatarFallback className="bg-primary/10 text-primary text-sm">
+              {post.user.fullName.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <p className="text-sm font-semibold text-foreground">{post.user.fullName}</p>
+            <p className="text-xs text-muted-foreground">
+              {post.createdAt
+                ? formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })
+                : 'Just now'}
+            </p>
+          </div>
+        </div>
+        <Badge
+          variant="outline"
+          className={`text-[10px] capitalize ${typeConfig.bgColor} ${typeConfig.color} border-current/20`}
+        >
+          {typeConfig.label}
+        </Badge>
+      </div>
+
+      {/* Content */}
+      <div className="px-4 pb-3 space-y-2">
+        {post.title && (
+          <h3 className="text-base font-bold text-foreground leading-tight">{post.title}</h3>
+        )}
+        <p className="text-sm text-foreground/80 whitespace-pre-wrap leading-relaxed">
+          {post.description}
+        </p>
+
+        {/* Type-specific metadata */}
+        {post.metadata && Object.keys(post.metadata).length > 0 && (
+          <PostMetadataDisplay
+            postType={post.postType as PostType}
+            metadata={post.metadata as Record<string, unknown>}
+          />
+        )}
+
+        {/* Image */}
+        {post.imageUrl && (
+          <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border mt-2">
+            <img
+              src={post.imageUrl}
+              alt={post.title ?? 'Post image'}
+              className="object-cover w-full h-full"
+            />
+          </div>
+        )}
+
+        {/* External link */}
+        {post.linkUrl && (
+          <a
+            href={post.linkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 p-3 rounded-xl bg-muted/50 border border-border hover:bg-muted transition-colors group"
+          >
+            <div className={`p-2 rounded-lg ${typeConfig.bgColor} ${typeConfig.color}`}>
+              <ExternalLink className="h-4 w-4" />
+            </div>
+            <div className="flex flex-col overflow-hidden min-w-0">
+              <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+                Related Link
+              </span>
+              <span className="text-xs text-foreground truncate">{post.linkUrl}</span>
+            </div>
+          </a>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div className="flex items-center justify-between px-4 py-2 border-t border-border">
+        <div className="flex items-center gap-1">
+          <button
+            onClick={handleLike}
+            disabled={!user}
+            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              isLiked
+                ? 'bg-primary/10 text-primary'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            } disabled:opacity-40`}
+          >
+            <ThumbsUp className={`h-3.5 w-3.5 ${isLiked ? 'fill-current' : ''}`} />
+            {optimisticLikes}
+          </button>
+
+          <button
+            onClick={() => setShowComments(!showComments)}
+            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              showComments
+                ? 'bg-muted text-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            }`}
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            {post.comments?.length ?? 0}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <ShareButton postId={post.id} title={post.title} description={post.description} />
+          <BookmarkButton postId={post.id} />
+        </div>
+      </div>
+
+      {/* Comments */}
+      {showComments && (
+        <div className="px-4 pb-4">
+          <CommentSection postId={post.id} comments={post.comments} />
+        </div>
+      )}
+    </div>
+  );
+}

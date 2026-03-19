@@ -14,5 +14,15 @@ export const appConfig: AppConfig = {
     { label: "Why Us", href: "/#why-us" },
     { label: "Team", href: "/#team" },
     { label: "About Us", href: "/about" },
+    { label: "Community", href: "/community" },
+    {
+      label: "Directories",
+      href: "/jobs",
+      children: [
+        { label: "Jobs", href: "/jobs" },
+        { label: "Problems", href: "/problems" },
+        { label: "Solutions", href: "/solutions" },
+      ],
+    },
   ],
 };

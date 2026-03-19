@@ -14,5 +14,16 @@ export const appConfig: AppConfig = {
     { label: "Areas", href: "/#areas" },
     { label: "Ecosystem", href: "/#ecosystem" },
     { label: "Connect", href: "/contact" },
+    {
+      label: "Directories",
+      href: "/jobs",
+      children: [
+        { label: "Jobs", href: "/jobs" },
+        { label: "Internships", href: "/internships" },
+        { label: "Fellowships", href: "/fellowships" },
+        { label: "Problems", href: "/problems" },
+        { label: "Solutions", href: "/solutions" },
+      ],
+    },
   ],
 };

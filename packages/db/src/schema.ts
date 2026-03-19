@@ -43,6 +43,7 @@ export const globalProfiles = pgTable("global_profiles", {
   avatarUrl: text("avatar_url"),
   dateOfBirth: text("date_of_birth"),
   location: text("location"),
+  isAdmin: boolean("is_admin").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -80,8 +81,17 @@ export const posts = pgTable("posts", {
   description: text("description").notNull(),
   imageUrl: text("image_url"),
   linkUrl: text("link_url"),
-  postType: text("post_type").default("story").notNull(), // story, idea, event, etc.
+  postType: text("post_type").default("story").notNull(), // story, idea, event, knowledge, job, internship, fellowship, investment, solution, learning, problem
   likesCount: integer("likes_count").default(0).notNull(),
+  // New columns
+  visibility: text("visibility").default("public").notNull(), // public, private, draft, unlisted
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}),
+  profileTypeId: uuid("profile_type_id").references(() => profileTypes.id),
+  userProfileId: uuid("user_profile_id").references(() => userProfiles.id),
+  isCrossApp: boolean("is_cross_app").default(false).notNull(),
+  slug: text("slug"),
+  sharesCount: integer("shares_count").default(0).notNull(),
+  commentsCount: integer("comments_count").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -102,6 +112,106 @@ export const likes = pgTable("likes", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// ── New tables ──
+
+export const postTypePermissions = pgTable("post_type_permissions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  profileTypeId: uuid("profile_type_id").notNull().references(() => profileTypes.id),
+  postType: text("post_type").notNull(),
+});
+
+export const shares = pgTable("shares", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  postId: uuid("post_id").notNull().references(() => posts.id),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  appId: uuid("app_id").notNull().references(() => apps.id), // where it was shared
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const bookmarks = pgTable("bookmarks", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  postId: uuid("post_id").notNull().references(() => posts.id),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ── Post type constants ──
+
+export const POST_TYPES = [
+  "knowledge", "story", "idea", "event",
+  "job", "internship", "fellowship", "investment",
+  "solution", "learning", "problem",
+] as const;
+
+export type PostType = (typeof POST_TYPES)[number];
+
+export const visibilityEnum = z.enum(["public", "private", "draft", "unlisted"]);
+
+// ── Metadata Zod schemas per post type ──
+
+export const knowledgeMetadataSchema = z.object({ tags: z.array(z.string()).optional() });
+export const eventMetadataSchema = z.object({
+  eventDate: z.string().optional(),
+  eventLocation: z.string().optional(),
+  registrationUrl: z.string().url().optional(),
+});
+export const jobMetadataSchema = z.object({
+  company: z.string().optional(),
+  role: z.string().optional(),
+  location: z.string().optional(),
+  salaryRange: z.string().optional(),
+  jobType: z.string().optional(),
+  deadline: z.string().optional(),
+});
+export const internshipMetadataSchema = z.object({
+  company: z.string().optional(),
+  role: z.string().optional(),
+  duration: z.string().optional(),
+  stipend: z.string().optional(),
+  deadline: z.string().optional(),
+});
+export const fellowshipMetadataSchema = z.object({
+  fundName: z.string().optional(),
+  amount: z.string().optional(),
+  applicationDeadline: z.string().optional(),
+  eligibility: z.string().optional(),
+});
+export const investmentMetadataSchema = z.object({
+  sector: z.string().optional(),
+  stage: z.string().optional(),
+  amountRange: z.string().optional(),
+  contactEmail: z.string().email().optional(),
+});
+export const solutionMetadataSchema = z.object({
+  problemStatement: z.string().optional(),
+  solutionUrl: z.string().url().optional(),
+  category: z.string().optional(),
+});
+export const learningMetadataSchema = z.object({
+  resourceUrl: z.string().url().optional(),
+  resourceType: z.string().optional(),
+  difficulty: z.string().optional(),
+});
+export const problemMetadataSchema = z.object({
+  domain: z.string().optional(),
+  severity: z.string().optional(),
+  status: z.enum(["open", "in-progress", "solved"]).optional(),
+});
+
+export const postMetadataSchemas: Record<string, z.ZodType> = {
+  knowledge: knowledgeMetadataSchema,
+  story: z.object({}).passthrough(),
+  idea: z.object({}).passthrough(),
+  event: eventMetadataSchema,
+  job: jobMetadataSchema,
+  internship: internshipMetadataSchema,
+  fellowship: fellowshipMetadataSchema,
+  investment: investmentMetadataSchema,
+  solution: solutionMetadataSchema,
+  learning: learningMetadataSchema,
+  problem: problemMetadataSchema,
+};
+
 // ── Zod schemas ──
 
 export const insertSubscriberSchema = createInsertSchema(subscribers).pick({ email: true });
@@ -113,11 +223,14 @@ export const updateGlobalProfileSchema = insertGlobalProfileSchema.partial().omi
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true, createdAt: true, updatedAt: true });
 export const updateUserProfileSchema = insertUserProfileSchema.partial().omit({ userId: true, appId: true });
 
-export const insertPostSchema = createInsertSchema(posts).omit({ id: true, createdAt: true, updatedAt: true, likesCount: true });
+export const insertPostSchema = createInsertSchema(posts).omit({ id: true, createdAt: true, updatedAt: true, likesCount: true, sharesCount: true, commentsCount: true });
 export const updatePostSchema = insertPostSchema.partial();
 
 export const insertCommentSchema = createInsertSchema(comments).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertLikeSchema = createInsertSchema(likes).omit({ id: true, createdAt: true });
+export const insertShareSchema = createInsertSchema(shares).omit({ id: true, createdAt: true });
+export const insertBookmarkSchema = createInsertSchema(bookmarks).omit({ id: true, createdAt: true });
+export const insertPostTypePermissionSchema = createInsertSchema(postTypePermissions).omit({ id: true });
 
 export const profileTypeEnum = z.enum(["entrepreneur", "investor", "student", "professional"]);
 
@@ -137,6 +250,9 @@ export type UserAppMembership = typeof userAppMemberships.$inferSelect;
 export type Post = typeof posts.$inferSelect;
 export type Comment = typeof comments.$inferSelect;
 export type Like = typeof likes.$inferSelect;
+export type Share = typeof shares.$inferSelect;
+export type Bookmark = typeof bookmarks.$inferSelect;
+export type PostTypePermission = typeof postTypePermissions.$inferSelect;
 
 export type InsertGlobalProfile = z.infer<typeof insertGlobalProfileSchema>;
 export type UpdateGlobalProfile = z.infer<typeof updateGlobalProfileSchema>;
@@ -147,3 +263,6 @@ export type InsertPost = z.infer<typeof insertPostSchema>;
 export type UpdatePost = z.infer<typeof updatePostSchema>;
 export type InsertComment = z.infer<typeof insertCommentSchema>;
 export type InsertLike = z.infer<typeof insertLikeSchema>;
+export type InsertShare = z.infer<typeof insertShareSchema>;
+export type InsertBookmark = z.infer<typeof insertBookmarkSchema>;
+export type InsertPostTypePermission = z.infer<typeof insertPostTypePermissionSchema>;
