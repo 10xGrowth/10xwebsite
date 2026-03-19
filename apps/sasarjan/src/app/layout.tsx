@@ -5,6 +5,7 @@ import "./globals.css";
 import { AppProviders } from "@/components/AppProviders";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import ChatWidget from "@/components/ChatWidget";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -96,6 +97,7 @@ export default function RootLayout({
           <Navbar />
           {children}
           <Footer />
+          <ChatWidget />
         </AppProviders>
       </body>
     </html>

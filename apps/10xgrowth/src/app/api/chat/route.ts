@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-const MODEL = "llama-3.3-70b-versatile";
+// API URLs and models are determined dynamically from the user's aiProvider
 
 const SYSTEM_PROMPT = `You are an expert growth advisor for 10xGrowth — a company that helps businesses grow 10x using AI, Zoho, WhatsApp automation, performance marketing, and growth systems.
 
@@ -17,7 +16,7 @@ When answering:
 - Reference 10xGrowth services when relevant
 - Write in points 
 - Keep responses concise (3-5 sentences max unless asked for detail)
-- NEVER use markdown formatting like **bold**, *italic*, ## headings
+- NEVER use markdown formatting like **bold**, *italic*, ## headings, or bullet points with dashes
 - Write in plain conversational text only
 - If asked what 10xGrowth is, explain clearly and mention how to get started`;
 
@@ -33,13 +32,34 @@ function stripMarkdown(text: string): string {
 
 export async function POST(req: NextRequest) {
     try {
-        const { messages, userName } = await req.json();
+        const { messages, userName, aiProvider, aiApiKey } = await req.json();
 
-        const key = process.env.GROQ_API_KEY;
-        if (!key) {
+        if (!aiProvider || !aiApiKey) {
             return NextResponse.json(
-                { error: "Missing GROQ_API_KEY" },
-                { status: 500 }
+                { error: "Missing AI Provider or API Key in user profile." },
+                { status: 401 }
+            );
+        }
+
+        let apiUrl = "";
+        let model = "";
+
+        if (aiProvider === "openai") {
+            apiUrl = "https://api.openai.com/v1/chat/completions";
+            model = "gpt-4o-mini";
+        } else if (aiProvider === "groq") {
+            apiUrl = "https://api.groq.com/openai/v1/chat/completions";
+            model = "llama-3.3-70b-versatile";
+        } else if (aiProvider === "openrouter") {
+            apiUrl = "https://openrouter.ai/api/v1/chat/completions";
+            model = "openai/gpt-4o-mini";
+        } else if (aiProvider === "gemini") {
+            apiUrl = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+            model = "gemini-1.5-flash";
+        } else {
+            return NextResponse.json(
+                { error: "Unsupported AI Provider." },
+                { status: 400 }
             );
         }
 
@@ -48,14 +68,14 @@ export async function POST(req: NextRequest) {
             ? `${SYSTEM_PROMPT}\n\nThe user's name is ${userName}. Address them by name and personalize your growth advice to their context.`
             : SYSTEM_PROMPT;
 
-        const res = await fetch(GROQ_API_URL, {
+        const res = await fetch(apiUrl, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${key}`,
+                Authorization: `Bearer ${aiApiKey}`,
             },
             body: JSON.stringify({
-                model: MODEL,
+                model: model,
                 max_tokens: 800,
                 messages: [
                     { role: "system", content: personalizedSystem },
