@@ -6,8 +6,6 @@ import { useAuth } from "./use-auth";
 import { useAppConfig } from "@platform/config";
 import type { GlobalProfile, UserProfile, ProfileType } from "@platform/db";
 
-export type UserProfileWithType = UserProfile & { profile_type: ProfileType };
-
 export function useGlobalProfile() {
   const { user } = useAuth();
   const [profile, setProfile] = useState<GlobalProfile | null>(null);
@@ -48,8 +46,13 @@ export function useGlobalProfile() {
   return { profile, loading, updateProfile, refetch: fetchProfile };
 }
 
-export function useUserProfiles() {
-  const { slug: appSlug } = useAppConfig();
+export type UserProfileWithType = UserProfile & {
+  profile_type: ProfileType;
+  app?: { id: string; slug: string; name: string };
+};
+
+export function useUserProfiles(options?: { allApps?: boolean }) {
+  const { slug: currentAppSlug } = useAppConfig();
   const { user } = useAuth();
   const [profiles, setProfiles] = useState<UserProfileWithType[]>([]);
   const [loading, setLoading] = useState(true);
@@ -58,19 +61,25 @@ export function useUserProfiles() {
     if (!user) { setProfiles([]); setLoading(false); return; }
     setLoading(true);
 
-    const { data } = await supabase
+    let query = supabase
       .from("user_profiles")
       .select(`
         *,
         profile_type:profile_types(*),
-        app:apps!inner(slug)
+        app:apps!inner(id, slug, name)
       `)
-      .eq("user_id", user.id)
-      .eq("apps.slug", appSlug);
+      .eq("user_id", user.id);
 
-    setProfiles((data as UserProfileWithType[]) || []);
+    // If not allApps, filter by current app slug
+    if (!options?.allApps) {
+      query = query.eq("apps.slug", currentAppSlug);
+    }
+
+    const { data } = await query;
+
+    setProfiles((data as any[]) || []);
     setLoading(false);
-  }, [user, appSlug]);
+  }, [user, currentAppSlug, options?.allApps]);
 
   useEffect(() => { fetchProfiles(); }, [fetchProfiles]);
 
@@ -88,7 +97,7 @@ export function useUserProfiles() {
     const { data: app } = await supabase
       .from("apps")
       .select("id")
-      .eq("slug", appSlug)
+      .eq("slug", currentAppSlug)
       .single();
 
     if (!app) return { error: new Error("App not found") };
