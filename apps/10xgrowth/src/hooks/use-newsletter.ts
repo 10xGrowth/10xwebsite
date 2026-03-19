@@ -16,8 +16,15 @@ export function useNewsletter() {
       });
 
       if (!response.ok) {
-        const err = await response.json();
-        throw new Error(err.message || "Failed to subscribe");
+        let errorMessage = "Failed to subscribe";
+        try {
+          const err = await response.json();
+          errorMessage = err.message || errorMessage;
+        } catch (e) {
+          // If response is not JSON, use the status text if available
+          errorMessage = response.statusText || errorMessage;
+        }
+        throw new Error(errorMessage);
       }
 
       return response.json();

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "./use-auth";
 import { useGlobalProfile, useUserProfiles, useProfileTypes } from "./use-profile";
+import { useAppConfig } from "@platform/config";
 import { supabase } from "./supabase";
 import { Button } from "@platform/ui/components/button";
 import { Input } from "@platform/ui/components/input";
@@ -26,9 +27,13 @@ export default function Profile({
   const router = useRouter();
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
+  const { slug: currentAppSlug } = useAppConfig();
   const { profile, loading: profileLoading, updateProfile } = useGlobalProfile();
-  const { profiles: userProfiles, loading: profilesLoading, createProfile, updateProfile: updateUserProfile, deleteProfile } = useUserProfiles();
+  const { profiles: allProfiles, loading: profilesLoading, createProfile, updateProfile: updateUserProfile, deleteProfile } = useUserProfiles({ allApps: true });
   const { types: profileTypes } = useProfileTypes();
+
+  const userProfiles = allProfiles.filter(p => !p.app || p.app.slug === currentAppSlug);
+  const otherAppProfiles = allProfiles.filter(p => p.app && p.app.slug !== currentAppSlug);
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -367,6 +372,55 @@ export default function Profile({
             </div>
           )}
         </motion.div>
+
+        {otherAppProfiles.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="bg-card rounded-3xl p-8 border border-border shadow-sm mt-8 opacity-80"
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-foreground">Profiles from other platforms</h2>
+            </div>
+            <p className="text-sm text-muted-foreground mb-6">
+              These profiles were created on other apps in our ecosystem (e.g., 10x Growth, TalentExcel).
+            </p>
+
+            <div className="space-y-4">
+              {otherAppProfiles.map((p, i) => {
+                const typeSlug = (p as any).profile_type?.slug || "";
+                const Icon = TYPE_ICONS[typeSlug] || User;
+                const colorClass = TYPE_COLORS[typeSlug] || "bg-muted text-muted-foreground";
+
+                return (
+                  <div
+                    key={p.id}
+                    className="border border-border rounded-2xl p-6 bg-muted/20"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-start gap-4">
+                        <div className={`p-3 rounded-xl ${colorClass}`}>
+                          <Icon size={20} />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-semibold text-foreground">{p.title}</h3>
+                            <span className="text-[10px] bg-primary/20 text-primary-foreground font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                              {p.app?.name || p.app?.slug || "Other App"}
+                            </span>
+                          </div>
+                          <p className="text-sm text-slate-500 capitalize">{(p as any).profile_type?.label || "Unknown type"}</p>
+                          {p.organization && <p className="text-sm text-slate-600 mt-1">{p.organization}</p>}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
       </main>
     </div>
   );
