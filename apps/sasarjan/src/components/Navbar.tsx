@@ -9,6 +9,7 @@ import { X } from 'lucide-react';
 
 const navLinks = [
   { name: 'Home', href: '/' },
+  { name: 'Community', href: '/community' },
   { name: 'About', href: '/#what-is-sasarjan' },
   { name: 'Areas', href: '/#areas' },
   { name: 'Ecosystem', href: '/#ecosystem' },
