@@ -42,7 +42,11 @@
       "Bash(rm -rf src/data src/views src/chat-config.ts)",
       "Bash(rm -rf src/hooks/use-contact.ts src/hooks/use-newsletter.ts)",
       "Bash(ls:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(pnpm:*)",
+      "Skill(keybindings-help)",
+      "Bash(netsh int:*)",
+      "Bash(powershell -Command \"netsh int ipv6 set state disabled\")"
     ]
   }
 }
