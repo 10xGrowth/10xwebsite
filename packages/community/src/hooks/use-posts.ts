@@ -11,6 +11,7 @@ export interface PostFilter {
   visibility?: string;
   limit?: number;
   offset?: number;
+  circleId?: string;
 }
 
 export function usePosts(filter: PostFilter = {}) {
@@ -51,6 +52,10 @@ export function usePosts(filter: PostFilter = {}) {
 
       if (filter.postType) {
         query = query.eq('post_type', filter.postType);
+      }
+
+      if (filter.circleId) {
+        query = query.contains('metadata', { circleId: filter.circleId });
       }
 
       if (filter.limit) {

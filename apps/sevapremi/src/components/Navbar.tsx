@@ -32,14 +32,14 @@ const Navbar = () => {
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out
           ${scrolled
-            ? 'py-3 bg-white/90 backdrop-blur-lg shadow-sm border-b border-seva-primary/10'
-            : 'py-5 bg-white/70 backdrop-blur-sm'}
+            ? 'py-3 bg-[#080810]/95 backdrop-blur-lg border-b border-white/10'
+            : 'py-5 bg-transparent'}
         `}
       >
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
             <Heart className="w-7 h-7 text-seva-primary group-hover:scale-110 transition-transform" fill="currentColor" />
-            <span className="text-xl font-bold font-heading text-seva-dark">
+            <span className="text-xl font-bold font-heading text-white">
               {name}
             </span>
           </Link>
@@ -52,7 +52,7 @@ const Navbar = () => {
                 className={`text-sm font-medium transition-colors duration-300
                   ${link.name === 'Join'
                     ? 'bg-seva-primary text-white px-5 py-2 rounded-full hover:bg-seva-primary-hover'
-                    : 'text-seva-dark/70 hover:text-seva-primary'}
+                    : 'text-white/60 hover:text-white'}
                 `}
               >
                 {link.name}
@@ -61,7 +61,7 @@ const Navbar = () => {
           </div>
 
           <button
-            className="md:hidden text-seva-dark/80 p-2"
+            className="md:hidden text-white/70 p-2"
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
           >
@@ -83,7 +83,7 @@ const Navbar = () => {
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
-              className="fixed top-0 right-0 z-[70] h-full w-72 bg-white shadow-2xl"
+              className="fixed top-0 right-0 z-[70] h-full w-72 bg-[#0D0D1A] border-l border-white/10 shadow-2xl"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
@@ -92,7 +92,7 @@ const Navbar = () => {
               <div className="flex items-center justify-end p-6">
                 <button
                   onClick={() => setMobileOpen(false)}
-                  className="text-seva-dark/60 hover:text-seva-dark transition-colors"
+                  className="text-white/50 hover:text-white transition-colors"
                   aria-label="Close menu"
                 >
                   <X className="w-6 h-6" />
@@ -104,7 +104,7 @@ const Navbar = () => {
                     key={link.name}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className="text-lg font-medium text-seva-dark/80 hover:text-seva-primary hover:bg-seva-primary/5 rounded-xl px-4 py-3 transition-all duration-200"
+                    className="text-lg font-medium text-white/70 hover:text-white hover:bg-white/5 rounded-xl px-4 py-3 transition-all duration-200"
                   >
                     {link.name}
                   </Link>
