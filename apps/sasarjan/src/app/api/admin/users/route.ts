@@ -37,13 +37,13 @@ export async function GET(request: Request) {
   ]);
 
   // Enrich with app memberships + profile types
-  const userIds = users.map((u) => u.id);
+  const userIds = users.map((u: any) => u.id);
   const memberships = userIds.length
     ? await db
         .select({ userId: userAppMemberships.userId, appSlug: apps.slug })
         .from(userAppMemberships)
         .leftJoin(apps, eq(apps.id, userAppMemberships.appId))
-        .where(sql`${userAppMemberships.userId} = ANY(${sql.raw(`ARRAY[${userIds.map((id) => `'${id}'`).join(',')}]::uuid[]`)})`)
+        .where(sql`${userAppMemberships.userId} = ANY(${sql.raw(`ARRAY[${userIds.map((id: any) => `'${id}'`).join(',')}]::uuid[]`)})`)
     : [];
 
   const profileTypeRows = userIds.length
@@ -51,13 +51,13 @@ export async function GET(request: Request) {
         .select({ userId: userProfiles.userId, slug: profileTypes.slug, label: profileTypes.label })
         .from(userProfiles)
         .leftJoin(profileTypes, eq(profileTypes.id, userProfiles.profileTypeId))
-        .where(sql`${userProfiles.userId} = ANY(${sql.raw(`ARRAY[${userIds.map((id) => `'${id}'`).join(',')}]::uuid[]`)})`)
+        .where(sql`${userProfiles.userId} = ANY(${sql.raw(`ARRAY[${userIds.map((id: any) => `'${id}'`).join(',')}]::uuid[]`)})`)
     : [];
 
-  const enriched = users.map((u) => ({
+  const enriched = users.map((u: any) => ({
     ...u,
-    apps: memberships.filter((m) => m.userId === u.id).map((m) => m.appSlug).filter(Boolean),
-    profileTypes: profileTypeRows.filter((p) => p.userId === u.id).map((p) => p.slug).filter(Boolean),
+    apps: memberships.filter((m: any) => m.userId === u.id).map((m: any) => m.appSlug).filter(Boolean),
+    profileTypes: profileTypeRows.filter((p: any) => p.userId === u.id).map((p: any) => p.slug).filter(Boolean),
   }));
 
   return NextResponse.json({
