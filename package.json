@@ -5,8 +5,8 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "check": "turbo run check",
-    "db:push": "dotenv -e apps/10xgrowth/.env.local -- drizzle-kit push",
-    "db:push:prod": "dotenv -e apps/10xgrowth/.env.production -- drizzle-kit push",
+    "db:push": "dotenv -e apps/10xgrowth/.env.local -- drizzle-kit push --force",
+    "db:push:prod": "dotenv -e apps/10xgrowth/.env.production -- drizzle-kit push --force",
     "db:seed": "dotenv -e apps/10xgrowth/.env.local -- tsx packages/db/src/seed.ts",
     "db:seed:prod": "dotenv -e apps/10xgrowth/.env.production -- tsx packages/db/src/seed.ts"
   },

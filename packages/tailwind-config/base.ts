@@ -1,4 +1,6 @@
 import type { Config } from "tailwindcss";
+import tailwindAnimate from "tailwindcss-animate";
+import typography from "@tailwindcss/typography";
 
 const baseConfig: Partial<Config> = {
   darkMode: ["class"],
@@ -101,7 +103,7 @@ const baseConfig: Partial<Config> = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
+  plugins: [tailwindAnimate, typography],
 };
 
 export default baseConfig;

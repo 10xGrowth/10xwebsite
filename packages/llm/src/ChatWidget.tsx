@@ -6,7 +6,8 @@ import type { LLMMessage, ChatWidgetConfig } from "./types";
 import { useAuth, useUserProfiles } from "@platform/auth";
 import { useAppConfig } from "@platform/config";
 
-export function ChatWidget({ config }: { config: ChatWidgetConfig }) {
+export function ChatWidget({ config, variant = 'floating' }: { config: ChatWidgetConfig; variant?: 'floating' | 'inline' }) {
+  const inline = variant === 'inline';
   const { user } = useAuth();
   const { profiles, updateProfile, refetch } = useUserProfiles();
   const appConfig = useAppConfig();
@@ -28,6 +29,7 @@ export function ChatWidget({ config }: { config: ChatWidgetConfig }) {
   const aiApiKey = _dbKey || localKey;
 
   const [open, setOpen] = useState(false);
+  const isOpen = inline || open;
   const [msgs, setMsgs] = useState<LLMMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -39,12 +41,12 @@ export function ChatWidget({ config }: { config: ChatWidgetConfig }) {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (open && user && (!aiProvider || !aiApiKey)) {
+    if (isOpen && user && (!aiProvider || !aiApiKey)) {
       setShowSettings(true);
-    } else if (open && user && aiProvider && aiApiKey) {
+    } else if (isOpen && user && aiProvider && aiApiKey) {
       setShowSettings(false);
     }
-  }, [open, user, aiProvider, aiApiKey]);
+  }, [isOpen, user, aiProvider, aiApiKey]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -105,7 +107,7 @@ export function ChatWidget({ config }: { config: ChatWidgetConfig }) {
       } else {
         setMsgs([
           ...next,
-          { role: "assistant", content: "Something went wrong. Please try again." },
+          { role: "assistant", content: `Error: ${errorMsg || "Unknown error. Check the browser console for details."}` },
         ]);
       }
     } finally {
@@ -146,39 +148,11 @@ export function ChatWidget({ config }: { config: ChatWidgetConfig }) {
       ? config.greeting(userName)
       : config.guestGreeting;
 
-  return (
-    <>
-      {/* Floating button */}
-      <button
-        onClick={() => setOpen(!open)}
-        aria-label="Open AI Chat"
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-xl text-xs font-bold hover:opacity-90 active:scale-95 transition-all duration-200 flex items-center justify-center"
-      >
-        {open ? (
-          <span className="text-lg">&times;</span>
-        ) : (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="28"
-            height="28"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-            <path d="M8 12h.01" />
-            <path d="M12 12h.01" />
-            <path d="M16 12h.01" />
-          </svg>
-        )}
-      </button>
-
-      {/* Chat panel */}
-      {open && (
-        <div className="fixed bottom-24 right-6 z-50 w-80 h-[460px] bg-background rounded-2xl shadow-2xl flex flex-col border border-border overflow-hidden">
+  const chatPanel = (
+    <div className={inline
+      ? "flex flex-col h-full w-full bg-background"
+      : "fixed bottom-24 right-6 z-50 w-80 h-[460px] bg-background rounded-2xl shadow-2xl flex flex-col border border-border overflow-hidden"
+    }>
           {/* Header */}
           <div className="bg-primary text-primary-foreground px-4 py-3 flex-shrink-0 flex justify-between items-center">
             <div>
@@ -348,7 +322,29 @@ export function ChatWidget({ config }: { config: ChatWidgetConfig }) {
             </>
           )}
         </div>
-      )}
+  );
+
+  if (inline) return chatPanel;
+
+  return (
+    <>
+      {/* Floating button */}
+      <button
+        onClick={() => setOpen(!open)}
+        aria-label="Open AI Chat"
+        className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-xl text-xs font-bold hover:opacity-90 active:scale-95 transition-all duration-200 flex items-center justify-center"
+        style={{ backgroundColor: 'var(--primary, #6366f1)', color: 'var(--primary-foreground, #fff)' }}
+      >
+        {open ? (
+          <span className="text-lg">&times;</span>
+        ) : (
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+            <path d="M8 12h.01" /><path d="M12 12h.01" /><path d="M16 12h.01" />
+          </svg>
+        )}
+      </button>
+      {isOpen && chatPanel}
     </>
   );
 }
