@@ -33,7 +33,8 @@
       "Bash(ssh-keygen -t ed25519 -C \"ajaysanghani\" -f ~/.ssh/id_ed25519 -N \"\" 2>&1)",
       "Bash(cd /c/users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/.claude/skills && for skill in add-app add-component add-page db-change deploy-check; do mkdir -p \"$skill\" && mv \"$skill.md\" \"$skill/SKILL.md\"; done && find . -type f)",
       "Bash(pnpm check:*)",
-      "Skill(update-config)"
+      "Skill(update-config)",
+      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/apps/sasarjan/src/views -type f -name *.tsx)"
     ]
   }
 }
