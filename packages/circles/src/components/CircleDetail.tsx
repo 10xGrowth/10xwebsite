@@ -1,0 +1,225 @@
+'use client';
+
+import { useAuth } from '@platform/auth';
+import { cn } from '@platform/ui';
+import { MapPin, Users, Calendar } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { useCircleDetail } from '../hooks/use-circle-detail';
+import { getCategoryConfig } from '../lib/categories';
+import { MilestoneTracker } from './MilestoneTracker';
+import { JoinCircleButton } from './JoinCircleButton';
+
+interface CircleMember {
+  id: string;
+  userId: string;
+  role: string;
+  joinedAt: string;
+  user: { fullName: string; avatarUrl: string | null };
+}
+
+interface CircleMilestoneData {
+  id: string;
+  title: string;
+  description: string | null;
+  targetDate: string | null;
+  status: string;
+  sortOrder: number;
+  createdAt: string;
+}
+
+interface CircleFundData {
+  id: string;
+  targetAmount: number;
+  raisedAmount: number;
+  currency: string;
+  isActive: boolean;
+}
+
+interface CircleData {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  status: string;
+  location: string | null;
+  state: string | null;
+  city: string | null;
+  targetMembers: number | null;
+  imageUrl: string | null;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+  appId: string;
+  creatorId: string;
+  creator: { id: string; fullName: string; avatarUrl: string | null };
+  members: CircleMember[];
+  memberCount: number;
+  milestones: CircleMilestoneData[];
+  fund: CircleFundData | null;
+}
+
+interface CircleDetailProps {
+  circleId: string;
+}
+
+export function CircleDetail({ circleId }: CircleDetailProps) {
+  const { user } = useAuth();
+  const { data, isLoading } = useCircleDetail(circleId);
+  const circle = data as CircleData | null | undefined;
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-20">
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary" />
+      </div>
+    );
+  }
+
+  if (!circle) {
+    return (
+      <div className="text-center py-20">
+        <p className="text-muted-foreground">Circle not found.</p>
+      </div>
+    );
+  }
+
+  const category = getCategoryConfig(circle.category);
+  const CategoryIcon = category.icon;
+  const isMember = circle.members.some((m) => m.userId === user?.id);
+  const fundProgress = circle.fund
+    ? Math.round((circle.fund.raisedAmount / circle.fund.targetAmount) * 100)
+    : null;
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-8">
+      {/* Header */}
+      <div>
+        <div className="flex items-center gap-3 mb-4">
+          <span className={cn('inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full', category.bgColor, category.color)}>
+            <CategoryIcon className="h-4 w-4" />
+            {category.label}
+          </span>
+          <span className="text-xs text-muted-foreground capitalize px-2 py-1 bg-muted rounded-full">
+            {circle.status}
+          </span>
+        </div>
+
+        <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
+          {circle.title}
+        </h1>
+
+        <p className="text-muted-foreground leading-relaxed mb-4">
+          {circle.description}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+          {circle.location && (
+            <span className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4" />
+              {circle.location}
+            </span>
+          )}
+          <span className="flex items-center gap-1.5">
+            <Users className="h-4 w-4" />
+            {circle.memberCount}{circle.targetMembers ? `/${circle.targetMembers}` : ''} members
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Calendar className="h-4 w-4" />
+            Created {circle.createdAt ? formatDistanceToNow(new Date(circle.createdAt), { addSuffix: true }) : ''}
+          </span>
+        </div>
+      </div>
+
+      {/* Action bar */}
+      <div className="flex items-center gap-3">
+        <JoinCircleButton circleId={circleId} isMember={isMember} />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Main content */}
+        <div className="md:col-span-2 space-y-6">
+          {/* Milestones */}
+          {circle.milestones.length > 0 && (
+            <div className="bg-card rounded-2xl border border-border p-6">
+              <h2 className="text-sm font-semibold text-foreground mb-4">
+                Milestones ({circle.milestones.filter((m) => m.status === 'completed').length}/{circle.milestones.length})
+              </h2>
+              <MilestoneTracker milestones={circle.milestones} />
+            </div>
+          )}
+
+          {/* Activity feed placeholder */}
+          <div className="bg-card rounded-2xl border border-border p-6">
+            <h2 className="text-sm font-semibold text-foreground mb-4">Activity</h2>
+            <p className="text-sm text-muted-foreground text-center py-8">
+              Circle updates will appear here.
+            </p>
+          </div>
+        </div>
+
+        {/* Sidebar */}
+        <div className="space-y-6">
+          {/* Fund progress */}
+          {circle.fund && fundProgress !== null && (
+            <div className="bg-card rounded-2xl border border-border p-5">
+              <h3 className="text-sm font-semibold text-foreground mb-3">Funds</h3>
+              <div className="text-2xl font-bold text-foreground mb-1">
+                {circle.fund.currency === 'INR' ? '\u20B9' : '$'}
+                {(circle.fund.raisedAmount / 100).toLocaleString()}
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                raised of {circle.fund.currency === 'INR' ? '\u20B9' : '$'}
+                {(circle.fund.targetAmount / 100).toLocaleString()} goal
+              </p>
+              <div className="w-full h-2 bg-muted rounded-full overflow-hidden mb-2">
+                <div
+                  className="h-full bg-emerald-500 rounded-full transition-all"
+                  style={{ width: `${Math.min(fundProgress, 100)}%` }}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">{fundProgress}% funded</p>
+            </div>
+          )}
+
+          {/* Members */}
+          <div className="bg-card rounded-2xl border border-border p-5">
+            <h3 className="text-sm font-semibold text-foreground mb-3">
+              Members ({circle.memberCount})
+            </h3>
+            <div className="space-y-3">
+              {circle.members.slice(0, 10).map((member) => (
+                <div key={member.id} className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-xs font-medium text-muted-foreground">
+                    {member.user.fullName.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-foreground truncate">{member.user.fullName}</p>
+                  </div>
+                  {member.role !== 'member' && (
+                    <span className="text-[10px] font-medium text-primary capitalize px-1.5 py-0.5 rounded bg-primary/10">
+                      {member.role}
+                    </span>
+                  )}
+                </div>
+              ))}
+              {circle.memberCount > 10 && (
+                <p className="text-xs text-muted-foreground">+{circle.memberCount - 10} more</p>
+              )}
+            </div>
+          </div>
+
+          {/* Creator */}
+          <div className="bg-card rounded-2xl border border-border p-5">
+            <h3 className="text-sm font-semibold text-foreground mb-3">Created by</h3>
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-sm font-medium text-primary">
+                {circle.creator.fullName.charAt(0).toUpperCase()}
+              </div>
+              <p className="text-sm text-foreground">{circle.creator.fullName}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

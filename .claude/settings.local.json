@@ -34,7 +34,15 @@
       "Bash(cd /c/users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/.claude/skills && for skill in add-app add-component add-page db-change deploy-check; do mkdir -p \"$skill\" && mv \"$skill.md\" \"$skill/SKILL.md\"; done && find . -type f)",
       "Bash(pnpm check:*)",
       "Skill(update-config)",
-      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/apps/sasarjan/src/views -type f -name *.tsx)"
+      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/apps/sasarjan/src/views -type f -name *.tsx)",
+      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite -type f -name *seva* -o -name *sevapremi*)",
+      "Bash(cp:*)",
+      "Bash(rm -rf src/components/admin src/components/auroville src/components/BookInterestForm.tsx src/components/ChatWidget.tsx src/components/Initiatives.tsx src/components/sections src/components/dashboard)",
+      "Bash(rm -rf src/app/admin src/app/chat src/app/contact src/app/fellowships src/app/how-it-works src/app/initiatives src/app/internships src/app/jobs src/app/problems src/app/solutions src/app/forgot-password src/app/reset-password src/app/sitemap.ts src/app/robots.ts)",
+      "Bash(rm -rf src/data src/views src/chat-config.ts)",
+      "Bash(rm -rf src/hooks/use-contact.ts src/hooks/use-newsletter.ts)",
+      "Bash(ls:*)",
+      "Bash(git add:*)"
     ]
   }
 }
