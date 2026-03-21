@@ -1,0 +1,8 @@
+src/app/api/admin/users/route.ts(40,30): error TS7006: Parameter 'u' implicitly has an 'any' type.
+src/app/api/admin/users/route.ts(46,87): error TS7006: Parameter 'id' implicitly has an 'any' type.
+src/app/api/admin/users/route.ts(54,81): error TS7006: Parameter 'id' implicitly has an 'any' type.
+src/app/api/admin/users/route.ts(57,31): error TS7006: Parameter 'u' implicitly has an 'any' type.
+src/app/api/admin/users/route.ts(59,31): error TS7006: Parameter 'm' implicitly has an 'any' type.
+src/app/api/admin/users/route.ts(59,61): error TS7006: Parameter 'm' implicitly has an 'any' type.
+src/app/api/admin/users/route.ts(60,43): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/app/api/admin/users/route.ts(60,73): error TS7006: Parameter 'p' implicitly has an 'any' type.
