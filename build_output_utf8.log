@@ -1,0 +1,24 @@
+﻿ΓÇó Packages in scope: sevapremi-website
+ΓÇó Running build in 1 packages
+ΓÇó Remote caching disabled
+sevapremi-website:build: cache miss, executing b38284ff3f333b9e
+sevapremi-website:build: 
+sevapremi-website:build: > sevapremi-website@1.0.0 build C:\Users\PEARL\Downloads\Image-Enrich\10XGrowth2\apps\sevapremi
+sevapremi-website:build: > next build
+sevapremi-website:build: 
+sevapremi-website:build:    Γû▓ Next.js 15.5.12
+sevapremi-website:build: 
+sevapremi-website:build:    Creating an optimized production build ...
+sevapremi-website:build: <w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename 'C:\Users\PEARL\Downloads\Image-Enrich\10XGrowth2\apps\sevapremi\.next\cache\webpack\client-production\1.pack_' -> 'C:\Users\PEARL\Downloads\Image-Enrich\10XGrowth2\apps\sevapremi\.next\cache\webpack\client-production\1.pack'
+sevapremi-website:build:  Γ£ô Compiled successfully in 91s
+sevapremi-website:build: 
+sevapremi-website:build: > Build error occurred
+sevapremi-website:build: SyntaxError: Unexpected end of JSON input
+sevapremi-website:build:     at JSON.parse (<anonymous>)
+sevapremi-website:build: ΓÇëELIFECYCLEΓÇë Command failed with exit code 1.
+
+ Tasks:    0 successful, 1 total
+Cached:    0 cached, 1 total
+  Time:    26m0.794s 
+Failed:    sevapremi-website#build
+
