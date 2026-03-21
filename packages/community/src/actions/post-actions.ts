@@ -31,10 +31,11 @@ export async function deletePostAction(postId: string) {
   try {
     await db.delete(posts).where(eq(posts.id, postId));
     revalidatePath('/community');
+    revalidatePath('/dashboard');
     revalidatePath('/dashboard/my-posts');
     return { success: true };
   } catch (error) {
     console.error('Error deleting post:', error);
-    return { success: false, error: (error as Error).message };
+    return { success: false, error: (error as Error).message || 'Failed to delete post' };
   }
 }

@@ -3,10 +3,18 @@
 import React, { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@platform/ui/components/avatar';
 import { Badge } from '@platform/ui/components/badge';
-import { ThumbsUp, MessageSquare, ExternalLink } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@platform/ui/components/dropdown-menu';
+import { ThumbsUp, MessageSquare, ExternalLink, MoreVertical, Trash2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { toggleLikeAction } from '../actions/like-actions';
+import { deletePostAction } from '../actions/post-actions';
 import { useAuth } from '@platform/auth';
+import { useToast } from '@platform/ui';
 import { CommentSection } from './CommentSection';
 import { BookmarkButton } from './BookmarkButton';
 import { ShareButton } from './ShareButton';
@@ -16,6 +24,7 @@ import type { PostType } from '@platform/db';
 
 export interface PostCardPost {
   id: string;
+  userId: string;
   title: string | null;
   description: string;
   imageUrl: string | null;
@@ -44,6 +53,7 @@ interface PostCardProps {
 
 export function PostCard({ post }: PostCardProps) {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [showComments, setShowComments] = useState(false);
   const [optimisticLikes, setOptimisticLikes] = useState(post.likesCount);
   const [isLiked, setIsLiked] = useState(
@@ -85,12 +95,48 @@ export function PostCard({ post }: PostCardProps) {
             </p>
           </div>
         </div>
-        <Badge
-          variant="outline"
-          className={`text-[10px] capitalize ${typeConfig.bgColor} ${typeConfig.color} border-current/20`}
-        >
-          {typeConfig.label}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge
+            variant="outline"
+            className={`text-[10px] capitalize ${typeConfig.bgColor} ${typeConfig.color} border-current/20`}
+          >
+            {typeConfig.label}
+          </Badge>
+          {user?.id === post.userId && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="p-1 rounded-full hover:bg-muted text-muted-foreground transition-colors">
+                  <MoreVertical className="h-4 w-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem 
+                  className="text-destructive focus:bg-destructive/10 cursor-pointer"
+                  onClick={async () => {
+                    if (confirm('Are you sure you want to delete this post?')) {
+                      const result = await deletePostAction(post.id);
+                      if (result.success) {
+                        toast({
+                          title: 'Post deleted',
+                          description: 'Your post has been successfully removed.',
+                        });
+                      } else {
+                        toast({
+                          title: 'Error',
+                          description: result.error || 'Failed to delete post. Please try again.',
+                          variant: 'destructive',
+                        });
+                      }
+                    }
+                  }}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete Post
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
       </div>
 
       {/* Content */}
