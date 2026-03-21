@@ -3,13 +3,18 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, Heart } from 'lucide-react';
+import { X, Heart, Menu } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import { useAppConfig } from '@platform/config';
 
 const Navbar = () => {
   const { name, navLinks: configLinks } = useAppConfig();
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isHome = pathname === '/';
+  const shouldShowSolid = scrolled || !isHome;
 
   const navLinks = [
     ...configLinks.map((l) => ({ name: l.label, href: l.href })),
@@ -30,9 +35,9 @@ const Navbar = () => {
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out
-          ${scrolled
-            ? 'py-3 bg-[#080810]/95 backdrop-blur-lg border-b border-white/10'
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-out
+          ${shouldShowSolid
+            ? 'py-3 bg-[#0D0D1A]/95 backdrop-blur-md border-b border-white/10 shadow-lg'
             : 'py-5 bg-transparent'}
         `}
       >

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useAppConfig } from "@platform/config";
 import { cn } from "@platform/ui";
+import { Heart } from "lucide-react";
 
 interface AuthLayoutProps {
     children: React.ReactNode;
@@ -40,7 +41,19 @@ export default function AuthLayout({
             >
                 <div className="text-center mb-8">
                     <Link href="/">
-                        <Image src={logo} alt={name} height={48} className="h-12 w-auto mx-auto mb-6 cursor-pointer hover:opacity-80 transition-opacity" />
+                        {logo ? (
+                            <Image 
+                                src={logo} 
+                                alt={name} 
+                                height={48} 
+                                className="h-12 w-auto mx-auto mb-6 cursor-pointer hover:opacity-80 transition-opacity" 
+                            />
+                        ) : (
+                            <div className="flex items-center justify-center gap-2 mb-6 group cursor-pointer hover:opacity-80 transition-opacity">
+                                <Heart className="w-8 h-8 text-primary" fill="currentColor" />
+                                <span className="text-2xl font-bold tracking-tight text-foreground">{name}</span>
+                            </div>
+                        )}
                     </Link>
                     <h1 className="text-3xl font-bold text-foreground mb-2">{title}</h1>
                     <p className="text-muted-foreground">{subtitle}</p>

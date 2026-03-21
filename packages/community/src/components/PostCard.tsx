@@ -9,13 +9,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@platform/ui/components/dropdown-menu';
-import { ThumbsUp, MessageSquare, ExternalLink, MoreVertical, Trash2 } from 'lucide-react';
+import { ThumbsUp, MessageSquare, ExternalLink, MoreVertical, Trash2, Edit } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { toggleLikeAction } from '../actions/like-actions';
 import { deletePostAction } from '../actions/post-actions';
 import { useAuth } from '@platform/auth';
 import { useToast } from '@platform/ui';
 import { CommentSection } from './CommentSection';
+import { EditPostDialog } from './EditPostDialog';
 import { BookmarkButton } from './BookmarkButton';
 import { ShareButton } from './ShareButton';
 import { PostMetadataDisplay } from './PostMetadataDisplay';
@@ -58,6 +59,7 @@ export function PostCard({ post }: PostCardProps) {
   const [isLiked, setIsLiked] = useState(
     user ? post.likes?.some((l: any) => l.user_id === user.id) : false
   );
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   const typeConfig = getPostTypeConfig(post.postType);
 
@@ -109,6 +111,13 @@ export function PostCard({ post }: PostCardProps) {
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem 
+                  className="cursor-pointer"
+                  onClick={() => setIsEditDialogOpen(true)}
+                >
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit Post
+                </DropdownMenuItem>
                 <DropdownMenuItem 
                   className="text-destructive focus:bg-destructive/10 cursor-pointer"
                   onClick={async () => {
@@ -228,6 +237,13 @@ export function PostCard({ post }: PostCardProps) {
           <CommentSection postId={post.id} comments={post.comments} />
         </div>
       )}
+
+      {/* Edit Dialog */}
+      <EditPostDialog
+        post={post}
+        open={isEditDialogOpen}
+        onOpenChange={setIsEditDialogOpen}
+      />
     </div>
   );
 }
