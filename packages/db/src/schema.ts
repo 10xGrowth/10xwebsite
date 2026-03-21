@@ -98,7 +98,7 @@ export const posts = pgTable("posts", {
 
 export const comments = pgTable("comments", {
   id: uuid("id").defaultRandom().primaryKey(),
-  postId: uuid("post_id").notNull().references(() => posts.id),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
   commentText: text("comment_text").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
@@ -107,7 +107,7 @@ export const comments = pgTable("comments", {
 
 export const likes = pgTable("likes", {
   id: uuid("id").defaultRandom().primaryKey(),
-  postId: uuid("post_id").notNull().references(() => posts.id),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -122,7 +122,7 @@ export const postTypePermissions = pgTable("post_type_permissions", {
 
 export const shares = pgTable("shares", {
   id: uuid("id").defaultRandom().primaryKey(),
-  postId: uuid("post_id").notNull().references(() => posts.id),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
   appId: uuid("app_id").notNull().references(() => apps.id), // where it was shared
   createdAt: timestamp("created_at").defaultNow(),
@@ -130,7 +130,7 @@ export const shares = pgTable("shares", {
 
 export const bookmarks = pgTable("bookmarks", {
   id: uuid("id").defaultRandom().primaryKey(),
-  postId: uuid("post_id").notNull().references(() => posts.id),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
   createdAt: timestamp("created_at").defaultNow(),
 });

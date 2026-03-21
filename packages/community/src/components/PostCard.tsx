@@ -14,6 +14,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { toggleLikeAction } from '../actions/like-actions';
 import { deletePostAction } from '../actions/post-actions';
 import { useAuth } from '@platform/auth';
+import { useToast } from '@platform/ui';
 import { CommentSection } from './CommentSection';
 import { BookmarkButton } from './BookmarkButton';
 import { ShareButton } from './ShareButton';
@@ -51,6 +52,7 @@ interface PostCardProps {
 
 export function PostCard({ post }: PostCardProps) {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [showComments, setShowComments] = useState(false);
   const [optimisticLikes, setOptimisticLikes] = useState(post.likesCount);
   const [isLiked, setIsLiked] = useState(
@@ -111,7 +113,19 @@ export function PostCard({ post }: PostCardProps) {
                   className="text-destructive focus:bg-destructive/10 cursor-pointer"
                   onClick={async () => {
                     if (confirm('Are you sure you want to delete this post?')) {
-                      await deletePostAction(post.id);
+                      const result = await deletePostAction(post.id);
+                      if (result.success) {
+                        toast({
+                          title: 'Post deleted',
+                          description: 'Your post has been successfully removed.',
+                        });
+                      } else {
+                        toast({
+                          title: 'Error',
+                          description: result.error || 'Failed to delete post. Please try again.',
+                          variant: 'destructive',
+                        });
+                      }
                     }
                   }}
                 >
