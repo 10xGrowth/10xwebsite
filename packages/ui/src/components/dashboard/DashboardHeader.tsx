@@ -7,12 +7,14 @@ interface DashboardHeaderProps {
   className?: string;
   activeProfileTitle?: string;
   description?: string;
+  showProfile?: boolean;
 }
 
 export function DashboardHeader({
   className,
   activeProfileTitle = "Global Profile",
   description = "Manage your profiles, track progress, and configure settings.",
+  showProfile = true,
 }: DashboardHeaderProps) {
   return (
     <header className={cn("bg-card/80 backdrop-blur-md border-b border-border py-5 px-6 flex items-center justify-between", className)}>
@@ -21,18 +23,20 @@ export function DashboardHeader({
         <p className="text-sm text-muted-foreground mt-1">{description}</p>
       </div>
 
-      <div className="flex items-center gap-4 bg-muted/50 px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors cursor-pointer group">
-        <div className="p-2 bg-primary/10 rounded-lg text-primary">
-          <User className="w-5 h-5" />
+      {showProfile && (
+        <div className="flex items-center gap-4 bg-muted/50 px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors cursor-pointer group">
+          <div className="p-2 bg-primary/10 rounded-lg text-primary">
+            <User className="w-5 h-5" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Active Profile</span>
+            <span className="text-sm font-semibold text-foreground flex items-center group-hover:text-primary transition-colors">
+              {activeProfileTitle}
+            </span>
+          </div>
+          <ChevronDown className="w-4 h-4 text-muted-foreground ml-2" />
         </div>
-        <div className="flex flex-col">
-          <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Active Profile</span>
-          <span className="text-sm font-semibold text-foreground flex items-center group-hover:text-primary transition-colors">
-            {activeProfileTitle}
-          </span>
-        </div>
-        <ChevronDown className="w-4 h-4 text-muted-foreground ml-2" />
-      </div>
+      )}
     </header>
   );
 }

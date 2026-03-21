@@ -45,6 +45,7 @@ export interface PostCardPost {
     user: { fullName: string; avatarUrl: string | null };
   }[];
   likes: { user_id?: string; id?: string }[];
+  isBookmarked?: boolean;
 }
 
 interface PostCardProps {
@@ -227,7 +228,7 @@ export function PostCard({ post }: PostCardProps) {
 
         <div className="flex items-center gap-1">
           <ShareButton postId={post.id} title={post.title} description={post.description} />
-          <BookmarkButton postId={post.id} />
+          <BookmarkButton postId={post.id} initialBookmarked={post.isBookmarked} />
         </div>
       </div>
 

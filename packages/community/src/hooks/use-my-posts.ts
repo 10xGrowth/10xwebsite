@@ -34,6 +34,7 @@ export function useMyPosts(filter: MyPostsFilter = {}) {
           *,
           user:global_profiles!user_id(full_name, avatar_url),
           likes(id, user_id),
+          bookmarks(id, user_id),
           comments(id, comment_text, created_at, user:global_profiles!user_id(full_name, avatar_url))
         `)
         .eq('user_id', user.id)
@@ -77,6 +78,7 @@ export function useMyPosts(filter: MyPostsFilter = {}) {
           avatarUrl: post.user?.avatar_url ?? null,
         },
         likes: post.likes ?? [],
+        isBookmarked: post.bookmarks?.some((b: any) => b.user_id === user?.id) ?? false,
         comments: (post.comments ?? []).map((c: any) => ({
           id: c.id,
           commentText: c.comment_text,

@@ -4,20 +4,14 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, useUserProfiles, Profile } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
-import { LayoutDashboard, UserCircle, CreditCard, Settings } from "lucide-react";
 import { Navigation } from "@/components/Navigation";
-
-const menuItems = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Profile", href: "/myprofile", icon: UserCircle },
-  { name: "Billing", href: "/dashboard/billing", icon: CreditCard },
-  { name: "Settings", href: "/dashboard/settings", icon: Settings },
-];
+import { useDashboardMenu } from "@platform/ui";
 
 export default function MyProfilePage() {
   const router = useRouter();
   const { user, loading } = useAuth();
   const { profiles } = useUserProfiles();
+  const menuItems = useDashboardMenu();
   const activeProfile = profiles.find((p) => p.isPrimary) ?? profiles[0];
 
   useEffect(() => {
@@ -33,7 +27,7 @@ export default function MyProfilePage() {
   }
 
   return (
-    <>
+    <div className="pt-20">
       <Navigation />
       <DashboardLayout
         menuItems={menuItems}
@@ -45,6 +39,6 @@ export default function MyProfilePage() {
           </div>
         </div>
       </DashboardLayout>
-    </>
+    </div>
   );
 }
