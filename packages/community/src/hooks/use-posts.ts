@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@platform/auth';
+import { supabase, useAuth } from '@platform/auth';
 import { useAppConfig } from '@platform/config';
 
 export interface PostFilter {
@@ -16,9 +16,10 @@ export interface PostFilter {
 
 export function usePosts(filter: PostFilter = {}) {
   const appConfig = useAppConfig();
+  const { user } = useAuth();
 
   return useQuery({
-    queryKey: ['posts', appConfig.slug, filter],
+    queryKey: ['posts', appConfig.slug, user?.id, filter],
     queryFn: async () => {
       // First resolve appId from slug
       const { data: appData } = await supabase
@@ -38,7 +39,8 @@ export function usePosts(filter: PostFilter = {}) {
           comments (
             id, comment_text, created_at,
             user:global_profiles!user_id (full_name, avatar_url)
-          )
+          ),
+          bookmarks (id, user_id)
         `)
         .eq('visibility', filter.visibility ?? 'public')
         .order('created_at', { ascending: false });
@@ -94,6 +96,7 @@ export function usePosts(filter: PostFilter = {}) {
         },
         likesCount: post.likes?.length ?? 0,
         likes: post.likes ?? [],
+        isBookmarked: post.bookmarks?.some((b: any) => b.user_id === user?.id) ?? false,
         comments: (post.comments ?? []).map((c: any) => ({
           id: c.id,
           commentText: c.comment_text,

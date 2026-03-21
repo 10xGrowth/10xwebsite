@@ -109,7 +109,7 @@ export function MyPostsContent() {
 
       {/* Posts list */}
       <div className="space-y-3">
-        {(posts ?? []).map((post) => {
+        {(posts ?? []).map((post: any) => {
           const config = getPostTypeConfig(post.postType);
           const isDeleting = deletingId === post.id;
           return (

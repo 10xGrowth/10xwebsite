@@ -1,0 +1,151 @@
+﻿
+> happy-coder-platform@ check C:\10xwebsites
+> turbo run check "--filter" "sasarjan-website"
+
+node.exe : ΓÇó turbo 
+2.8.15
+At C:\Users\HP\AppData\
+Roaming\npm\pnpm.ps1:24
+ char:5
++     & "node$exe"  "$b
+asedir/node_modules/pnp
+m/bin/pnpm.cjs" $args
++     ~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (ΓÇó turbo 2.8   
+ .15:String) [], Re    
+moteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+ΓÇó Packages in scope: sasarjan-website
+ΓÇó Running check in 1 packages
+ΓÇó Remote caching disabled
+sasarjan-website:check: cache miss, executing 5728150421c440c6
+sasarjan-website:check: 
+sasarjan-website:check: > sasarjan-website@1.0.0 check C:\10xwebsites\apps\sasarjan
+sasarjan-website:check: > tsc
+sasarjan-website:check: 
+sasarjan-website:check: src/app/api/admin/users/route.ts(40,30): error TS7006: Parameter 'u' implicitly has an 'any' type.
+sasarjan-website:check: src/app/api/admin/users/route.ts(46,87): error TS7006: Parameter 'id' implicitly has an 'any' type.
+sasarjan-website:check: src/app/api/admin/users/route.ts(54,81): error TS7006: Parameter 'id' implicitly has an 'any' type.
+sasarjan-website:check: src/app/api/admin/users/route.ts(57,31): error TS7006: Parameter 'u' implicitly has an 'any' type.
+sasarjan-website:check: src/app/api/admin/users/route.ts(59,31): error TS7006: Parameter 'm' implicitly has an 'any' type.
+sasarjan-website:check: src/app/api/admin/users/route.ts(59,61): error TS7006: Parameter 'm' implicitly has an 'any' type.
+sasarjan-website:check: src/app/api/admin/users/route.ts(60,43): error TS7006: Parameter 'p' implicitly has an 'any' type.
+sasarjan-website:check: src/app/api/admin/users/route.ts(60,73): error TS7006: Parameter 'p' implicitly has an 'any' type.
+sasarjan-website:check: src/components/dashboard/DashboardContent.tsx(44,37): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+sasarjan-website:check: src/components/dashboard/DashboardContent.tsx(44,42): error TS7006: Parameter 'p' implicitly has an 'any' type.
+sasarjan-website:check: src/components/dashboard/DashboardContent.tsx(45,40): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+sasarjan-website:check: src/components/dashboard/DashboardContent.tsx(45,45): error TS7006: Parameter 'p' implicitly has an 'any' type.
+sasarjan-website:check: src/components/dashboard/DashboardContent.tsx(206,29): error TS7006: Parameter 'post' implicitly has an 'any' type.
+sasarjan-website:check: src/components/dashboard/MyPostsContent.tsx(112,29): error TS7006: Parameter 'post' implicitly has an 'any' type.
+sasarjan-website:check: ../../packages/community/src/actions/bookmark-actions.ts(4,31): error TS2307: Cannot find module '@platform/db/server' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/actions/bookmark-actions.ts(5,25): error TS2307: Cannot find module 'drizzle-orm' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/actions/comment-actions.ts(4,30): error TS2307: Cannot find module '@platform/db/server' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/actions/comment-actions.ts(5,20): error TS2307: Cannot find module 'drizzle-orm' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/actions/comment-actions.ts(6,36): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/actions/like-actions.ts(4,27): error TS2307: Cannot find module '@platform/db/server' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/actions/like-actions.ts(5,25): error TS2307: Cannot find module 'drizzle-orm' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/actions/post-actions.ts(4,27): error TS2307: Cannot find module '@platform/db/server' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/actions/post-actions.ts(5,20): error TS2307: Cannot find module 'drizzle-orm' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/actions/post-actions.ts(6,45): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/actions/share-actions.ts(4,28): error TS2307: Cannot find module '@platform/db/server' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/actions/share-actions.ts(5,34): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/BookmarkButton.tsx(3,26): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/BookmarkButton.tsx(4,26): error TS2307: Cannot find module 'lucide-react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/BookmarkButton.tsx(6,25): error TS2307: Cannot find module '@platform/auth' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CommentSection.tsx(3,33): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CommentSection.tsx(4,53): error TS2307: Cannot find module '@platform/ui/components/avatar' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CommentSection.tsx(5,37): error TS2307: Cannot find module 'date-fns' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CommentSection.tsx(7,25): error TS2307: Cannot find module '@platform/auth' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(3,41): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(4,58): error TS2307: Cannot find module '@platform/ui/components/card' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(5,24): error TS2307: Cannot find module '@platform/ui/components/button' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(6,23): error TS2307: Cannot find module '@platform/ui/components/input' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(7,26): error TS2307: Cannot find module '@platform/ui/components/textarea' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(8,79): error TS2307: Cannot find module '@platform/ui/components/select' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(9,51): error TS2307: Cannot find module 'lucide-react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(10,32): error TS2307: Cannot find module '@tanstack/react-query' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(12,35): error TS2307: Cannot find module '@platform/auth' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(13,30): error TS2307: Cannot find module '@platform/config' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(14,26): error TS2307: Cannot find module '@platform/ui' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(18,31): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(96,30): error TS18046: 'v' is of type 'unknown'.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(159,28): error TS7006: Parameter 'e' implicitly has an 'any' type.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(165,28): error TS7006: Parameter 'e' implicitly has an 'any' type.
+sasarjan-website:check: ../../packages/community/src/components/CreatePost.tsx(213,30): error TS7006: Parameter 'e' implicitly has an 'any' type.
+sasarjan-website:check: ../../packages/community/src/components/DirectoryCard.tsx(3,37): error TS2307: Cannot find module 'date-fns' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/DirectoryCard.tsx(4,31): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/DirectoryFilters.tsx(3,24): error TS2307: Cannot find module 'lucide-react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/DirectoryListing.tsx(3,35): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/DirectoryListing.tsx(7,31): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/DirectoryListing.tsx(72,52): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+sasarjan-website:check: ../../packages/community/src/components/DirectoryListing.tsx(89,24): error TS7006: Parameter 'post' implicitly has an 'any' type.
+sasarjan-website:check: ../../packages/community/src/components/PostCard.tsx(3,33): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/PostCard.tsx(4,53): error TS2307: Cannot find module '@platform/ui/components/avatar' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/PostCard.tsx(5,23): error TS2307: Cannot find module '@platform/ui/components/badge' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/PostCard.tsx(6,55): error TS2307: Cannot find module 'lucide-react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/PostCard.tsx(7,37): error TS2307: Cannot find module 'date-fns' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/PostCard.tsx(9,25): error TS2307: Cannot find module '@platform/auth' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/PostCard.tsx(15,31): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/PostFeed.tsx(3,26): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/PostFeed.tsx(8,31): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/PostMetadataDisplay.tsx(1,31): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/PostMetadataForm.tsx(3,31): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/PostTypeFilter.tsx(4,31): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/ShareButton.tsx(3,26): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/components/ShareButton.tsx(4,31): error TS2307: Cannot find module 'lucide-react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/hooks/use-my-posts.ts(3,26): error TS2307: Cannot find module '@tanstack/react-query' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/hooks/use-my-posts.ts(4,35): error TS2307: Cannot find module '@platform/auth' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/hooks/use-my-posts.ts(5,30): error TS2307: Cannot find module '@platform/config' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/hooks/use-my-posts.ts(6,31): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/hooks/use-permissions.ts(3,33): error TS2307: Cannot find module '@platform/auth' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/hooks/use-permissions.ts(5,31): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/hooks/use-permissions.ts(9,42): error TS7006: Parameter 'p' implicitly has an 'any' type.
+sasarjan-website:check: ../../packages/community/src/hooks/use-posts.ts(3,26): error TS2307: Cannot find module '@tanstack/react-query' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/hooks/use-posts.ts(4,26): error TS2307: Cannot find module '@platform/auth' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/hooks/use-posts.ts(5,30): error TS2307: Cannot find module '@platform/config' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/lib/permissions.ts(1,31): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/lib/post-types.ts(1,33): error TS2307: Cannot find module 'lucide-react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/lib/post-types.ts(5,8): error TS2307: Cannot find module 'lucide-react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/community/src/lib/post-types.ts(6,31): error TS2307: Cannot find module '@platform/db' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/llm/src/ChatWidget.tsx(3,45): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/llm/src/ChatWidget.tsx(6,42): error TS2307: Cannot find module '@platform/auth' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/llm/src/ChatWidget.tsx(7,30): error TS2307: Cannot find module '@platform/config' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/llm/src/ChatWidget.tsx(16,35): error TS7006: Parameter 'p' implicitly has an 'any' type.
+sasarjan-website:check: ../../packages/llm/src/ChatWidget.tsx(277,28): error TS7006: Parameter 'm' implicitly has an 'any' type.
+sasarjan-website:check: ../../packages/llm/src/ChatWidget.tsx(277,31): error TS7006: Parameter 'i' implicitly has an 'any' type.
+sasarjan-website:check: ../../packages/llm/src/route-handler.ts(1,43): error TS2307: Cannot find module 'next/server' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/tailwind-config/base.ts(1,29): error TS2307: Cannot find module 'tailwindcss' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/tailwind-config/base.ts(2,29): error TS2307: Cannot find module 'tailwindcss-animate' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/tailwind-config/base.ts(3,24): error TS2307: Cannot find module '@tailwindcss/typography' or its corresponding type declarations.
+sasarjan-website:check: ../../packages/ui/src/components/dashboard/Sidebar.tsx(8,41): error TS2307: Cannot find module 'framer-motion' or its corresponding type declarations.
+sasarjan-website:check: ΓÇëELIFECYCLEΓÇë Command failed with exit code 1.
+sasarjan-website:check:
+ ERROR: command 
+finished with error: 
+command (C:\10xwebsites
+\apps\sasarjan) C:\10xw
+ebsites\node_modules\.b
+in\pnpm.CMD run check 
+exited (1)
+sasarjan-website#check:
+ command (C:\10xwebsite
+s\apps\sasarjan) C:\10x
+websites\node_modules\.
+bin\pnpm.CMD run check 
+exited (1)
+
+ Tasks:    0 successful, 1 total
+Cached:    0 cached, 1 total
+  Time:    5.688s 
+Failed:    sasarjan-website#check
+
+ ERROR  run failed: 
+command  exited (1)
+ΓÇëELIFECYCLEΓÇë Command failed with exit code 1.

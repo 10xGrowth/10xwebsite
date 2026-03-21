@@ -41,8 +41,8 @@ export function DashboardContent({ className }: { className?: string }) {
 
   // Real stats from own posts
   const totalPosts = posts?.length ?? 0;
-  const totalLikes = posts?.reduce((sum, p) => sum + (p.likesCount ?? 0), 0) ?? 0;
-  const totalComments = posts?.reduce((sum, p) => sum + (p.commentsCount ?? 0), 0) ?? 0;
+  const totalLikes = posts?.reduce((sum: number, p: any) => sum + (p.likesCount ?? 0), 0) ?? 0;
+  const totalComments = posts?.reduce((sum: number, p: any) => sum + (p.commentsCount ?? 0), 0) ?? 0;
 
   const recentPosts = posts?.slice(0, 4) ?? [];
 
@@ -203,7 +203,7 @@ export function DashboardContent({ className }: { className?: string }) {
         )}
 
         <div className="space-y-2">
-          {recentPosts.map((post) => {
+          {recentPosts.map((post: any) => {
             const config = getPostTypeConfig(post.postType);
             return (
               <div key={post.id} className="flex items-start gap-3 p-3 rounded-xl hover:bg-muted/40 transition-colors">

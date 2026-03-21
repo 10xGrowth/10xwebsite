@@ -1,19 +1,13 @@
 'use client';
 
+import { useDashboardMenu } from "@platform/ui";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
-import { LayoutDashboard, UserCircle, CreditCard, Settings } from "lucide-react";
 import { Navigation } from "@/components/Navigation";
 
-const menuItems = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Profile", href: "/myprofile", icon: UserCircle },
-  { name: "Billing", href: "/dashboard/billing", icon: CreditCard },
-  { name: "Settings", href: "/dashboard/settings", icon: Settings },
-];
-
 export default function BillingPage() {
+  const menuItems = useDashboardMenu();
   return (
-    <>
+    <div className="pt-20">
       <Navigation />
       <DashboardLayout menuItems={menuItems}>
         <div className="p-6">
@@ -29,6 +23,6 @@ export default function BillingPage() {
           </div>
         </div>
       </DashboardLayout>
-    </>
+    </div>
   );
 }

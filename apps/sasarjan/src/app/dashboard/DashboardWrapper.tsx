@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, useUserProfiles } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
-import { useDashboardMenu } from "@/hooks/use-dashboard-menu";
+import { useDashboardMenu } from "@platform/ui";
 import { DashboardContent } from "@/components/dashboard/DashboardContent";
 
 export default function DashboardWrapper() {
