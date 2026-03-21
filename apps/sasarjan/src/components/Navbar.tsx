@@ -15,7 +15,7 @@ const navLinks = [
   { name: 'Areas', href: '/#areas' },
   { name: 'Ecosystem', href: '/#ecosystem' },
   { name: 'Connect', href: '/contact' },
-  { name: 'Join', href: '/login' },
+  { name: 'Login', href: '/login' },
 ];
 
 const Navbar = () => {
