@@ -19,6 +19,7 @@
     "db:seed": "dotenv -e apps/10xgrowth/.env.local -- tsx packages/db/src/seed.ts",
     "db:seed:prod": "dotenv -e apps/10xgrowth/.env.production -- tsx packages/db/src/seed.ts",
 
+    "git-deploy": "bash scripts/git-deploy.sh",
     "deploy": "bash scripts/deploy.sh all",
     "deploy:10x": "bash scripts/deploy.sh 10xgrowth",
     "deploy:sasarjan": "bash scripts/deploy.sh sasarjan",
