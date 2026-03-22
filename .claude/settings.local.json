@@ -47,7 +47,11 @@
       "Skill(keybindings-help)",
       "Bash(netsh int:*)",
       "Bash(powershell -Command \"netsh int ipv6 set state disabled\")",
-      "Bash(gh project:*)"
+      "Bash(gh project:*)",
+      "Bash(git ls-tree:*)",
+      "Bash(git stash:*)",
+      "Bash(git checkout:*)",
+      "Bash(python -m json.tool)"
     ]
   }
 }
