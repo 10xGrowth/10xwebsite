@@ -1,4 +1,0 @@
-{
-  "installCommand": "pnpm install",
-  "buildCommand": "pnpm turbo run build --filter=10xgrowth-website"
-}
