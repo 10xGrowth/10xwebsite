@@ -15,6 +15,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    { url: `${baseUrl}/Happy-Ajay`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/ajay-offerings`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    {
+      url: `${baseUrl}/Happy-Ajay-Growth-Systems`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    { url: `${baseUrl}/Karan-Grover`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/karan-offerings`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    {
+      url: `${baseUrl}/Karan-Zoho-Whatsapp`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
     {
       url: `${baseUrl}/services/growth-operating-system`,
       lastModified,

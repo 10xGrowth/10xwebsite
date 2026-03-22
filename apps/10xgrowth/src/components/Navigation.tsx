@@ -13,6 +13,8 @@ import logoImg from "@/assets/logo.png";
 
 const darkHeroPages = [
   "/David-Innovation-Strategy-Leadership",
+  "/Happy-Ajay-Growth-Systems",
+  "/Karan-Zoho-Whatsapp",
   "/services/growth-operating-system",
   "/services/zoho-business-operating-system",
   "/services/growth-studio",

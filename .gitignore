@@ -14,3 +14,5 @@ vite.config.ts.*
 .claude/settings.local.json
 *.tsbuildinfo
 *.txt
+# Vercel
+.vercel
