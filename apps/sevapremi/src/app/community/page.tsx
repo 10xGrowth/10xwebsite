@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { PostFeed } from "@platform/community";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "Community",
-  description: "Connect, share, and grow with the SaSarjan community.",
+  description: "Connect with changemakers, share stories, and grow with the SevaPremi community.",
 };
 
 export default function CommunityPage() {
@@ -16,7 +14,7 @@ export default function CommunityPage() {
           <header className="mb-10 text-center">
             <h1 className="text-4xl font-bold text-foreground mb-3">Community Feed</h1>
             <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-              Connect, share, and grow with the SaSarjan community. Share your stories, ideas, and opportunities.
+              Connect with changemakers, share your stories, ideas, and opportunities with the SevaPremi community.
             </p>
           </header>
           <PostFeed />

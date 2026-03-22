@@ -4,7 +4,7 @@ import { Login } from "@platform/auth";
 export const metadata: Metadata = {
   title: "Log In",
   description:
-    "Log in or sign up for SaSarjan to access the collective prosperity ecosystem. Connect, contribute, and co-create shared value.",
+    "Log in to SevaPremi to join Circles, take action on causes you care about, and create real impact in your community.",
   robots: {
     index: false,
     follow: false,
