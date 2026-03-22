@@ -51,7 +51,8 @@
       "Bash(git ls-tree:*)",
       "Bash(git stash:*)",
       "Bash(git checkout:*)",
-      "Bash(python -m json.tool)"
+      "Bash(python -m json.tool)",
+      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/apps -name robots.ts -o -name sitemap.ts -o -name opengraph-image* -o -name *og-image*)"
     ]
   }
 }
