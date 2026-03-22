@@ -38,7 +38,7 @@ const Footer = () => {
               the structure to act.
             </p>
             <p className="text-white/15 text-xs italic">
-              Seva = Selfless Service &middot; Premi = One who loves
+              Be the One who loves Selfless Service
             </p>
           </div>
 
