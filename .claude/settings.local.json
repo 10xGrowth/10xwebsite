@@ -46,7 +46,8 @@
       "Bash(pnpm:*)",
       "Skill(keybindings-help)",
       "Bash(netsh int:*)",
-      "Bash(powershell -Command \"netsh int ipv6 set state disabled\")"
+      "Bash(powershell -Command \"netsh int ipv6 set state disabled\")",
+      "Bash(gh project:*)"
     ]
   }
 }
