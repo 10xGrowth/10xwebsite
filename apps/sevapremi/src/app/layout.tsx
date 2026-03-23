@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     images: ["/og-placeholder.png"],
   },
   icons: {
-    icon: "/logo.png",
+    icon: "/favicon.png",
   },
 };
 
