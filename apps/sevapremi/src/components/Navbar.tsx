@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, Heart, Menu } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useAppConfig } from '@platform/config';
+import { getVisibleNavLinks, useAppConfig } from '@platform/config';
 
 const Navbar = () => {
-  const { name, navLinks: configLinks } = useAppConfig();
+  const appConfig = useAppConfig();
+  const { name } = appConfig;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -17,7 +18,7 @@ const Navbar = () => {
   const shouldShowSolid = scrolled || !isHome;
 
   const navLinks = [
-    ...configLinks.map((l) => ({ name: l.label, href: l.href })),
+    ...getVisibleNavLinks(appConfig).map((link) => ({ name: link.label, href: link.href })),
     { name: 'Join', href: '/login' },
   ];
 

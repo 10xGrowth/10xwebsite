@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { getFeatureConfig, useAppConfig } from '@platform/config';
 import { usePosts } from '../hooks/use-posts';
 import { PostCard } from './PostCard';
 import { PostTypeFilter } from './PostTypeFilter';
@@ -13,18 +14,25 @@ interface PostFeedProps {
 }
 
 export function PostFeed({ showCreate = true, initialPostType = 'all' }: PostFeedProps) {
+  const appConfig = useAppConfig();
+  const communityConfig = getFeatureConfig(appConfig, 'community');
   const [selectedType, setSelectedType] = useState<PostType | 'all'>(initialPostType);
+  const availablePostTypes = communityConfig.allowedPostTypes as PostType[] | undefined;
 
   const { data: posts, isLoading, error } = usePosts({
     postType: selectedType === 'all' ? undefined : selectedType,
-    includeCrossApp: true,
+    includeCrossApp: communityConfig.allowCrossApp,
   });
 
   return (
     <div className="space-y-6">
       {showCreate && <CreatePost />}
 
-      <PostTypeFilter selected={selectedType} onChange={setSelectedType} />
+      <PostTypeFilter
+        selected={selectedType}
+        onChange={setSelectedType}
+        available={availablePostTypes}
+      />
 
       {isLoading && (
         <div className="flex justify-center py-12">

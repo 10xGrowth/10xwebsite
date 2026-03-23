@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { CircleBrowsePage } from "./CircleBrowsePage";
+import { notFound } from "next/navigation";
+import { CirclesPageRoot } from "@platform/circles";
+import { appConfig } from "@/config";
 
 export const metadata: Metadata = {
   title: "Browse Circles",
@@ -7,19 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function CirclesPage() {
-  return (
-    <main className="min-h-screen pt-28 pb-16 px-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold font-heading text-foreground mb-2">
-            Discover Circles
-          </h1>
-          <p className="text-muted-foreground">
-            Find active Circles in your community and join the action.
-          </p>
-        </div>
-        <CircleBrowsePage />
-      </div>
-    </main>
-  );
+  if (!appConfig.features.circles?.enabled) notFound();
+
+  return <CirclesPageRoot />;
 }
