@@ -9,6 +9,13 @@ export interface NavLink {
   feature?: AppFeatureKey;
 }
 
+export interface PlatformLink {
+  slug: string;
+  name: string;
+  domain: string;
+  description: string;
+}
+
 export interface BaseFeatureConfig {
   enabled: boolean;
   route?: string;
