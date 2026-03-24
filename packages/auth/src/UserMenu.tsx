@@ -63,6 +63,11 @@ export function UserMenu({ className }: UserMenuProps) {
               My Profile
             </Link>
           </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/dashboard/billing" className="cursor-pointer">
+              Wallet & Billing
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={handleLogout}

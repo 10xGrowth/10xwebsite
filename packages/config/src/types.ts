@@ -4,6 +4,46 @@ export interface NavLink {
   label: string;
   href: string;
   children?: NavLink[];
+  feature?: string;
+}
+
+export interface PlatformLink {
+  slug: string;
+  name: string;
+  domain: string;
+  description: string;
+}
+
+export interface BaseFeatureConfig {
+  enabled: boolean;
+  route?: string;
+  navLabel?: string;
+  title?: string;
+  description?: string;
+}
+
+export interface CommunityFeatureConfig extends BaseFeatureConfig {
+  allowedPostTypes?: string[];
+  allowCrossApp?: boolean;
+  composerTitle?: string;
+  composerPlaceholder?: string;
+}
+
+export interface CirclesFeatureConfig extends BaseFeatureConfig {
+  allowedCategories?: string[];
+}
+
+export interface ChatFeatureConfig extends BaseFeatureConfig {}
+
+export interface StoriesFeatureConfig extends BaseFeatureConfig {
+  allowedStoryTypes?: string[];
+}
+
+export interface AppFeaturesConfig {
+  stories?: StoriesFeatureConfig;
+  community?: CommunityFeatureConfig;
+  circles?: CirclesFeatureConfig;
+  chat?: ChatFeatureConfig;
 }
 
 export interface AppConfig {

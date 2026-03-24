@@ -34,7 +34,7 @@ export function useWallet() {
         .from("wallets")
         .insert({
           user_id: user.id,
-          balance: 4,
+          balance: 7,
           plan: "free",
         })
         .select()
@@ -45,7 +45,7 @@ export function useWallet() {
         // Log initial bonus
         await supabase.from("wallet_transactions").insert({
           wallet_id: newWallet.id,
-          amount: 4,
+          amount: 7,
           type: "bonus",
           description: "Welcome credits (Free plan)",
         });
