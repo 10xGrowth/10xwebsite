@@ -7,7 +7,8 @@ import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { Button } from "@platform/ui/components/button";
 import { Menu, X, User, LogOut } from "lucide-react";
-import { UserMenu, useAuth } from "@platform/auth";
+import { UserMenu, useAuth, useWallet } from "@platform/auth";
+import { Zap } from "lucide-react";
 
 import logoImg from "@/assets/logo.png";
 
@@ -29,6 +30,11 @@ const navLinks = [
   { name: "Team", href: "/#team", type: "hash" },
   { name: "About Us", href: "/about", type: "route" },
 ];
+
+function WalletBalance() {
+  const { wallet } = useWallet();
+  return <span>{wallet?.balance ?? 0}</span>;
+}
 
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -130,7 +136,19 @@ export function Navigation() {
             ))}
 
             {user ? (
-              <UserMenu />
+              <div className="flex items-center gap-4">
+                <Link href="/dashboard/billing">
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-xs font-bold border border-primary/20"
+                  >
+                    <Zap size={14} className="fill-primary" />
+                    <WalletBalance />
+                  </motion.div>
+                </Link>
+                <UserMenu />
+              </div>
             ) : (
               <Button
                 onClick={() => router.push("/login")}

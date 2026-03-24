@@ -205,6 +205,24 @@ export const userPoints = pgTable("user_points", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const wallets = pgTable("wallets", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  balance: integer("balance").default(4).notNull(),
+  plan: text("plan").default("free").notNull(), // free, pro, enterprise
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const walletTransactions = pgTable("wallet_transactions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  walletId: uuid("wallet_id").notNull().references(() => wallets.id),
+  amount: integer("amount").notNull(), // negative for consumption, positive for top-up
+  type: text("type").notNull(), // consumption, top-up, bonus, refund
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // ── Post type constants ──
 
 export const POST_TYPES = [
@@ -322,6 +340,9 @@ export const insertCircleFundSchema = createInsertSchema(circleFunds).omit({ id:
 export const insertDonationSchema = createInsertSchema(donations).omit({ id: true, createdAt: true });
 export const insertUserPointsSchema = createInsertSchema(userPoints).omit({ id: true, createdAt: true });
 
+export const insertWalletSchema = createInsertSchema(wallets).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertWalletTransactionSchema = createInsertSchema(walletTransactions).omit({ id: true, createdAt: true });
+
 export const circleCategoryEnum = z.enum([
   "environment", "education", "health", "sanitation", "womens_empowerment", "rural_development",
 ]);
@@ -346,6 +367,8 @@ export type ProfileType = typeof profileTypes.$inferSelect;
 export type GlobalProfile = typeof globalProfiles.$inferSelect;
 export type UserProfile = typeof userProfiles.$inferSelect;
 export type UserAppMembership = typeof userAppMemberships.$inferSelect;
+export type Wallet = typeof wallets.$inferSelect;
+export type WalletTransaction = typeof walletTransactions.$inferSelect;
 
 export type Post = typeof posts.$inferSelect;
 export type Comment = typeof comments.$inferSelect;
@@ -384,3 +407,5 @@ export type UpdateCircleMilestone = z.infer<typeof updateCircleMilestoneSchema>;
 export type InsertCircleFund = z.infer<typeof insertCircleFundSchema>;
 export type InsertDonation = z.infer<typeof insertDonationSchema>;
 export type InsertUserPoints = z.infer<typeof insertUserPointsSchema>;
+export type InsertWallet = z.infer<typeof insertWalletSchema>;
+export type InsertWalletTransaction = z.infer<typeof insertWalletTransactionSchema>;

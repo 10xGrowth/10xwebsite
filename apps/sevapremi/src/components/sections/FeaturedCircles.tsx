@@ -23,8 +23,8 @@ function CirclePreviewCard({ circle }: { circle: any }) {
   const totalMilestones = circle.milestones?.length ?? 0;
 
   return (
-    <Link href={`/circles/${circle.id}`} className="group block">
-      <div className="bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 hover:border-white/20 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 h-full flex flex-col">
+    <Link href={`/circles/${circle.id}`} className="group block h-full">
+      <div className="glass-panel hover:bg-white/[0.08] border-white/10 hover:border-white/20 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 h-full flex flex-col">
         {/* Category badge */}
         <div className={`inline-flex items-center gap-1.5 ${colors.bg} ${colors.text} text-xs font-semibold px-3 py-1 rounded-full mb-4 self-start`}>
           <div className={`w-1.5 h-1.5 rounded-full ${colors.dot}`} />
