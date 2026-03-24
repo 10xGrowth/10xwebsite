@@ -11,6 +11,7 @@
  */
 
 import { motion } from "framer-motion";
+import davidImage from "@/assets/david.jpeg";
 import Link from "next/link";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
@@ -115,7 +116,7 @@ const services = [
 const expertProfile = {
     name: "Prof. David Wittenberg",
     title: "Chief Innovation Officer at 10xGrowth",
-    image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=400&auto=format&fit=crop",
+    image: davidImage.src,
     bio: "David's career spans more than 50 years of management consulting, training, and executive coaching for Reliance Industries, Tata Sons, Aditya Birla, SAIL, Nestle, SAP, Cognizant, JCB, Mahindra, and Accenture.",
     highlights: [
         "Founded University 4.0 — faculty development programs for HEIs",
@@ -518,7 +519,7 @@ export default function HigherEducation() {
                                     className="flex items-center gap-3"
                                 >
                                     <MessageCircle size={22} />
-                                    WhatsApp David — +91 98200 20753
+                                    WhatsApp your Interest — +91 98200 20753
                                 </a>
                             </Button>
 

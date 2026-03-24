@@ -52,7 +52,15 @@
       "Bash(git stash:*)",
       "Bash(git checkout:*)",
       "Bash(python -m json.tool)",
-      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/apps -name robots.ts -o -name sitemap.ts -o -name opengraph-image* -o -name *og-image*)"
+      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/apps -name robots.ts -o -name sitemap.ts -o -name opengraph-image* -o -name *og-image*)",
+      "Bash(python3.exe --version)",
+      "Bash(python.exe --version)",
+      "Bash(py --version)",
+      "Bash(where python:*)",
+      "Bash(where py:*)",
+      "Bash(python:*)",
+      "Bash(python3 -c \"from pptx import Presentation; print\\(''ok''\\)\")",
+      "Bash(py -3 -c \"from pptx import Presentation; print\\(''ok''\\)\")"
     ]
   }
 }
