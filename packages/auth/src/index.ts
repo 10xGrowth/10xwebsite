@@ -11,3 +11,5 @@ export { default as Profile } from "./Profile";
 export { default as Dashboard } from "./Dashboard";
 export { default as AuthLayout } from "./AuthLayout";
 export { UserMenu } from "./UserMenu";
+export { useWallet } from "./use-wallet";
+export { WalletView } from "./WalletView";

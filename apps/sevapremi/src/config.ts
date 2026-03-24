@@ -1,10 +1,11 @@
 import type { AppConfig } from "@platform/config";
+import logoImg from "@/assets/logo.png";
 
 export const appConfig: AppConfig = {
   slug: "sevapremi",
   name: "SevaPremi",
   domain: "sevapremi.com",
-  logo: null,
+  logo: logoImg,
   email: "info@sevapremi.com",
   navLinks: [
     { label: "Home", href: "/" },
