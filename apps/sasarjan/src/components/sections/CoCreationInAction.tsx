@@ -24,6 +24,14 @@ const showcases = [
     tag: 'Knowledge Sharing',
     color: '#5FA3D0',
   },
+  {
+    title: 'Child Friendly Village',
+    description:
+      'A co-created commitment to nurture every child — from infancy through adolescence — across health, education, safety, and opportunity.',
+    href: '/initiatives/child-friendly-village',
+    tag: 'Child Well-being',
+    color: '#E8783A',
+  },
 ];
 
 const examples = [
@@ -62,7 +70,7 @@ const CoCreationInAction = () => {
         </motion.div>
 
         {/* Featured initiative cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
           {showcases.map((item, index) => (
             <motion.div
               key={item.title}
