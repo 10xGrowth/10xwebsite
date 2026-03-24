@@ -1,3 +1,5 @@
+'use client';
+
 import { notFound } from "next/navigation";
 import { ChatPageRoot } from "@platform/llm";
 import { chatConfig } from "@/chat-config";
