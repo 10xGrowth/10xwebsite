@@ -7,19 +7,15 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { inter } from '@/data/fonts';
 import { X } from 'lucide-react';
 import { UserMenu, useAuth } from '@platform/auth';
-
-const navLinks = [
-  { name: 'Home', href: '/' },
-  { name: 'Community', href: '/community' },
-  { name: 'About', href: '/#what-is-sasarjan' },
-  { name: 'Areas', href: '/#areas' },
-  { name: 'Ecosystem', href: '/#ecosystem' },
-  { name: 'Connect', href: '/contact' },
-  { name: 'Login', href: '/login' },
-];
+import { getVisibleNavLinks, useAppConfig } from '@platform/config';
 
 const Navbar = () => {
+  const appConfig = useAppConfig();
   const { user } = useAuth();
+  const navLinks = [
+    ...getVisibleNavLinks(appConfig).map((link) => ({ name: link.label, href: link.href })),
+    ...(!user ? [{ name: 'Login', href: '/login' }] : []),
+  ];
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });

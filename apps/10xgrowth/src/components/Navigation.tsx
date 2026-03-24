@@ -7,10 +7,8 @@ import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { Button } from "@platform/ui/components/button";
 import { Menu, X, User, LogOut } from "lucide-react";
-import { UserMenu, useAuth, useWallet } from "@platform/auth";
-import { Zap } from "lucide-react";
-
-import logoImg from "@/assets/logo.png";
+import { UserMenu, useAuth } from "@platform/auth";
+import { getVisibleNavLinks, useAppConfig } from "@platform/config";
 
 const darkHeroPages = [
   "/David-Innovation-Strategy-Leadership",
@@ -22,21 +20,13 @@ const darkHeroPages = [
   "/services/performance-marketing",
 ];
 
-const navLinks = [
-  { name: "Home", href: "/", type: "route" },
-  { name: "Services", href: "/#services", type: "hash" },
-  { name: "Process", href: "/#process", type: "hash" },
-  { name: "Why Us", href: "/#why-us", type: "hash" },
-  { name: "Team", href: "/#team", type: "hash" },
-  { name: "About Us", href: "/about", type: "route" },
-];
-
-function WalletBalance() {
-  const { wallet } = useWallet();
-  return <span>{wallet?.balance ?? 0}</span>;
-}
-
 export function Navigation() {
+  const appConfig = useAppConfig();
+  const navLinks = getVisibleNavLinks(appConfig).map((link) => ({
+    name: link.label,
+    href: link.href,
+    type: link.href.startsWith("/#") ? "hash" : "route",
+  }));
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const { user } = useAuth();
@@ -110,7 +100,9 @@ export function Navigation() {
             className="flex-shrink-0 flex items-center cursor-pointer"
             onClick={() => router.push("/")}
           >
-            <Image src={logoImg} alt="10xGrowth" height={40} className="h-10 w-auto" />
+            {appConfig.logo && (
+              <Image src={appConfig.logo} alt={appConfig.name} height={40} className="h-10 w-auto" />
+            )}
           </div>
 
           {/* Desktop Nav */}
@@ -136,19 +128,7 @@ export function Navigation() {
             ))}
 
             {user ? (
-              <div className="flex items-center gap-4">
-                <Link href="/dashboard/billing">
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-xs font-bold border border-primary/20"
-                  >
-                    <Zap size={14} className="fill-primary" />
-                    <WalletBalance />
-                  </motion.div>
-                </Link>
-                <UserMenu />
-              </div>
+              <UserMenu />
             ) : (
               <Button
                 onClick={() => router.push("/login")}

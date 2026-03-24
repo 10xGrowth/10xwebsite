@@ -9,7 +9,7 @@ import { Button } from '@platform/ui/components/button';
 import { supabase } from '@platform/auth';
 import { createCircleAction } from '../actions/circle-actions';
 import { createMilestoneAction } from '../actions/milestone-actions';
-import { CIRCLE_CATEGORIES } from '../lib/categories';
+import { getAvailableCircleCategories } from '../lib/categories';
 import { cn } from '@platform/ui';
 import { Loader2, Plus, X, Sparkles } from 'lucide-react';
 
@@ -28,7 +28,9 @@ interface AiDraft {
 
 export function CreateCircle() {
   const { user } = useAuth();
-  const { slug } = useAppConfig();
+  const appConfig = useAppConfig();
+  const { slug } = appConfig;
+  const categories = getAvailableCircleCategories(appConfig);
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -205,7 +207,7 @@ export function CreateCircle() {
         <div>
           <label className="text-sm font-medium text-foreground block mb-1.5">Category *</label>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {CIRCLE_CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const CatIcon = cat.icon;
               return (
                 <button

@@ -3,13 +3,13 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, Heart } from 'lucide-react';
+import { X, Heart, Menu } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useAppConfig } from '@platform/config';
-import Image from 'next/image';
+import { getVisibleNavLinks, useAppConfig } from '@platform/config';
 
 const Navbar = () => {
-  const { name, logo, navLinks: configLinks } = useAppConfig();
+  const appConfig = useAppConfig();
+  const { name } = appConfig;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -18,7 +18,7 @@ const Navbar = () => {
   const shouldShowSolid = scrolled || !isHome;
 
   const navLinks = [
-    ...configLinks.map((l) => ({ name: l.label, href: l.href })),
+    ...getVisibleNavLinks(appConfig).map((link) => ({ name: link.label, href: link.href })),
     { name: 'Join', href: '/login' },
   ];
 
@@ -38,18 +38,14 @@ const Navbar = () => {
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-out
           ${shouldShowSolid
-            ? 'py-3 glass-panel border-b border-white/10'
+            ? 'py-3 bg-[#0D0D1A]/95 backdrop-blur-md border-b border-white/10 shadow-lg'
             : 'py-5 bg-transparent'}
         `}
       >
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
-            {logo ? (
-              <Image src={logo} alt={name} height={32} className="h-8 w-auto group-hover:scale-105 transition-transform" />
-            ) : (
-              <Heart className="w-7 h-7 text-seva-primary group-hover:scale-110 transition-transform" fill="currentColor" />
-            )}
-            <span className="text-xl font-bold font-heading text-white tracking-tight">
+            <Heart className="w-7 h-7 text-seva-primary group-hover:scale-110 transition-transform" fill="currentColor" />
+            <span className="text-xl font-bold font-heading text-white">
               {name}
             </span>
           </Link>

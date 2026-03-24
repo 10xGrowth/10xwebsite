@@ -197,7 +197,9 @@ export default function Profile({
             )}
           </div>
 
-          <p className="text-sm text-muted-foreground mb-6">This information is shared across all apps (10xGrowth, SaSarjan, TalentExcel).</p>
+          <p className="text-sm text-muted-foreground mb-6">
+            This information is shared across all apps in the platform ecosystem.
+          </p>
 
           {editingGlobal ? (
             <div className="space-y-4 max-w-lg">
@@ -384,7 +386,7 @@ export default function Profile({
               <h2 className="text-2xl font-bold text-foreground">Profiles from other platforms</h2>
             </div>
             <p className="text-sm text-muted-foreground mb-6">
-              These profiles were created on other apps in our ecosystem (e.g., 10x Growth, TalentExcel).
+              These profiles were created on other apps in our ecosystem.
             </p>
 
             <div className="space-y-4">

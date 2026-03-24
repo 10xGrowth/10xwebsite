@@ -1,4 +1,5 @@
 // Components
+export { CommunityPageRoot } from './components/CommunityPageRoot';
 export { PostFeed } from './components/PostFeed';
 export { DirectoryListing } from './components/DirectoryListing';
 export { DirectoryCard } from './components/DirectoryCard';
