@@ -7,7 +7,7 @@ import { Navigation } from "@/components/Navigation";
 import { appConfig } from "@/config";
 
 export default function ChatPage() {
-  if (!appConfig.features.chat?.enabled) notFound();
+  if (!appConfig.features?.chat?.enabled) notFound();
 
   return (
     <div className="flex flex-col min-h-screen bg-background">

@@ -59,7 +59,6 @@ export interface AppConfig {
   logo: StaticImageData | null;
   /** Contact email */
   email: string;
-  /** Shared platform modules enabled for this app */
   features: AppFeaturesConfig;
   /** Navigation links */
   navLinks: NavLink[];

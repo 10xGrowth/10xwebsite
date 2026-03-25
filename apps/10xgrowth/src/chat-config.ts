@@ -3,9 +3,9 @@ import type { ChatWidgetConfig } from "@platform/llm";
 export const chatConfig: ChatWidgetConfig = {
   suggestedQuestions: [
     "What is 10xGrowth?",
-    "How can you help my startup grow?",
-    "What is the Growth Operating System?",
-    "How does WhatsApp Growth Engine work?",
+    "How does it work?",
+    "How can you help my business?",
+    "What services do you provide?",
   ],
   greeting: (name) =>
     `Hi ${name}! I'm your 10xGrowth AI advisor. Ask me anything about growing your business or how 10xGrowth can help you.`,
@@ -16,12 +16,20 @@ export const chatConfig: ChatWidgetConfig = {
   guestPlaceholder: "Ask about growth, services...",
   getStaticResponse: (query) => {
     const q = query.toLowerCase();
-    if (q.includes("what is") || q.includes("10xgrowth")) {
-      return "10xGrowth helps businesses scale using AI, automation, and growth systems. We specialize in Zoho Business OS, WhatsApp engines, and performance marketing.";
-    } else if (q.includes("grow") || q.includes("startup") || q.includes("help")) {
-      return "We help startups and SMEs grow 10x using proven growth operating systems. To get a personalized growth roadmap, please log in and connect your AI API key.";
+    let response = "";
+
+    if (q.includes("what is 10xgrowth")) {
+      response = "10xGrowth is a growth acceleration firm that helps businesses scale using AI, automation, and proven growth frameworks. We focus on strategy, innovation, and hands-on execution.";
+    } else if (q.includes("how does it work")) {
+      response = "We implement growth operating systems tailored to your business. This include Zoho setup, WhatsApp marketing engines, and performance-driven sales strategies to ensure sustainable 10x growth.";
+    } else if (q.includes("how can you help") || q.includes("business")) {
+      response = "We help your business by optimizing your sales funnel, automating repetitive tasks, and providing strategic consulting to identify new growth opportunities. Log in to get a custom roadmap!";
+    } else if (q.includes("services")) {
+      response = "Our services include Strategy Consulting, Zoho Implementation, WhatsApp Growth Engines, Performance Marketing, and end-to-end Business Execution.";
     } else {
-      return "To get personalized AI growth advice, please log in and configure your AI API key. I am happy to help you scale your business once you are set up!";
+      response = "I can help you with basic growth strategies and information about 10xGrowth! For more complex or personalized AI advising, please connect your AI API key.";
     }
+
+    return `${response} \n\n(To unlock full AI growth capabilities, click the gear icon in the top right to set your API key.)`;
   },
 };

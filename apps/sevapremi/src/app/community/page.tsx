@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function CommunityPage() {
-  if (!appConfig.features.community?.enabled) notFound();
+  if (!appConfig.features?.community?.enabled) notFound();
 
   return <CommunityPageRoot />;
 }
