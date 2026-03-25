@@ -1,12 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import { useAppConfig } from '@platform/config';
 import { Search } from 'lucide-react';
 import { useCircles } from '../hooks/use-circles';
 import { CircleCard } from './CircleCard';
-import { CIRCLE_CATEGORIES } from '../lib/categories';
+import { getAvailableCircleCategories } from '../lib/categories';
 
 export function CircleFeed() {
+  const appConfig = useAppConfig();
+  const categories = getAvailableCircleCategories(appConfig);
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
   const [searchLocation, setSearchLocation] = useState('');
 
@@ -43,7 +46,7 @@ export function CircleFeed() {
           >
             All
           </button>
-          {CIRCLE_CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat.value}
               onClick={() => setSelectedCategory(selectedCategory === cat.value ? undefined : cat.value)}

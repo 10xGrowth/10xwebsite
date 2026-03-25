@@ -64,10 +64,10 @@ export default function Hero() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="inline-flex items-baseline gap-1 mb-3"
             >
-              <span className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold font-heading tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-seva-primary via-seva-accent to-seva-primary">
+              <span className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold font-display tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-seva-primary via-seva-accent to-seva-primary">
                 Seva
               </span>
-              <span className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold font-heading tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-seva-secondary to-teal-400">
+              <span className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold font-display tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-seva-secondary to-teal-400">
                 Premi
               </span>
             </motion.div>

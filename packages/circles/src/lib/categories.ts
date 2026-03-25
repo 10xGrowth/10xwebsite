@@ -1,5 +1,7 @@
 import { Leaf, BookOpen, HeartPulse, Droplets, Users, Tractor } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import type { AppConfig } from '@platform/config';
+import { getFeatureConfig } from '@platform/config';
 
 export interface CircleCategoryConfig {
   value: string;
@@ -71,5 +73,18 @@ export function getCategoryConfig(value: string): CircleCategoryConfig {
       bgColor: 'bg-gray-500/10',
       description: '',
     }
+  );
+}
+
+export function getAvailableCircleCategories(appConfig?: AppConfig): CircleCategoryConfig[] {
+  if (!appConfig) return CIRCLE_CATEGORIES;
+
+  const configuredCategories = getFeatureConfig(appConfig, 'circles').allowedCategories;
+  if (!configuredCategories || configuredCategories.length === 0) {
+    return CIRCLE_CATEGORIES;
+  }
+
+  return CIRCLE_CATEGORIES.filter((category) =>
+    configuredCategories.includes(category.value)
   );
 }

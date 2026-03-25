@@ -32,6 +32,7 @@ export default {
       fontFamily: {
         ...(baseConfig.theme?.extend as any)?.fontFamily,
         heading: ["'Poppins'", "sans-serif"],
+        display: ["'Outfit'", "sans-serif"],
         body: ["'Inter'", "sans-serif"],
       },
       keyframes: {

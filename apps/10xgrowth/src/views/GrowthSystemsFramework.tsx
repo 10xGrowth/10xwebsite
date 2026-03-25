@@ -29,7 +29,7 @@ export default function GrowthSystemsFramework() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 1 }}
-                className="relative h-[50vh] flex items-center justify-center overflow-hidden"
+                className="relative h-[50vh] flex items-center justify-center overflow-hidden pt-20"
             >
                 <div
                     className="absolute inset-0 z-0"

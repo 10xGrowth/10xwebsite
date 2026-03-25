@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@platform/ui';
 import { useMyPosts } from '@platform/community';
 import { getPostTypeConfig, POST_TYPE_CONFIGS } from '@platform/community';
 import { useToast } from '@platform/ui';
