@@ -5,8 +5,16 @@ import { chatConfig } from "@/chat-config";
 
 export default function ChatPage() {
   return (
-    <div className="flex-1 max-w-2xl w-full mx-auto px-4 py-6 flex flex-col" style={{ height: 'calc(100vh - 64px)' }}>
-      <SharedChatWidget config={chatConfig} variant="inline" />
+    <div className="flex-1 flex flex-col items-center justify-center p-6 text-center bg-background min-h-[70vh]">
+      <div className="max-w-md space-y-4">
+        <h1 className="text-3xl font-bold text-foreground">AI Assistant</h1>
+        <p className="text-muted-foreground">
+          Our AI assistant is here to help you navigate {chatConfig.headerTitle} and answer your questions.
+        </p>
+        <div className="p-4 bg-muted/30 rounded-2xl border border-border mt-8">
+          <p className="text-sm font-medium">To start chatting, click the floating icon at the bottom right corner of your screen.</p>
+        </div>
+      </div>
     </div>
   );
 }
