@@ -21,10 +21,10 @@ interface TeamMember {
 }
 
 const teamMembers: TeamMember[] = [
-  { name: "Happy Ajay", role: "Growth Accelerator", img: ceoImage, linkedin: "https://www.linkedin.com/in/happyajay/" },
+  { name: "Happy Ajay", role: "Growth Accelerator", img: ceoImage, linkedin: "https://www.linkedin.com/in/happyajay/", profileLink: "/Happy-Ajay" },
   { name: "David Wittenberg", role: "Chief Innovation Officer", img: davidImage, linkedin: "https://www.linkedin.com/in/davidfwittenberg/", profileLink: "/David-Wittenberg" },
   { name: "Santosh Pawaskar", role: "Zoho Expert", img: santoshImage, linkedin: "#" },
-  { name: "Karan Grover", role: "Zoho Expert", img: karanImage, linkedin: "https://www.linkedin.com/in/karangrover04/" },
+  { name: "Karan Grover", role: "Zoho & WhatsApp Expert", img: karanImage, linkedin: "https://www.linkedin.com/in/karangrover04/", profileLink: "/Karan-Grover" },
   { name: "Parth Shah", role: "Performance Marketing", img: parthImage, linkedin: "#" },
   { name: "Spandana Reddy", role: "Insta Growth", img: spandanaImage, linkedin: "#", profileLink: "/services/instagram-brand-story" },
 ];

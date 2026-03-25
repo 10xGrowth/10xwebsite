@@ -6,18 +6,16 @@ import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import { inter } from '@/data/fonts';
 import { X } from 'lucide-react';
-
-const navLinks = [
-  { name: 'Home', href: '/' },
-  { name: 'Community', href: '/community' },
-  { name: 'About', href: '/#what-is-sasarjan' },
-  { name: 'Areas', href: '/#areas' },
-  { name: 'Ecosystem', href: '/#ecosystem' },
-  { name: 'Connect', href: '/contact' },
-  { name: 'Join', href: '/login' },
-];
+import { UserMenu, useAuth } from '@platform/auth';
+import { getVisibleNavLinks, useAppConfig } from '@platform/config';
 
 const Navbar = () => {
+  const appConfig = useAppConfig();
+  const { user } = useAuth();
+  const navLinks = [
+    ...getVisibleNavLinks(appConfig).map((link) => ({ name: link.label, href: link.href })),
+    ...(!user ? [{ name: 'Login', href: '/login' }] : []),
+  ];
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -86,7 +84,7 @@ const Navbar = () => {
 
           {/* Desktop Links */}
           <div className="hidden md:flex items-center gap-8 md:gap-12">
-            {navLinks.map((link) => (
+            {navLinks.filter(link => !user || link.name !== 'Join').map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
@@ -96,6 +94,7 @@ const Navbar = () => {
                 <span className="absolute inset-0 blur-md bg-white/0 group-hover:bg-white/10 rounded-full transition-all duration-300 -z-10 scale-0 group-hover:scale-150" />
               </Link>
             ))}
+            {user && <UserMenu />}
           </div>
 
           {/* Mobile Hamburger */}
@@ -143,7 +142,7 @@ const Navbar = () => {
               </div>
 
               <div className="flex flex-col gap-2 px-6">
-                {navLinks.map((link) => (
+                {navLinks.filter(link => !user || link.name !== 'Join').map((link) => (
                   <Link
                     key={link.name}
                     href={link.href}
@@ -153,6 +152,11 @@ const Navbar = () => {
                     {link.name}
                   </Link>
                 ))}
+                {user && (
+                  <div className="mt-4 flex pb-4">
+                    <UserMenu />
+                  </div>
+                )}
               </div>
             </motion.div>
           </>

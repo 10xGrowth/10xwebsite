@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* SevaPremi Brand Colors */
+  --color-background: #FAFBFC;
+  --color-foreground: #1A1A2E;
+
+  /* Brand Palette — Warm Orange + Deep Teal */
+  --color-seva-primary: #E85D26;
+  --color-seva-primary-hover: #D14E1C;
+  --color-seva-secondary: #0D7377;
+  --color-seva-secondary-hover: #0A5C5F;
+  --color-seva-accent: #F4A261;
+  --color-seva-warm: #FFF7ED;
+  --color-seva-dark: #1A1A2E;
+  --color-seva-dark-alt: #2D2D44;
+
+  /* Text Contrast Helpers */
+  --color-text-on-dark: #F1F5F9;
+  --color-text-on-light: #1A1A2E;
+  --color-heading-on-dark: #FFFFFF;
+  --color-heading-on-light: #0D7377;
+
+  /* Fonts */
+  --font-heading: 'Poppins', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  /* shadcn/ui system colors — Light warm theme */
+  --background: 30 50% 98%;
+  --foreground: 240 17% 14%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 17% 14%;
+  --card-border: 30 15% 88%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 17% 14%;
+  --popover-border: 30 15% 88%;
+  --primary: 16 78% 53%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 181 79% 25%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 30 15% 95%;
+  --muted-foreground: 240 5% 46%;
+  --accent: 30 88% 67%;
+  --accent-foreground: 240 17% 14%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 30 15% 88%;
+  --input: 30 15% 92%;
+  --ring: 16 78% 53%;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: hsl(var(--background));
+  }
+
+  body {
+    background-color: transparent;
+    color: var(--color-foreground);
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    font-family: var(--font-body);
+    @apply antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    @apply font-bold tracking-tight;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-seva-primary via-seva-accent to-seva-secondary;
+  }
+
+  .glass-panel {
+    @apply bg-white/5 backdrop-blur-lg border border-white/10 shadow-2xl;
+  }
+
+  .organic-shape {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A0A12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(232, 93, 38, 0.2);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 93, 38, 0.4);
+}
+
+::selection {
+  @apply bg-seva-primary/20 text-seva-primary;
+}

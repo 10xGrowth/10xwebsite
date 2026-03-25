@@ -142,14 +142,10 @@ Tailwind CSS v3 with shared preset from `@platform/tailwind-config`. Each app ow
 
 Two Vercel projects from the same repo (one per app), deploying from the fork (`ajaysanghani/10xwebsite` via SSH).
 
-**10xgrowth** (existing project):
-- Root Directory: empty (repo root)
-- Build Command override: `pnpm turbo run build --filter=10xgrowth-website`
-- Install Command override: `pnpm install`
-- Output Directory: default
-
-**sasarjan** (fresh project):
-- Root Directory: `apps/sasarjan`
+**10xgrowth**:
+- Root Directory: `apps/10xgrowth`
 - All other settings: defaults
 
-Do NOT set Root Directory to `apps/<name>` for 10xgrowth — Turbo detection produces an empty build (356ms, 404). Do NOT override Output Directory — only the default works.
+**sasarjan**:
+- Root Directory: `apps/sasarjan`
+- All other settings: defaults

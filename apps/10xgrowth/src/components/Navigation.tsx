@@ -7,37 +7,26 @@ import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { Button } from "@platform/ui/components/button";
 import { Menu, X, User, LogOut } from "lucide-react";
-import { supabase } from "@platform/auth";
-import { useAuth } from "@platform/auth";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@platform/ui/components/dropdown-menu";
-
-import logoImg from "@/assets/logo.png";
+import { UserMenu, useAuth } from "@platform/auth";
+import { getVisibleNavLinks, useAppConfig } from "@platform/config";
 
 const darkHeroPages = [
   "/David-Innovation-Strategy-Leadership",
+  "/Happy-Ajay-Growth-Systems",
+  "/Karan-Zoho-Whatsapp",
   "/services/growth-operating-system",
   "/services/zoho-business-operating-system",
   "/services/growth-studio",
   "/services/performance-marketing",
 ];
 
-const navLinks = [
-  { name: "Home", href: "/", type: "route" },
-  { name: "Services", href: "/#services", type: "hash" },
-  { name: "Process", href: "/#process", type: "hash" },
-  { name: "Why Us", href: "/#why-us", type: "hash" },
-  { name: "Team", href: "/#team", type: "hash" },
-  { name: "About Us", href: "/about", type: "route" },
-];
-
 export function Navigation() {
+  const appConfig = useAppConfig();
+  const navLinks = getVisibleNavLinks(appConfig).map((link) => ({
+    name: link.label,
+    href: link.href,
+    type: link.href.startsWith("/#") ? "hash" : "route",
+  }));
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const { user } = useAuth();
@@ -64,10 +53,7 @@ export function Navigation() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    router.push("/");
-  };
+
 
   const headerBackground = useTransform(
     scrollY,
@@ -114,7 +100,9 @@ export function Navigation() {
             className="flex-shrink-0 flex items-center cursor-pointer"
             onClick={() => router.push("/")}
           >
-            <Image src={logoImg} alt="10xGrowth" height={40} className="h-10 w-auto" />
+            {appConfig.logo && (
+              <Image src={appConfig.logo} alt={appConfig.name} height={40} className="h-10 w-auto" />
+            )}
           </div>
 
           {/* Desktop Nav */}
@@ -140,44 +128,7 @@ export function Navigation() {
             ))}
 
             {user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className="relative h-10 w-10 rounded-full bg-slate-50 border border-slate-200 p-0 overflow-hidden hover:bg-slate-100"
-                  >
-                    <User size={20} className="text-slate-600" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end" forceMount>
-                  <DropdownMenuLabel className="font-normal border-b pb-2">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">
-                        {user.user_metadata?.full_name || "Profile"}
-                      </p>
-                      <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard" className="cursor-pointer">
-                      Dashboard
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/myprofile" className="cursor-pointer">
-                      My Profile
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={handleLogout}
-                    className="text-red-500 focus:text-red-500 cursor-pointer"
-                  >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log out</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <UserMenu />
             ) : (
               <Button
                 onClick={() => router.push("/login")}
@@ -224,12 +175,7 @@ export function Navigation() {
               ))}
               <div className="pt-4">
                 {user ? (
-                  <Button
-                    onClick={handleLogout}
-                    className="w-full bg-slate-100 text-slate-700 rounded-full"
-                  >
-                    Log Out
-                  </Button>
+                  <UserMenu />
                 ) : (
                   <Button
                     onClick={() => {

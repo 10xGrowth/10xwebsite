@@ -1,7 +1,7 @@
 'use client';
 
 import { DashboardLayout } from "@platform/ui/components/dashboard";
-import { useDashboardMenu } from "@/hooks/use-dashboard-menu";
+import { useDashboardMenu } from "@platform/ui";
 
 export default function BillingPage() {
   const menuItems = useDashboardMenu();

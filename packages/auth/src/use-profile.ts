@@ -102,7 +102,40 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
 
     if (!app) return { error: new Error("App not found") };
 
-    const { error } = await supabase.from("user_profiles").insert({
+    // Check credits
+    const { data: wallet } = await supabase
+      .from("wallets")
+      .select("id, balance")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    
+    // Auto-create wallet if missing (safety net)
+    let activeWalletId = wallet?.id;
+    let balance = wallet?.balance ?? 4;
+
+    if (!wallet) {
+      const { data: newWallet } = await supabase
+        .from("wallets")
+        .insert({ user_id: user.id, balance: 4, plan: "free" })
+        .select()
+        .single();
+      if (newWallet) {
+        activeWalletId = newWallet.id;
+        balance = 4;
+        await supabase.from("wallet_transactions").insert({
+          wallet_id: newWallet.id,
+          amount: 4,
+          type: "bonus",
+          description: "Welcome credits (Free plan)",
+        });
+      }
+    }
+
+    if (balance < 1) {
+      return { error: new Error("Insufficient credits. Please upgrade your plan.") };
+    }
+
+    const { error: insertError } = await supabase.from("user_profiles").insert({
       user_id: user.id,
       app_id: app.id,
       profile_type_id: input.profileTypeId,
@@ -113,8 +146,25 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
       is_primary: input.isPrimary || false,
     });
 
-    if (!error) await fetchProfiles();
-    return { error };
+    if (insertError) return { error: insertError };
+
+    // Deduct credit
+    if (activeWalletId) {
+      await supabase
+        .from("wallets")
+        .update({ balance: balance - 1, updated_at: new Date().toISOString() })
+        .eq("id", activeWalletId);
+      
+      await supabase.from("wallet_transactions").insert({
+        wallet_id: activeWalletId,
+        amount: -1,
+        type: "consumption",
+        description: `Profile creation: ${input.title}`,
+      });
+    }
+
+    await fetchProfiles();
+    return { error: null };
   };
 
   const updateProfile = async (profileId: string, updates: {

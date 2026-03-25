@@ -10,7 +10,7 @@ import { Upload, X, Link as LinkIcon, Send } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { createPostAction } from '../actions/post-actions';
 import { useAuth, supabase } from '@platform/auth';
-import { useAppConfig } from '@platform/config';
+import { getFeatureConfig, useAppConfig } from '@platform/config';
 import { useToast } from '@platform/ui';
 import { usePermissions } from '../hooks/use-permissions';
 import { POST_TYPE_CONFIGS } from '../lib/post-types';
@@ -20,6 +20,7 @@ import type { PostType } from '@platform/db';
 export function CreatePost() {
   const { user } = useAuth();
   const appConfig = useAppConfig();
+  const communityConfig = getFeatureConfig(appConfig, 'community');
   const { allowedPostTypes } = usePermissions();
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -37,7 +38,11 @@ export function CreatePost() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const allowedConfigs = POST_TYPE_CONFIGS.filter((c) => allowedPostTypes.includes(c.value));
+  const configuredPostTypes = communityConfig.allowedPostTypes as PostType[] | undefined;
+  const allowedConfigs = POST_TYPE_CONFIGS.filter((c) =>
+    allowedPostTypes.includes(c.value) &&
+    (!configuredPostTypes || configuredPostTypes.includes(c.value))
+  );
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -108,7 +113,7 @@ export function CreatePost() {
         imageUrl,
         linkUrl: linkUrl || null,
         metadata: finalMetadata,
-        isCrossApp,
+        isCrossApp: communityConfig.allowCrossApp ? isCrossApp : false,
         visibility: 'public',
       } as any);
 
@@ -140,7 +145,9 @@ export function CreatePost() {
   return (
     <Card className="mb-6 overflow-hidden border-border bg-card">
       <CardHeader className="pb-2">
-        <CardTitle className="text-lg font-semibold">Share with the Community</CardTitle>
+        <CardTitle className="text-lg font-semibold">
+          {communityConfig.composerTitle}
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -149,7 +156,7 @@ export function CreatePost() {
               onClick={() => setIsExpanded(true)}
               className="p-4 rounded-xl bg-muted/50 border border-border text-muted-foreground cursor-pointer hover:bg-muted transition-colors text-sm"
             >
-              What&apos;s on your mind? Share an idea, story, or opportunity...
+              {communityConfig.composerPlaceholder}
             </div>
           ) : (
             <>
@@ -215,18 +222,20 @@ export function CreatePost() {
                 />
               </div>
 
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="cross-app"
-                  checked={isCrossApp}
-                  onChange={(e) => setIsCrossApp(e.target.checked)}
-                  className="rounded border-border"
-                />
-                <label htmlFor="cross-app" className="text-xs text-muted-foreground">
-                  Share across all apps (visible on all platforms)
-                </label>
-              </div>
+              {communityConfig.allowCrossApp && (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="cross-app"
+                    checked={isCrossApp}
+                    onChange={(e) => setIsCrossApp(e.target.checked)}
+                    className="rounded border-border"
+                  />
+                  <label htmlFor="cross-app" className="text-xs text-muted-foreground">
+                    Share across all apps (visible on all platforms)
+                  </label>
+                </div>
+              )}
 
               <div className="flex justify-end gap-3 pt-1">
                 <Button

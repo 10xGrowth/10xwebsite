@@ -13,3 +13,6 @@ vite.config.ts.*
 .claude/worktrees/
 .claude/settings.local.json
 *.tsbuildinfo
+*.txt
+# Vercel
+.vercel

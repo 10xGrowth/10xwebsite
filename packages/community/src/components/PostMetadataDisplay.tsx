@@ -106,8 +106,11 @@ export function PostMetadataDisplay({ postType, metadata }: PostMetadataDisplayP
     );
   }
 
-  if (postType === 'knowledge' && get('tags')) {
-    const tags = (get('tags') ?? '').split(',').map((t) => t.trim()).filter(Boolean);
+  if (postType === 'knowledge' && metadata['tags']) {
+    const rawTags = metadata['tags'];
+    const tags = Array.isArray(rawTags) 
+      ? rawTags 
+      : (typeof rawTags === 'string' ? rawTags.split(',').map((t) => t.trim()).filter(Boolean) : []);
     if (tags.length === 0) return null;
     return (
       <div className="mt-2 flex flex-wrap gap-1">

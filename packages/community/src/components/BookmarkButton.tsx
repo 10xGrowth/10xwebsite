@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Bookmark } from 'lucide-react';
 import { toggleBookmarkAction } from '../actions/bookmark-actions';
 import { useAuth } from '@platform/auth';
@@ -14,6 +14,10 @@ export function BookmarkButton({ postId, initialBookmarked = false }: BookmarkBu
   const { user } = useAuth();
   const [bookmarked, setBookmarked] = useState(initialBookmarked);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setBookmarked(initialBookmarked);
+  }, [initialBookmarked]);
 
   const handleClick = async () => {
     if (!user) return;

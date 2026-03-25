@@ -1,10 +1,11 @@
 'use client';
 
-import { LayoutDashboard, UserCircle, CreditCard, Settings, FileText } from 'lucide-react';
+import { LayoutDashboard, UserCircle, CreditCard, Settings, FileText, Users } from 'lucide-react';
 
 export function useDashboardMenu() {
   return [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+    { name: 'My Circles', href: '/dashboard/my-circles', icon: Users },
     { name: 'My Posts', href: '/dashboard/my-posts', icon: FileText },
     { name: 'Profile', href: '/myprofile', icon: UserCircle },
     { name: 'Billing', href: '/dashboard/billing', icon: CreditCard },

@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpen, Lightbulb, Calendar, Briefcase, GraduationCap,
-  Award, TrendingUp, Wrench, BookMarked, AlertCircle,
+  Award, TrendingUp, Wrench, BookMarked, AlertCircle, Radio,
 } from "lucide-react";
 import type { PostType } from "@platform/db";
 
@@ -102,6 +102,14 @@ export const POST_TYPE_CONFIGS: PostTypeConfig[] = [
     color: "text-red-500",
     bgColor: "bg-red-500/10",
     description: "Describe a problem seeking solutions",
+  },
+  {
+    value: "circle_update",
+    label: "Circle Update",
+    icon: Radio,
+    color: "text-orange-500",
+    bgColor: "bg-orange-500/10",
+    description: "Post an update from your Circle",
   },
 ];
 

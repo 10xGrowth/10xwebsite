@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@platform/ui';
 import { useMyPosts } from '@platform/community';
 import { getPostTypeConfig, POST_TYPE_CONFIGS } from '@platform/community';
 import { useToast } from '@platform/ui';
@@ -109,7 +109,7 @@ export function MyPostsContent() {
 
       {/* Posts list */}
       <div className="space-y-3">
-        {(posts ?? []).map((post) => {
+        {(posts ?? []).map((post: any) => {
           const config = getPostTypeConfig(post.postType);
           const isDeleting = deletingId === post.id;
           return (

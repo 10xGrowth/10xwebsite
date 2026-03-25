@@ -15,7 +15,13 @@
     "incremental": true,
     "plugins": [{ "name": "next" }],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@platform/db": ["../../packages/db/src"],
+      "@platform/ui": ["../../packages/ui/src"],
+      "@platform/auth": ["../../packages/auth/src"],
+      "@platform/config": ["../../packages/config/src"],
+      "@platform/api-contract": ["../../packages/api-contract/src"],
+      "@platform/tailwind-config": ["../../packages/tailwind-config/src"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

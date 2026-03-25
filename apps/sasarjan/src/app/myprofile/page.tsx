@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, useUserProfiles, Profile } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
-import { useDashboardMenu } from "@/hooks/use-dashboard-menu";
+import { useDashboardMenu } from "@platform/ui";
 
 export default function MyProfilePage() {
   const router = useRouter();

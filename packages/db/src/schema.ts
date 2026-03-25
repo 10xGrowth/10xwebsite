@@ -98,7 +98,7 @@ export const posts = pgTable("posts", {
 
 export const comments = pgTable("comments", {
   id: uuid("id").defaultRandom().primaryKey(),
-  postId: uuid("post_id").notNull().references(() => posts.id),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
   commentText: text("comment_text").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
@@ -107,7 +107,7 @@ export const comments = pgTable("comments", {
 
 export const likes = pgTable("likes", {
   id: uuid("id").defaultRandom().primaryKey(),
-  postId: uuid("post_id").notNull().references(() => posts.id),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -122,7 +122,7 @@ export const postTypePermissions = pgTable("post_type_permissions", {
 
 export const shares = pgTable("shares", {
   id: uuid("id").defaultRandom().primaryKey(),
-  postId: uuid("post_id").notNull().references(() => posts.id),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
   appId: uuid("app_id").notNull().references(() => apps.id), // where it was shared
   createdAt: timestamp("created_at").defaultNow(),
@@ -130,8 +130,96 @@ export const shares = pgTable("shares", {
 
 export const bookmarks = pgTable("bookmarks", {
   id: uuid("id").defaultRandom().primaryKey(),
-  postId: uuid("post_id").notNull().references(() => posts.id),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ── Circles tables ──
+
+export const circles = pgTable("circles", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  appId: uuid("app_id").notNull().references(() => apps.id),
+  creatorId: uuid("creator_id").notNull().references(() => globalProfiles.id),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(), // environment, education, health, sanitation, womens_empowerment, rural_development
+  status: text("status").default("active").notNull(), // draft, active, completed, archived
+  location: text("location"),
+  state: text("state"),
+  city: text("city"),
+  targetMembers: integer("target_members"),
+  imageUrl: text("image_url"),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const circleMemberships = pgTable("circle_memberships", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  circleId: uuid("circle_id").notNull().references(() => circles.id),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  role: text("role").default("member").notNull(), // creator, admin, member
+  joinedAt: timestamp("joined_at").defaultNow(),
+});
+
+export const circleMilestones = pgTable("circle_milestones", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  circleId: uuid("circle_id").notNull().references(() => circles.id),
+  title: text("title").notNull(),
+  description: text("description"),
+  targetDate: text("target_date"),
+  status: text("status").default("pending").notNull(), // pending, in_progress, completed
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const circleFunds = pgTable("circle_funds", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  circleId: uuid("circle_id").notNull().references(() => circles.id),
+  targetAmount: integer("target_amount").notNull(), // in smallest currency unit (paise)
+  raisedAmount: integer("raised_amount").default(0).notNull(),
+  currency: text("currency").default("INR").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const donations = pgTable("donations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  circleId: uuid("circle_id").notNull().references(() => circles.id),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  amount: integer("amount").notNull(), // in smallest currency unit (paise)
+  razorpayOrderId: text("razorpay_order_id"),
+  razorpayPaymentId: text("razorpay_payment_id"),
+  status: text("status").default("pending").notNull(), // pending, completed, failed, refunded
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const userPoints = pgTable("user_points", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  appId: uuid("app_id").notNull().references(() => apps.id),
+  action: text("action").notNull(), // circle_created, circle_joined, update_posted, milestone_completed, donation_made
+  points: integer("points").notNull(),
+  referenceId: uuid("reference_id"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const wallets = pgTable("wallets", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  balance: integer("balance").default(7).notNull(),
+  plan: text("plan").default("free").notNull(), // free, pro, enterprise
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const walletTransactions = pgTable("wallet_transactions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  walletId: uuid("wallet_id").notNull().references(() => wallets.id),
+  amount: integer("amount").notNull(), // negative for consumption, positive for top-up
+  type: text("type").notNull(), // consumption, top-up, bonus, refund
+  description: text("description"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -140,7 +228,7 @@ export const bookmarks = pgTable("bookmarks", {
 export const POST_TYPES = [
   "knowledge", "story", "idea", "event",
   "job", "internship", "fellowship", "investment",
-  "solution", "learning", "problem",
+  "solution", "learning", "problem", "circle_update",
 ] as const;
 
 export type PostType = (typeof POST_TYPES)[number];
@@ -198,6 +286,12 @@ export const problemMetadataSchema = z.object({
   status: z.enum(["open", "in-progress", "solved"]).optional(),
 });
 
+export const circleUpdateMetadataSchema = z.object({
+  circleId: z.string().uuid(),
+  milestoneId: z.string().uuid().optional(),
+  updateType: z.enum(["progress", "announcement", "discussion"]).optional(),
+});
+
 export const postMetadataSchemas: Record<string, z.ZodType> = {
   knowledge: knowledgeMetadataSchema,
   story: z.object({}).passthrough(),
@@ -210,6 +304,7 @@ export const postMetadataSchemas: Record<string, z.ZodType> = {
   solution: solutionMetadataSchema,
   learning: learningMetadataSchema,
   problem: problemMetadataSchema,
+  circle_update: circleUpdateMetadataSchema,
 };
 
 // ── Zod schemas ──
@@ -232,7 +327,33 @@ export const insertShareSchema = createInsertSchema(shares).omit({ id: true, cre
 export const insertBookmarkSchema = createInsertSchema(bookmarks).omit({ id: true, createdAt: true });
 export const insertPostTypePermissionSchema = createInsertSchema(postTypePermissions).omit({ id: true });
 
-export const profileTypeEnum = z.enum(["entrepreneur", "investor", "student", "professional"]);
+// ── Circle Zod schemas ──
+
+export const insertCircleSchema = createInsertSchema(circles).omit({ id: true, createdAt: true, updatedAt: true });
+export const updateCircleSchema = insertCircleSchema.partial();
+
+export const insertCircleMembershipSchema = createInsertSchema(circleMemberships).omit({ id: true, joinedAt: true });
+export const insertCircleMilestoneSchema = createInsertSchema(circleMilestones).omit({ id: true, createdAt: true });
+export const updateCircleMilestoneSchema = insertCircleMilestoneSchema.partial();
+
+export const insertCircleFundSchema = createInsertSchema(circleFunds).omit({ id: true, createdAt: true, raisedAmount: true });
+export const insertDonationSchema = createInsertSchema(donations).omit({ id: true, createdAt: true });
+export const insertUserPointsSchema = createInsertSchema(userPoints).omit({ id: true, createdAt: true });
+
+export const insertWalletSchema = createInsertSchema(wallets).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertWalletTransactionSchema = createInsertSchema(walletTransactions).omit({ id: true, createdAt: true });
+
+export const circleCategoryEnum = z.enum([
+  "environment", "education", "health", "sanitation", "womens_empowerment", "rural_development",
+]);
+export const circleStatusEnum = z.enum(["draft", "active", "completed", "archived"]);
+export const circleMemberRoleEnum = z.enum(["creator", "admin", "member"]);
+export const milestoneStatusEnum = z.enum(["pending", "in_progress", "completed"]);
+
+export const profileTypeEnum = z.enum([
+  "entrepreneur", "investor", "student", "professional",
+  "volunteer", "organizer", "donor", "ngo",
+]);
 
 // ── Types ──
 
@@ -246,6 +367,8 @@ export type ProfileType = typeof profileTypes.$inferSelect;
 export type GlobalProfile = typeof globalProfiles.$inferSelect;
 export type UserProfile = typeof userProfiles.$inferSelect;
 export type UserAppMembership = typeof userAppMemberships.$inferSelect;
+export type Wallet = typeof wallets.$inferSelect;
+export type WalletTransaction = typeof walletTransactions.$inferSelect;
 
 export type Post = typeof posts.$inferSelect;
 export type Comment = typeof comments.$inferSelect;
@@ -266,3 +389,23 @@ export type InsertLike = z.infer<typeof insertLikeSchema>;
 export type InsertShare = z.infer<typeof insertShareSchema>;
 export type InsertBookmark = z.infer<typeof insertBookmarkSchema>;
 export type InsertPostTypePermission = z.infer<typeof insertPostTypePermissionSchema>;
+
+// ── Circle types ──
+
+export type Circle = typeof circles.$inferSelect;
+export type CircleMembership = typeof circleMemberships.$inferSelect;
+export type CircleMilestone = typeof circleMilestones.$inferSelect;
+export type CircleFund = typeof circleFunds.$inferSelect;
+export type Donation = typeof donations.$inferSelect;
+export type UserPoint = typeof userPoints.$inferSelect;
+
+export type InsertCircle = z.infer<typeof insertCircleSchema>;
+export type UpdateCircle = z.infer<typeof updateCircleSchema>;
+export type InsertCircleMembership = z.infer<typeof insertCircleMembershipSchema>;
+export type InsertCircleMilestone = z.infer<typeof insertCircleMilestoneSchema>;
+export type UpdateCircleMilestone = z.infer<typeof updateCircleMilestoneSchema>;
+export type InsertCircleFund = z.infer<typeof insertCircleFundSchema>;
+export type InsertDonation = z.infer<typeof insertDonationSchema>;
+export type InsertUserPoints = z.infer<typeof insertUserPointsSchema>;
+export type InsertWallet = z.infer<typeof insertWalletSchema>;
+export type InsertWalletTransaction = z.infer<typeof insertWalletTransactionSchema>;
