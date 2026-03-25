@@ -63,4 +63,6 @@ export interface AppConfig {
   features: AppFeaturesConfig;
   /** Navigation links */
   navLinks: NavLink[];
+  /** Feature-specific overrides */
+  features?: AppFeaturesConfig;
 }
