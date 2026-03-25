@@ -391,9 +391,6 @@ importers:
       date-fns:
         specifier: ^3.6.0
         version: 3.6.0
-      drizzle-orm:
-        specifier: ^0.39.3
-        version: 0.39.3(@types/pg@8.18.0)(pg@8.20.0)
       framer-motion:
         specifier: ^11.18.2
         version: 11.18.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -653,25 +650,6 @@ importers:
       next:
         specifier: ^15.0.0
         version: 15.5.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      react:
-        specifier: ^18.3.1
-        version: 18.3.1
-    devDependencies:
-      '@types/react':
-        specifier: ^18.3.11
-        version: 18.3.28
-      '@types/react-dom':
-        specifier: ^18.3.1
-        version: 18.3.7(@types/react@18.3.28)
-      typescript:
-        specifier: 5.6.3
-        version: 5.6.3
-
-  packages/stories:
-    dependencies:
-      '@platform/config':
-        specifier: workspace:*
-        version: link:../config
       react:
         specifier: ^18.3.1
         version: 18.3.1
