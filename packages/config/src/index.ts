@@ -1,5 +1,6 @@
 export {
   type AppConfig,
+  type AppFeatureKey,
   type AppFeaturesConfig,
   type BaseFeatureConfig,
   type ChatFeatureConfig,
@@ -33,6 +34,7 @@ export const PLATFORMS: PlatformLink[] = [
     description: "Impact-driven platform for social change.",
   },
 ];
+
 export {
   getFeatureConfig,
   getFeatureRoute,

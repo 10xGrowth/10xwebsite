@@ -1,10 +1,12 @@
 import type { StaticImageData } from "next/image";
 
+export type AppFeatureKey = "stories" | "community" | "circles" | "chat";
+
 export interface NavLink {
   label: string;
   href: string;
   children?: NavLink[];
-  feature?: string;
+  feature?: AppFeatureKey;
 }
 
 export interface PlatformLink {
@@ -59,4 +61,6 @@ export interface AppConfig {
   email: string;
   /** Navigation links */
   navLinks: NavLink[];
+  /** Feature-specific overrides */
+  features?: AppFeaturesConfig;
 }
