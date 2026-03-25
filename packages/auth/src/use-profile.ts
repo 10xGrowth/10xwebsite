@@ -5,6 +5,7 @@ import { supabase } from "./supabase";
 import { useAuth } from "./use-auth";
 import { useAppConfig } from "@platform/config";
 import type { GlobalProfile, UserProfile, ProfileType } from "@platform/db";
+import { getBillingRules } from "./constants";
 
 export function useGlobalProfile() {
   const { user } = useAuth();
@@ -54,8 +55,24 @@ export type UserProfileWithType = UserProfile & {
 export function useUserProfiles(options?: { allApps?: boolean }) {
   const { slug: currentAppSlug } = useAppConfig();
   const { user } = useAuth();
+  const [activeProfileId, setActiveProfileIdState] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<UserProfileWithType[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    if (user && currentAppSlug) {
+      const savedId = localStorage.getItem(`active_profile_${user.id}_${currentAppSlug}`);
+      if (savedId) setActiveProfileIdState(savedId);
+    }
+  }, [user, currentAppSlug]);
+
+  const setActiveProfileId = (id: string) => {
+    setActiveProfileIdState(id);
+    if (user && currentAppSlug) {
+      localStorage.setItem(`active_profile_${user.id}_${currentAppSlug}`, id);
+    }
+  };
 
   const fetchProfiles = useCallback(async () => {
     if (!user) { setProfiles([]); setLoading(false); return; }
@@ -76,10 +93,17 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
     }
 
     const { data } = await query;
+    const profilesData = (data as any[]) || [];
+    setProfiles(profilesData);
 
-    setProfiles((data as any[]) || []);
+    // Set initial active profile if none saved
+    if (!activeProfileId && profilesData.length > 0) {
+      const primary = profilesData.find(p => p.isPrimary) ?? profilesData[0];
+      if (primary) setActiveProfileIdState(primary.id);
+    }
+
     setLoading(false);
-  }, [user, currentAppSlug, options?.allApps]);
+  }, [user, currentAppSlug, options?.allApps, activeProfileId]);
 
   useEffect(() => { fetchProfiles(); }, [fetchProfiles]);
 
@@ -110,28 +134,31 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
       .maybeSingle();
     
     // Auto-create wallet if missing (safety net)
+    const rules = getBillingRules(); // Generic defaults
     let activeWalletId = wallet?.id;
-    let balance = wallet?.balance ?? 4;
+    let balance = wallet?.balance ?? rules.initialCredits;
 
     if (!wallet) {
       const { data: newWallet } = await supabase
         .from("wallets")
-        .insert({ user_id: user.id, balance: 4, plan: "free" })
+        .insert({ user_id: user.id, balance: rules.initialCredits, plan: "free" })
         .select()
         .single();
       if (newWallet) {
         activeWalletId = newWallet.id;
-        balance = 4;
+        balance = rules.initialCredits;
         await supabase.from("wallet_transactions").insert({
           wallet_id: newWallet.id,
-          amount: 4,
+          amount: rules.initialCredits,
           type: "bonus",
           description: "Welcome credits (Free plan)",
         });
       }
     }
 
-    if (balance < 1) {
+    // Use existing rules (from fallback above) for the generic profile cost
+
+    if (balance < rules.costs.profile) {
       return { error: new Error("Insufficient credits. Please upgrade your plan.") };
     }
 
@@ -152,12 +179,12 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
     if (activeWalletId) {
       await supabase
         .from("wallets")
-        .update({ balance: balance - 1, updated_at: new Date().toISOString() })
+        .update({ balance: balance - rules.costs.profile, updated_at: new Date().toISOString() })
         .eq("id", activeWalletId);
       
       await supabase.from("wallet_transactions").insert({
         wallet_id: activeWalletId,
-        amount: -1,
+        amount: -rules.costs.profile,
         type: "consumption",
         description: `Profile creation: ${input.title}`,
       });
@@ -198,7 +225,19 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
     return { error };
   };
 
-  return { profiles, loading, createProfile, updateProfile, deleteProfile, refetch: fetchProfiles };
+  const activeProfile = profiles.find(p => p.id === activeProfileId) ?? profiles.find(p => p.isPrimary) ?? profiles[0];
+
+  return { 
+    profiles, 
+    loading, 
+    activeProfile,
+    activeProfileId,
+    setActiveProfileId,
+    createProfile, 
+    updateProfile, 
+    deleteProfile, 
+    refetch: fetchProfiles 
+  };
 }
 
 export function useProfileTypes() {

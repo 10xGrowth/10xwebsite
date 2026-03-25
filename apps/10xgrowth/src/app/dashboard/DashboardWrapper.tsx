@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, useUserProfiles } from "@platform/auth";
+import { useAuth, useUserProfiles, ProfileSwitcher } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
 import { DashboardContent } from "@/components/dashboard/DashboardContent";
 import { Navigation } from "@/components/Navigation";
@@ -12,9 +12,7 @@ import { useDashboardMenu } from "@platform/ui";
 export default function DashboardWrapper() {
   const router = useRouter();
   const { user, loading } = useAuth();
-  const { profiles } = useUserProfiles();
   const menuItems = useDashboardMenu();
-  const activeProfile = profiles.find((p) => p.isPrimary) ?? profiles[0];
 
   useEffect(() => {
     if (!loading && !user) router.push("/login");
@@ -33,7 +31,7 @@ export default function DashboardWrapper() {
       <Navigation />
       <DashboardLayout
         menuItems={menuItems}
-        activeProfileTitle={activeProfile?.title ?? "Global Profile"}
+        profileSwitcher={<ProfileSwitcher />}
         headerDescription="Accelerate your business growth with strategy and execution."
       >
         <DashboardContent className="flex-1" />

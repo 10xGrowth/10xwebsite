@@ -208,7 +208,7 @@ export const userPoints = pgTable("user_points", {
 export const wallets = pgTable("wallets", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
-  balance: integer("balance").default(7).notNull(),
+  balance: integer("balance").default(4).notNull(),
   plan: text("plan").default("free").notNull(), // free, pro, enterprise
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

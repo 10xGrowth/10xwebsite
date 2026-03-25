@@ -13,3 +13,4 @@ export { default as AuthLayout } from "./AuthLayout";
 export { UserMenu } from "./UserMenu";
 export { useWallet } from "./use-wallet";
 export { WalletView } from "./WalletView";
+export { ProfileSwitcher } from "./ProfileSwitcher";

@@ -10,6 +10,7 @@ interface DashboardLayoutProps {
   activeProfileTitle?: string;
   headerDescription?: string;
   showProfile?: boolean;
+  profileSwitcher?: React.ReactNode;
 }
 
 export function DashboardLayout({
@@ -18,6 +19,7 @@ export function DashboardLayout({
   activeProfileTitle,
   headerDescription,
   showProfile = true,
+  profileSwitcher,
 }: DashboardLayoutProps) {
   return (
     <div className="min-h-screen bg-background">
@@ -28,6 +30,7 @@ export function DashboardLayout({
             activeProfileTitle={activeProfileTitle}
             description={headerDescription}
             showProfile={showProfile}
+            profileSwitcher={profileSwitcher}
           />
           {children}
         </main>

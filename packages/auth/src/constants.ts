@@ -20,3 +20,5 @@ export const TYPE_COLORS: Record<string, string> = {
   student: "bg-blue-100 text-blue-700",
   professional: "bg-purple-100 text-purple-700",
 };
+
+export * from "./billing-config";

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "./supabase";
 import { useAuth } from "./use-auth";
 import type { Wallet, WalletTransaction } from "@platform/db";
+import { getBillingRules } from "./constants";
 
 export function useWallet() {
   const { user } = useAuth();
@@ -34,7 +35,7 @@ export function useWallet() {
         .from("wallets")
         .insert({
           user_id: user.id,
-          balance: 7,
+          balance: getBillingRules().initialCredits,
           plan: "free",
         })
         .select()
@@ -43,9 +44,10 @@ export function useWallet() {
       if (!createError) {
         walletData = newWallet;
         // Log initial bonus
+        const rules = getBillingRules();
         await supabase.from("wallet_transactions").insert({
           wallet_id: newWallet.id,
-          amount: 7,
+          amount: rules.initialCredits,
           type: "bonus",
           description: "Welcome credits (Free plan)",
         });

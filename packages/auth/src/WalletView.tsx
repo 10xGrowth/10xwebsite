@@ -69,7 +69,7 @@ export function WalletView() {
               <div className="space-y-3">
                 <div className="flex items-center gap-3 text-sm">
                   <CheckCircle2 size={16} className="text-emerald-500" />
-                  <span>7 profiles included per app</span>
+                  <span>4 profiles included per app</span>
                 </div>
                 <div className="flex items-center gap-3 text-sm">
                   <CheckCircle2 size={16} className="text-emerald-500" />

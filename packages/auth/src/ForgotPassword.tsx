@@ -12,6 +12,7 @@ import { Button } from "@platform/ui/components/button";
 import { Input } from "@platform/ui/components/input";
 import { Label } from "@platform/ui/components/label";
 import { useToast } from "@platform/ui";
+import { useAppConfig } from "@platform/config";
 import { Loader2, Mail, ArrowLeft } from "lucide-react";
 
 const forgotPasswordSchema = z.object({
@@ -27,6 +28,7 @@ export default function ForgotPassword({
     containerClassName?: string; 
     cardClassName?: string; 
 }) {
+    const appConfig = useAppConfig();
     const { toast } = useToast();
     const [loading, setLoading] = useState(false);
     const [submitted, setSubmitted] = useState(false);
@@ -38,8 +40,12 @@ export default function ForgotPassword({
     const onSubmit = async (data: ForgotPasswordFormValues) => {
         setLoading(true);
         try {
+            const origin = typeof window !== 'undefined' && window.location.hostname === 'localhost' 
+                ? window.location.origin 
+                : `https://${appConfig.domain}`;
+
             const { error } = await supabase.auth.resetPasswordForEmail(data.email, {
-                redirectTo: `${window.location.origin}/reset-password`,
+                redirectTo: `${origin}/reset-password`,
             });
 
             if (error) throw error;

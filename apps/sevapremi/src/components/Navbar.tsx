@@ -6,9 +6,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X, Heart, Menu } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { getVisibleNavLinks, useAppConfig } from '@platform/config';
+import { UserMenu, useAuth } from '@platform/auth';
 
 const Navbar = () => {
   const appConfig = useAppConfig();
+  const { user } = useAuth();
   const { name } = appConfig;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -19,7 +21,7 @@ const Navbar = () => {
 
   const navLinks = [
     ...getVisibleNavLinks(appConfig).map((link) => ({ name: link.label, href: link.href })),
-    { name: 'Join', href: '/login' },
+    ...(!user ? [{ name: 'Join', href: '/login' }] : []),
   ];
 
   useEffect(() => {
@@ -64,6 +66,7 @@ const Navbar = () => {
                 {link.name}
               </Link>
             ))}
+            {user && <UserMenu />}
           </div>
 
           <button
@@ -115,6 +118,11 @@ const Navbar = () => {
                     {link.name}
                   </Link>
                 ))}
+                {user && (
+                   <div className="mt-4 px-4 flex">
+                     <UserMenu />
+                   </div>
+                )}
               </div>
             </motion.div>
           </>
