@@ -112,14 +112,14 @@ export function PostCard({ post }: PostCardProps) {
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem 
+                <DropdownMenuItem
                   className="cursor-pointer"
                   onClick={() => setIsEditDialogOpen(true)}
                 >
                   <Edit className="mr-2 h-4 w-4" />
                   Edit Post
                 </DropdownMenuItem>
-                <DropdownMenuItem 
+                <DropdownMenuItem
                   className="text-destructive focus:bg-destructive/10 cursor-pointer"
                   onClick={async () => {
                     if (confirm('Are you sure you want to delete this post?')) {
@@ -203,11 +203,10 @@ export function PostCard({ post }: PostCardProps) {
           <button
             onClick={handleLike}
             disabled={!user}
-            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              isLiked
+            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${isLiked
                 ? 'bg-primary/10 text-primary'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-            } disabled:opacity-40`}
+              } disabled:opacity-40`}
           >
             <ThumbsUp className={`h-3.5 w-3.5 ${isLiked ? 'fill-current' : ''}`} />
             {optimisticLikes}
@@ -215,11 +214,10 @@ export function PostCard({ post }: PostCardProps) {
 
           <button
             onClick={() => setShowComments(!showComments)}
-            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              showComments
+            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${showComments
                 ? 'bg-muted text-foreground'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-            }`}
+              }`}
           >
             <MessageSquare className="h-3.5 w-3.5" />
             {post.comments?.length ?? 0}
