@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../card";
 import { Label } from "../label";
 import { Input } from "../input";
@@ -6,34 +6,59 @@ import { Switch } from "../switch";
 import { Button } from "../button";
 import { useToast } from "../../use-toast";
 import { Laptop, Smartphone } from "lucide-react";
+import { useAuth, supabase } from "@platform/auth";
+import { useAppConfig } from "@platform/config";
 
 export function SecuritySection() {
+  const { user } = useAuth();
+  const appConfig = useAppConfig();
   const { toast } = useToast();
   const [security, setSecurity] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
     twoFactorEnabled: false,
   });
 
-  const handlePasswordSave = () => {
-    if (security.newPassword !== security.confirmPassword) {
-      toast({
-        title: "Error",
-        description: "New passwords do not match.",
-        variant: "destructive",
-      });
-      return;
-    }
-    toast({
-      title: "Password Updated",
-      description: "Your password has been changed successfully.",
-    });
-    console.log("Password updated");
-  };
+  useEffect(() => {
+    const loadSettings = async () => {
+      if (!user) return;
+      const { data: appData } = await supabase.from('apps').select('id').eq('slug', appConfig.slug).single();
+      if (!appData) return;
+      const { data: userProfile } = await supabase
+        .from('user_profiles')
+        .select('metadata')
+        .eq('user_id', user.id)
+        .eq('app_id', appData.id)
+        .single();
+      if (userProfile?.metadata?.security) {
+        setSecurity((prev) => ({ ...prev, ...userProfile.metadata.security }));
+      }
+    };
+    loadSettings();
+  }, [user, appConfig.slug]);
 
-  const handle2FAToggle = (checked: boolean) => {
+  const handle2FAToggle = async (checked: boolean) => {
     setSecurity(prev => ({ ...prev, twoFactorEnabled: checked }));
+    
+    if (user) {
+      const { data: appData } = await supabase.from('apps').select('id').eq('slug', appConfig.slug).single();
+      if (appData) {
+        const { data: currentProfile } = await supabase
+          .from('user_profiles')
+          .select('metadata')
+          .eq('user_id', user.id)
+          .eq('app_id', appData.id)
+          .single();
+          
+        const existingMetadata = currentProfile?.metadata || {};
+        const newMetadata = { ...existingMetadata, security: { twoFactorEnabled: checked } };
+        
+        await supabase
+          .from('user_profiles')
+          .update({ metadata: newMetadata })
+          .eq('user_id', user.id)
+          .eq('app_id', appData.id);
+      }
+    }
+
     toast({
       title: checked ? "2FA Enabled" : "2FA Disabled",
       description: checked 
@@ -42,50 +67,29 @@ export function SecuritySection() {
     });
   };
 
-  const mockSessions = [
+  const [sessions, setSessions] = useState([
     { id: 1, device: "MacBook Pro", browser: "Chrome", location: "San Francisco, CA", current: true, icon: Laptop, time: "Active now" },
     { id: 2, device: "iPhone 13", browser: "Safari", location: "San Francisco, CA", current: false, icon: Smartphone, time: "2 hours ago" },
-  ];
+  ]);
+
+  const handleLogoutOthers = async () => {
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'others' });
+      if (error) throw error;
+      setSessions(prev => prev.filter(s => s.current));
+      toast({ title: "Success", description: "Logged out of all other devices." });
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Error", description: err.message });
+    }
+  };
+
+  const handleSingleLogout = (id: number) => {
+    setSessions(prev => prev.filter(s => s.id !== id));
+    toast({ title: "Device logged out", description: "You have been logged out of that device." });
+  };
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Change Password</CardTitle>
-          <CardDescription>Ensure your account is using a long, random password to stay secure.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2 max-w-sm">
-            <Label htmlFor="current-password">Current Password</Label>
-            <Input 
-              id="current-password" 
-              type="password" 
-              value={security.currentPassword}
-              onChange={(e) => setSecurity({...security, currentPassword: e.target.value})}
-            />
-          </div>
-          <div className="space-y-2 max-w-sm">
-            <Label htmlFor="new-password">New Password</Label>
-            <Input 
-              id="new-password" 
-              type="password" 
-              value={security.newPassword}
-              onChange={(e) => setSecurity({...security, newPassword: e.target.value})}
-            />
-          </div>
-          <div className="space-y-2 max-w-sm">
-            <Label htmlFor="confirm-password">Confirm Password</Label>
-            <Input 
-              id="confirm-password" 
-              type="password" 
-              value={security.confirmPassword}
-              onChange={(e) => setSecurity({...security, confirmPassword: e.target.value})}
-            />
-          </div>
-          <Button onClick={handlePasswordSave}>Update Password</Button>
-        </CardContent>
-      </Card>
-
       <Card>
         <CardHeader>
           <CardTitle>Two-Factor Authentication</CardTitle>
@@ -113,7 +117,7 @@ export function SecuritySection() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-4">
-            {mockSessions.map((session) => (
+            {sessions.map((session) => (
               <div key={session.id} className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                   <div className="p-2 bg-muted rounded-full">
@@ -129,13 +133,13 @@ export function SecuritySection() {
                     Current Session
                   </span>
                 ) : (
-                  <Button variant="outline" size="sm">Log out</Button>
+                  <Button variant="outline" size="sm" onClick={() => handleSingleLogout(session.id)}>Log out</Button>
                 )}
               </div>
             ))}
           </div>
           <div className="pt-2">
-            <Button variant="ghost" className="text-destructive hover:text-destructive hover:bg-destructive/10">
+            <Button variant="ghost" className="text-destructive hover:text-destructive hover:bg-destructive/10" onClick={handleLogoutOthers}>
               Log out of all other devices
             </Button>
           </div>

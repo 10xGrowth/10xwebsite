@@ -5,7 +5,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../tabs";
 import { AccountSection } from "./AccountSection";
 import { NotificationsSection } from "./NotificationsSection";
 import { PrivacySection } from "./PrivacySection";
-import { SecuritySection } from "./SecuritySection";
 import { BillingSection } from "./BillingSection";
 import { DangerZoneSection } from "./DangerZoneSection";
 import { ScrollArea } from "../scroll-area";
@@ -31,7 +30,7 @@ export function SettingsContent() {
                   <TabsTrigger value="account" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-2 mx-1"><User className="w-4 h-4 mr-2" />Account</TabsTrigger>
                   <TabsTrigger value="notifications" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-2 mx-1"><Bell className="w-4 h-4 mr-2" />Notifications</TabsTrigger>
                   <TabsTrigger value="privacy" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-2 mx-1"><Eye className="w-4 h-4 mr-2" />Privacy</TabsTrigger>
-                  <TabsTrigger value="security" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-2 mx-1"><Lock className="w-4 h-4 mr-2" />Security</TabsTrigger>
+
                   <TabsTrigger value="billing" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-2 mx-1"><CreditCard className="w-4 h-4 mr-2" />Billing</TabsTrigger>
                   <TabsTrigger value="danger-zone" className="rounded-none border-b-2 border-transparent data-[state=active]:border-destructive data-[state=active]:text-destructive data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-2 mx-1"><AlertTriangle className="w-4 h-4 mr-2" />Danger Zone</TabsTrigger>
                 </TabsList>
@@ -52,10 +51,7 @@ export function SettingsContent() {
                   <Shield className="w-4 h-4 mr-3" />
                   Privacy
                 </TabsTrigger>
-                <TabsTrigger value="security" className="w-full justify-start rounded-md px-4 py-3 data-[state=active]:bg-muted hover:bg-muted/50 transition-colors">
-                  <Lock className="w-4 h-4 mr-3" />
-                  Security
-                </TabsTrigger>
+
                 <TabsTrigger value="billing" className="w-full justify-start rounded-md px-4 py-3 data-[state=active]:bg-muted hover:bg-muted/50 transition-colors">
                   <CreditCard className="w-4 h-4 mr-3" />
                   Billing
@@ -83,9 +79,7 @@ export function SettingsContent() {
               <PrivacySection />
             </TabsContent>
 
-            <TabsContent value="security" className="m-0 focus-visible:outline-none focus-visible:ring-0">
-              <SecuritySection />
-            </TabsContent>
+
 
             <TabsContent value="billing" className="m-0 focus-visible:outline-none focus-visible:ring-0">
               <BillingSection />

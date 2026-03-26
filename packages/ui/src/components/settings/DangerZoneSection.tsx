@@ -18,17 +18,14 @@ import { LogOut, Trash2 } from "lucide-react";
 
 export function DangerZoneSection() {
   const { toast } = useToast();
-  // We use our auth package if we need to actually sign out.
-  // const { signOut } = useAuth(); 
+  const { signOut } = useAuth(); 
 
   const handleLogout = async () => {
-    // await signOut();
+    await signOut();
     toast({
       title: "Logged Out",
       description: "You have been successfully logged out of your account.",
     });
-    console.log("Logged out");
-    // Optionally redirect: window.location.href = '/login';
   };
 
   const handleDeleteAccount = () => {

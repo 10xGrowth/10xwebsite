@@ -4,9 +4,15 @@ import { Label } from "../label";
 import { Switch } from "../switch";
 import { Button } from "../button";
 import { useToast } from "../../use-toast";
+import { useAuth, supabase } from "@platform/auth";
+import { useAppConfig } from "@platform/config";
+import { useEffect } from "react";
 
 export function NotificationsSection() {
   const { toast } = useToast();
+  const { user } = useAuth();
+  const appConfig = useAppConfig();
+
   const [notifications, setNotifications] = useState({
     likes: true,
     comments: true,
@@ -16,16 +22,62 @@ export function NotificationsSection() {
     channelInApp: true,
   });
 
+  useEffect(() => {
+    const loadSettings = async () => {
+      if (!user) return;
+      
+      const { data: appData } = await supabase.from('apps').select('id').eq('slug', appConfig.slug).single();
+      if (!appData) return;
+      
+      const { data: userProfile } = await supabase
+        .from('user_profiles')
+        .select('metadata')
+        .eq('user_id', user.id)
+        .eq('app_id', appData.id)
+        .single();
+        
+      if (userProfile?.metadata?.notifications) {
+        setNotifications((prev) => ({ ...prev, ...userProfile.metadata.notifications }));
+      }
+    };
+    loadSettings();
+  }, [user, appConfig.slug]);
+
   const handleToggle = (key: keyof typeof notifications) => {
     setNotifications((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const handleSave = () => {
-    toast({
-      title: "Settings saved",
-      description: "Your notification preferences have been updated.",
-    });
-    console.log("Notification Settings payload:", notifications);
+  const handleSave = async () => {
+    if (!user) return;
+    try {
+      const { data: appData } = await supabase.from('apps').select('id').eq('slug', appConfig.slug).single();
+      if (!appData) throw new Error("App not found");
+      
+      const { data: currentProfile } = await supabase
+        .from('user_profiles')
+        .select('metadata')
+        .eq('user_id', user.id)
+        .eq('app_id', appData.id)
+        .single();
+        
+      const existingMetadata = currentProfile?.metadata || {};
+      const newMetadata = { ...existingMetadata, notifications };
+      
+      const { error } = await supabase
+        .from('user_profiles')
+        .update({ metadata: newMetadata })
+        .eq('user_id', user.id)
+        .eq('app_id', appData.id);
+        
+      if (error) throw error;
+      
+      toast({
+        title: "Settings saved",
+        description: "Your notification preferences have been updated.",
+      });
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Error", description: err.message });
+    }
   };
 
   return (

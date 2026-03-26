@@ -6,22 +6,75 @@ import { Button } from "../button";
 import { Avatar, AvatarFallback, AvatarImage } from "../avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select";
 import { useToast } from "../../use-toast";
+import { useAuth, supabase } from "@platform/auth";
+import { useEffect, useRef } from "react";
 
 export function AccountSection() {
   const { toast } = useToast();
+  const { user } = useAuth();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
   const [formData, setFormData] = useState({
     name: "User Name",
     email: "user@example.com",
     role: "Student",
-    activeProfile: "Global"
+    activeProfile: "Global",
+    avatarUrl: ""
   });
 
-  const handleSave = () => {
-    toast({
-      title: "Settings saved",
-      description: "Your account settings have been updated.",
-    });
-    console.log("Account Settings payload:", formData);
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({ ...prev, email: user.email || "" }));
+      supabase.from('global_profiles').select('*').eq('id', user.id).single().then(({ data }: any) => {
+        if (data) {
+          setFormData(prev => ({ 
+            ...prev, 
+            name: data.full_name || prev.name,
+            avatarUrl: data.avatar_url || prev.avatarUrl
+          }));
+        }
+      });
+    }
+  }, [user]);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    setIsUploading(true);
+    try {
+      const ext = file.name.split('.').pop();
+      const path = `avatars/${user.id}/${Math.random().toString(36).slice(2)}-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from('community').upload(path, file);
+      if (uploadError) throw uploadError;
+      
+      const { data } = supabase.storage.from('community').getPublicUrl(path);
+      const url = data.publicUrl;
+      
+      const { error: updateError } = await supabase.from('global_profiles').update({ avatar_url: url }).eq('id', user.id);
+      if (updateError) throw updateError;
+      
+      setFormData(prev => ({ ...prev, avatarUrl: url }));
+      toast({ title: "Avatar updated", description: "Your avatar has been updated successfully." });
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Upload failed", description: err.message });
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleSave = async () => {
+    if (!user) return;
+    try {
+      await supabase.from('global_profiles').update({ full_name: formData.name }).eq('id', user.id);
+      toast({
+        title: "Settings saved",
+        description: "Your account settings have been updated.",
+      });
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Error", description: err.message });
+    }
   };
 
   return (
@@ -34,11 +87,14 @@ export function AccountSection() {
         <CardContent className="space-y-6">
           <div className="flex items-center gap-6">
             <Avatar className="h-24 w-24">
-              <AvatarImage src="" alt="Profile" />
-              <AvatarFallback>U</AvatarFallback>
+              <AvatarImage src={formData.avatarUrl} alt="Profile" />
+              <AvatarFallback>{formData.name.charAt(0)}</AvatarFallback>
             </Avatar>
             <div className="space-y-2">
-              <Button variant="outline">Change Avatar</Button>
+              <input type="file" accept="image/*" className="hidden" ref={fileInputRef} onChange={handleFileChange} />
+              <Button variant="outline" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
+                {isUploading ? "Uploading..." : "Change Avatar"}
+              </Button>
               <p className="text-sm text-muted-foreground">JPG, GIF or PNG. Max size of 2MB.</p>
             </div>
           </div>

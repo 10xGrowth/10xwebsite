@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@platform/ui/components/dropdown-menu";
 import { useAuth } from "./use-auth";
+import { useGlobalProfile } from "./use-profile";
 import { supabase } from "./supabase";
 import { cn } from "@platform/ui";
 
@@ -23,6 +24,7 @@ interface UserMenuProps {
 export function UserMenu({ className }: UserMenuProps) {
   const router = useRouter();
   const { user } = useAuth();
+  const { profile } = useGlobalProfile();
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -41,7 +43,11 @@ export function UserMenu({ className }: UserMenuProps) {
             variant="ghost"
             className="relative h-10 w-10 rounded-full bg-slate-50 border border-slate-200 p-0 overflow-hidden hover:bg-slate-100"
           >
-            <User size={20} className="text-slate-600" />
+            {(profile as any)?.avatar_url || (profile as any)?.avatarUrl ? (
+              <img src={(profile as any)?.avatar_url || (profile as any)?.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
+            ) : (
+              <User size={20} className="text-slate-600" />
+            )}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56" align="end" forceMount>
@@ -66,6 +72,11 @@ export function UserMenu({ className }: UserMenuProps) {
           <DropdownMenuItem asChild>
             <Link href="/dashboard/billing" className="cursor-pointer">
               Wallet & Billing
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/dashboard/settings" className="cursor-pointer">
+              Settings
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
