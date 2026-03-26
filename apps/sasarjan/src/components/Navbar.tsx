@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
+import { usePathname } from 'next/navigation';
 import { inter } from '@/data/fonts';
 import { X } from 'lucide-react';
 import { UserMenu, useAuth } from '@platform/auth';
@@ -12,10 +13,13 @@ import { getVisibleNavLinks, useAppConfig } from '@platform/config';
 const Navbar = () => {
   const appConfig = useAppConfig();
   const { user } = useAuth();
+  const pathname = usePathname();
+  
   const navLinks = [
     ...getVisibleNavLinks(appConfig).map((link) => ({ name: link.label, href: link.href })),
     ...(!user ? [{ name: 'Login', href: '/login' }] : []),
   ];
+
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -84,16 +88,29 @@ const Navbar = () => {
 
           {/* Desktop Links */}
           <div className="hidden md:flex items-center gap-8 md:gap-12">
-            {navLinks.filter(link => !user || link.name !== 'Join').map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="relative text-sm font-medium text-white/80 hover:text-white transition-colors duration-300 group py-2"
-              >
-                {link.name}
-                <span className="absolute inset-0 blur-md bg-white/0 group-hover:bg-white/10 rounded-full transition-all duration-300 -z-10 scale-0 group-hover:scale-150" />
-              </Link>
-            ))}
+            {navLinks.filter(link => !user || link.name !== 'Join').map((link) => {
+              const isActive = link.href === '/' 
+                ? pathname === '/' 
+                : pathname === link.href || pathname?.startsWith(link.href + '/');
+              
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`relative text-sm font-medium transition-colors duration-300 group py-2 
+                    ${isActive ? 'text-white' : 'text-white/80 hover:text-white'}`}
+                >
+                  {link.name}
+                  <span className={`absolute inset-0 blur-md bg-white/10 rounded-full transition-all duration-300 -z-10 scale-150 ${isActive ? 'opacity-100' : 'opacity-0 scale-0 group-hover:scale-150 group-hover:opacity-100'}`} />
+                  {isActive && (
+                    <motion.div 
+                      layoutId="activeNavSasarjan"
+                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full shadow-[0_0_8px_rgba(168,85,247,0.5)]"
+                    />
+                  )}
+                </Link>
+              );
+            })}
             {user && <UserMenu />}
           </div>
 
@@ -142,16 +159,23 @@ const Navbar = () => {
               </div>
 
               <div className="flex flex-col gap-2 px-6">
-                {navLinks.filter(link => !user || link.name !== 'Join').map((link) => (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="text-lg font-medium text-white/80 hover:text-white hover:bg-white/5 rounded-xl px-4 py-3 transition-all duration-200"
-                  >
-                    {link.name}
-                  </Link>
-                ))}
+                {navLinks.filter(link => !user || link.name !== 'Join').map((link) => {
+                  const isActive = link.href === '/' 
+                    ? pathname === '/' 
+                    : pathname === link.href || pathname?.startsWith(link.href + '/');
+                  return (
+                    <Link
+                      key={link.name}
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`text-lg font-medium rounded-xl px-4 py-3 transition-all duration-200 ${
+                        isActive ? 'text-white bg-white/10' : 'text-white/80 hover:text-white hover:bg-white/5'
+                      }`}
+                    >
+                      {link.name}
+                    </Link>
+                  );
+                })}
                 {user && (
                   <div className="mt-4 flex pb-4">
                     <UserMenu />

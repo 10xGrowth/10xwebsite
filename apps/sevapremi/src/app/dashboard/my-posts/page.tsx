@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import MyPostsWrapper from "./MyPostsWrapper";
+import { MyPostsContent } from "@/components/dashboard/MyPostsContent";
 
 export const metadata: Metadata = {
   title: "My Posts",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <MyPostsWrapper />;
+  return <MyPostsContent />;
 }
