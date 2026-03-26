@@ -1,16 +1,35 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../card";
 import { Label } from "../label";
 import { Input } from "../input";
 import { Button } from "../button";
 import { Avatar, AvatarFallback, AvatarImage } from "../avatar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select";
+import { useToast } from "../../use-toast";
 
 export function AccountSection() {
+  const { toast } = useToast();
+  const [formData, setFormData] = useState({
+    name: "User Name",
+    email: "user@example.com",
+    role: "Student",
+    activeProfile: "Global"
+  });
+
+  const handleSave = () => {
+    toast({
+      title: "Settings saved",
+      description: "Your account settings have been updated.",
+    });
+    console.log("Account Settings payload:", formData);
+  };
+
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Profile Information</CardTitle>
-          <CardDescription>Update your profile details and public information.</CardDescription>
+          <CardTitle>Account Information</CardTitle>
+          <CardDescription>Update your personal details and active profile.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center gap-6">
@@ -26,57 +45,56 @@ export function AccountSection() {
           
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="firstName">First Name</Label>
-              <Input id="firstName" placeholder="First Name" defaultValue="User" />
+              <Label htmlFor="name">Full Name</Label>
+              <Input 
+                id="name" 
+                placeholder="Full Name" 
+                value={formData.name}
+                onChange={(e) => setFormData({...formData, name: e.target.value})}
+              />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lastName">Last Name</Label>
-              <Input id="lastName" placeholder="Last Name" defaultValue="" />
+              <Label htmlFor="email">Email</Label>
+              <Input 
+                id="email" 
+                type="email" 
+                placeholder="user@example.com" 
+                value={formData.email}
+                onChange={(e) => setFormData({...formData, email: e.target.value})}
+              />
             </div>
           </div>
           
-          <div className="space-y-2">
-            <Label htmlFor="bio">Bio</Label>
-            <Input id="bio" placeholder="Tell us a little bit about yourself" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Role</Label>
+              <Select value={formData.role} onValueChange={(val) => setFormData({...formData, role: val})}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Student">Student</SelectItem>
+                  <SelectItem value="Entrepreneur">Entrepreneur</SelectItem>
+                  <SelectItem value="Mentor">Mentor</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="space-y-2">
+              <Label>Active Profile</Label>
+              <Select value={formData.activeProfile} onValueChange={(val) => setFormData({...formData, activeProfile: val})}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select active profile" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Global">Global</SelectItem>
+                  <SelectItem value="Specific">Specific</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           
-          <Button>Save Changes</Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Email Address</CardTitle>
-          <CardDescription>Manage the email address linked to your account.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="user@example.com" defaultValue="user@example.com" />
-          </div>
-          <Button>Update Email</Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Password</CardTitle>
-          <CardDescription>Change your password here. After saving, you'll be logged out.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="currentPassword">Current Password</Label>
-            <Input id="currentPassword" type="password" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="newPassword">New Password</Label>
-            <Input id="newPassword" type="password" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm Password</Label>
-            <Input id="confirmPassword" type="password" />
-          </div>
-          <Button variant="outline">Change Password</Button>
+          <Button onClick={handleSave}>Save Changes</Button>
         </CardContent>
       </Card>
     </div>
