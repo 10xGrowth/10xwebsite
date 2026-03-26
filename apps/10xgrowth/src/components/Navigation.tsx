@@ -114,25 +114,28 @@ export function Navigation() {
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
-              <button
-                key={link.name}
-                onClick={() => handleNavClick(link.href, link.type)}
-                suppressHydrationWarning
-                className={`relative text-sm font-medium transition-colors group ${pathname === link.href
-                    ? "text-[hsl(var(--blue-tech))]"
-                    : isScrolled || !isDarkHeroPage
-                      ? "text-foreground/80 hover:text-[hsl(var(--blue-tech))]"
-                      : "text-white hover:text-[hsl(var(--blue-tech))]"
-                  }`}
-              >
-                {link.name}
-                <span
-                  className={`absolute -bottom-1 left-0 h-0.5 bg-[hsl(var(--blue-tech))] transition-all ${pathname === link.href ? "w-full" : "w-0 group-hover:w-full"
+            {navLinks.map((link) => {
+              const isActive = link.href === "/" ? pathname === "/" : pathname?.startsWith(link.href);
+              return (
+                <button
+                  key={link.name}
+                  onClick={() => handleNavClick(link.href, link.type)}
+                  suppressHydrationWarning
+                  className={`relative text-sm font-medium transition-colors group ${isActive
+                      ? "text-[hsl(var(--blue-tech))]"
+                      : isScrolled || !isDarkHeroPage
+                        ? "text-foreground/80 hover:text-[hsl(var(--blue-tech))]"
+                        : "text-white hover:text-[hsl(var(--blue-tech))]"
                     }`}
-                />
-              </button>
-            ))}
+                >
+                  {link.name}
+                  <span
+                    className={`absolute -bottom-1 left-0 h-0.5 bg-[hsl(var(--blue-tech))] transition-all ${isActive ? "w-full" : "w-0 group-hover:w-full"
+                      }`}
+                  />
+                </button>
+              );
+            })}
 
             {user ? (
               <div className="flex items-center gap-4">

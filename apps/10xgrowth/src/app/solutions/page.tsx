@@ -1,15 +1,18 @@
-import type { Metadata } from "next";
+import type { Metadata } from 'next';
 import { DirectoryListing } from "@platform/community";
+import { Navigation } from "@/components/Navigation";
+import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "Solutions",
-  description: "Browse solutions built by the 10xGrowth community.",
+  description: "Browse business solutions and innovations in the 10xGrowth ecosystem.",
 };
 
 export default function SolutionsPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <main className="pt-32 pb-20 px-6">
+    <div className="flex flex-col min-h-screen bg-background">
+      <Navigation />
+      <main className="flex-1 pt-32 pb-20 px-6">
         <div className="max-w-6xl mx-auto">
           <DirectoryListing
             postType="solution"
@@ -33,6 +36,7 @@ export default function SolutionsPage() {
           />
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

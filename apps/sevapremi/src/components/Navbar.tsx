@@ -41,7 +41,7 @@ const Navbar = () => {
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-out
           ${shouldShowSolid
-            ? 'py-3 glass-panel border-b border-white/10'
+            ? 'py-3 bg-[#0D0D1A]/90 backdrop-blur-md border-b border-white/10'
             : 'py-5 bg-transparent'}
         `}
       >
@@ -56,21 +56,32 @@ const Navbar = () => {
               {name}
             </span>
           </Link>
-
+ 
           <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className={`text-sm font-medium transition-colors duration-300
-                  ${link.name === 'Join'
-                    ? 'bg-seva-primary text-white px-5 py-2 rounded-full hover:bg-seva-primary-hover'
-                    : 'text-white/60 hover:text-white'}
-                `}
-              >
-                {link.name}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const isActive = link.href === '/' ? pathname === '/' : pathname?.startsWith(link.href);
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`text-sm font-medium transition-colors duration-300 relative py-1
+                    ${link.name === 'Join'
+                      ? 'bg-seva-primary text-white px-5 py-2 rounded-full hover:bg-seva-primary-hover shadow-lg shadow-seva-primary/20'
+                      : isActive 
+                        ? 'text-white' 
+                        : 'text-white/60 hover:text-white'}
+                  `}
+                >
+                  {link.name}
+                  {isActive && link.name !== 'Join' && (
+                    <motion.div 
+                      layoutId="activeNavSeva"
+                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-seva-primary rounded-full"
+                    />
+                  )}
+                </Link>
+              );
+            })}
             {user && <UserMenu />}
           </div>
 
