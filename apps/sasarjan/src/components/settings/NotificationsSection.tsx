@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../card";
-import { Label } from "../label";
-import { Switch } from "../switch";
-import { Button } from "../button";
-import { useToast } from "../../use-toast";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@platform/ui/components/card";
+import { Label } from "@platform/ui/components/label";
+import { Switch } from "@platform/ui/components/switch";
+import { Button } from "@platform/ui/components/button";
+import { useToast } from "@platform/ui";
 import { useAuth, supabase } from "@platform/auth";
 import { useAppConfig } from "@platform/config";
 import { useEffect } from "react";

@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../card";
-import { Label } from "../label";
-import { Input } from "../input";
-import { Button } from "../button";
-import { Avatar, AvatarFallback, AvatarImage } from "../avatar";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select";
-import { useToast } from "../../use-toast";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@platform/ui/components/card";
+import { Label } from "@platform/ui/components/label";
+import { Input } from "@platform/ui/components/input";
+import { Button } from "@platform/ui/components/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@platform/ui/components/avatar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@platform/ui/components/select";
+import { useToast } from "@platform/ui";
 import { useAuth, supabase } from "@platform/auth";
 import { useEffect, useRef } from "react";
 

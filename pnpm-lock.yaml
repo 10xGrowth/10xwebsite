@@ -697,9 +697,6 @@ importers:
 
   packages/ui:
     dependencies:
-      '@platform/auth':
-        specifier: workspace:*
-        version: link:../auth
       '@platform/config':
         specifier: workspace:*
         version: link:../config

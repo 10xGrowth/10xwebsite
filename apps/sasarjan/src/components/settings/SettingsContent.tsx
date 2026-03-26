@@ -1,13 +1,13 @@
 "use client";
 
-import { useIsMobile } from "../../use-mobile";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../tabs";
+import { useIsMobile } from "@platform/ui";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@platform/ui/components/tabs";
 import { AccountSection } from "./AccountSection";
 import { NotificationsSection } from "./NotificationsSection";
 import { PrivacySection } from "./PrivacySection";
 import { BillingSection } from "./BillingSection";
 import { DangerZoneSection } from "./DangerZoneSection";
-import { ScrollArea } from "../scroll-area";
+import { ScrollArea } from "@platform/ui/components/scroll-area";
 import { Suspense } from "react";
 import { Shield, User, Bell, Lock, CreditCard, AlertTriangle, Eye } from "lucide-react";
 

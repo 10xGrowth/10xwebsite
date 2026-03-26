@@ -1,5 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../card";
-import { Button } from "../button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@platform/ui/components/card";
+import { Button } from "@platform/ui/components/button";
 
 export function BillingSection() {
   return (

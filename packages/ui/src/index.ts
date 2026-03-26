@@ -10,5 +10,4 @@ export {
 } from "@tanstack/react-query";
 export { useIsMobile } from "./use-mobile";
 export { useDashboardMenu } from "./use-dashboard-menu";
-export * from "./components/settings";
 export { Footer } from "./components/Footer";

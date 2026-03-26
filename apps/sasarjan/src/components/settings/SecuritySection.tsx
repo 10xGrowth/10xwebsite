@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../card";
-import { Label } from "../label";
-import { Input } from "../input";
-import { Switch } from "../switch";
-import { Button } from "../button";
-import { useToast } from "../../use-toast";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@platform/ui/components/card";
+import { Label } from "@platform/ui/components/label";
+import { Input } from "@platform/ui/components/input";
+import { Switch } from "@platform/ui/components/switch";
+import { Button } from "@platform/ui/components/button";
+import { useToast } from "@platform/ui";
 import { Laptop, Smartphone } from "lucide-react";
 import { useAuth, supabase } from "@platform/auth";
 import { useAppConfig } from "@platform/config";

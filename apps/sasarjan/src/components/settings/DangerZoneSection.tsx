@@ -1,7 +1,6 @@
-import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../card";
-import { Button } from "../button";
-import { useToast } from "../../use-toast";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@platform/ui/components/card";
+import { Button } from "@platform/ui/components/button";
+import { useToast } from "@platform/ui";
 import { 
   AlertDialog, 
   AlertDialogAction, 
@@ -12,7 +11,7 @@ import {
   AlertDialogHeader, 
   AlertDialogTitle, 
   AlertDialogTrigger 
-} from "../alert-dialog";
+} from "@platform/ui/components/alert-dialog";
 import { useAuth } from "@platform/auth";
 import { LogOut, Trash2 } from "lucide-react";
 
