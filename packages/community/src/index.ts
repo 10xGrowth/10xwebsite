@@ -20,6 +20,9 @@ export type { PostFilter } from './hooks/use-posts';
 export { useMyPosts } from './hooks/use-my-posts';
 export type { MyPostsFilter } from './hooks/use-my-posts';
 export { usePermissions } from './hooks/use-permissions';
+export { useLikedPosts } from './hooks/use-liked-posts';
+export { useCommentedPosts } from './hooks/use-commented-posts';
+export { useBookmarks } from './hooks/use-bookmarks';
 
 // Lib
 export { getAllowedPostTypes, canCreatePostType } from './lib/permissions';

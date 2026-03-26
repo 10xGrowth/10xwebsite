@@ -55,6 +55,7 @@ const Navbar = () => {
           </Link>
 
           <div className="hidden md:flex items-center gap-8">
+<<<<<<< Updated upstream
             {navLinks.map((link) => (
               <Link
                 key={link.name}
@@ -68,6 +69,36 @@ const Navbar = () => {
                 {link.name}
               </Link>
             ))}
+=======
+            {navLinks.map((link) => {
+              const isActive = link.href === '/' 
+                ? pathname === '/' 
+                : pathname === link.href || pathname?.startsWith(link.href + '/');
+              
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`text-sm font-medium transition-colors duration-300 relative py-1
+                    ${link.name === 'Join'
+                      ? 'bg-seva-primary text-white px-5 py-2 rounded-full hover:bg-seva-primary-hover shadow-lg shadow-seva-primary/20'
+                      : isActive 
+                        ? 'text-white' 
+                        : 'text-white/60 hover:text-white'}
+                  `}
+                >
+                  {link.name}
+                  {isActive && link.name !== 'Join' && (
+                    <motion.div 
+                      layoutId="activeNavSeva"
+                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-seva-primary rounded-full"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+            {user && <UserMenu />}
+>>>>>>> Stashed changes
           </div>
 
           <button

@@ -20,6 +20,16 @@ const navLinks = [
 
 const Navbar = () => {
   const { user } = useAuth();
+<<<<<<< Updated upstream
+=======
+  const pathname = usePathname();
+  
+  const navLinks = [
+    ...getVisibleNavLinks(appConfig).map((link) => ({ name: link.label, href: link.href })),
+    ...(!user ? [{ name: 'Login', href: '/login' }] : []),
+  ];
+  
+>>>>>>> Stashed changes
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -88,6 +98,7 @@ const Navbar = () => {
 
           {/* Desktop Links */}
           <div className="hidden md:flex items-center gap-8 md:gap-12">
+<<<<<<< Updated upstream
             {navLinks.filter(link => !user || link.name !== 'Join').map((link) => (
               <Link
                 key={link.name}
@@ -98,6 +109,31 @@ const Navbar = () => {
                 <span className="absolute inset-0 blur-md bg-white/0 group-hover:bg-white/10 rounded-full transition-all duration-300 -z-10 scale-0 group-hover:scale-150" />
               </Link>
             ))}
+=======
+            {navLinks.filter(link => !user || link.name !== 'Join').map((link) => {
+              const isActive = link.href === '/' 
+                ? pathname === '/' 
+                : pathname === link.href || pathname?.startsWith(link.href + '/');
+              
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`relative text-sm font-medium transition-colors duration-300 group py-2 
+                    ${isActive ? 'text-white' : 'text-white/80 hover:text-white'}`}
+                >
+                  {link.name}
+                  <span className={`absolute inset-0 blur-md bg-white/10 rounded-full transition-all duration-300 -z-10 scale-150 ${isActive ? 'opacity-100' : 'opacity-0 scale-0 group-hover:scale-150 group-hover:opacity-100'}`} />
+                  {isActive && (
+                    <motion.div 
+                      layoutId="activeNavSasarjan"
+                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full shadow-[0_0_8px_rgba(168,85,247,0.5)]"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+>>>>>>> Stashed changes
             {user && <UserMenu />}
           </div>
 
