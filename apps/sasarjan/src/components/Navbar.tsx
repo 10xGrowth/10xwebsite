@@ -14,10 +14,12 @@ const Navbar = () => {
   const appConfig = useAppConfig();
   const { user } = useAuth();
   const pathname = usePathname();
+  
   const navLinks = [
     ...getVisibleNavLinks(appConfig).map((link) => ({ name: link.label, href: link.href })),
     ...(!user ? [{ name: 'Login', href: '/login' }] : []),
   ];
+
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -87,7 +89,10 @@ const Navbar = () => {
           {/* Desktop Links */}
           <div className="hidden md:flex items-center gap-8 md:gap-12">
             {navLinks.filter(link => !user || link.name !== 'Join').map((link) => {
-              const isActive = link.href === '/' ? pathname === '/' : pathname?.startsWith(link.href);
+              const isActive = link.href === '/' 
+                ? pathname === '/' 
+                : pathname === link.href || pathname?.startsWith(link.href + '/');
+              
               return (
                 <Link
                   key={link.name}
@@ -154,16 +159,23 @@ const Navbar = () => {
               </div>
 
               <div className="flex flex-col gap-2 px-6">
-                {navLinks.filter(link => !user || link.name !== 'Join').map((link) => (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="text-lg font-medium text-white/80 hover:text-white hover:bg-white/5 rounded-xl px-4 py-3 transition-all duration-200"
-                  >
-                    {link.name}
-                  </Link>
-                ))}
+                {navLinks.filter(link => !user || link.name !== 'Join').map((link) => {
+                  const isActive = link.href === '/' 
+                    ? pathname === '/' 
+                    : pathname === link.href || pathname?.startsWith(link.href + '/');
+                  return (
+                    <Link
+                      key={link.name}
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`text-lg font-medium rounded-xl px-4 py-3 transition-all duration-200 ${
+                        isActive ? 'text-white bg-white/10' : 'text-white/80 hover:text-white hover:bg-white/5'
+                      }`}
+                    >
+                      {link.name}
+                    </Link>
+                  );
+                })}
                 {user && (
                   <div className="mt-4 flex pb-4">
                     <UserMenu />

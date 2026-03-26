@@ -2,17 +2,18 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, useUserProfiles } from "@platform/auth";
+import { useAuth, ProfileSwitcher } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
 import { useDashboardMenu } from "@/hooks/use-dashboard-menu";
-import { MyPostsContent } from "@/components/dashboard/MyPostsContent";
 
-export default function MyPostsWrapper() {
+export default function SevaPremiDashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const router = useRouter();
   const { user, loading } = useAuth();
-  const { profiles } = useUserProfiles();
   const menuItems = useDashboardMenu();
-  const activeProfile = profiles.find((p) => p.isPrimary) ?? profiles[0];
 
   useEffect(() => {
     if (!loading && !user) router.push("/login");
@@ -29,9 +30,11 @@ export default function MyPostsWrapper() {
   return (
     <DashboardLayout
       menuItems={menuItems}
-      activeProfileTitle={activeProfile?.title ?? "My Dashboard"}
+      profileSwitcher={<ProfileSwitcher />}
     >
-      <MyPostsContent />
+      <div className="flex-1 overflow-y-auto">
+        {children}
+      </div>
     </DashboardLayout>
   );
 }

@@ -1,8 +1,8 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { db, comments } from '@platform/db/server';
-import { eq } from 'drizzle-orm';
+import { db, comments, posts, globalProfiles } from '@platform/db/server';
+import { eq, desc } from 'drizzle-orm';
 import type { InsertComment } from '@platform/db';
 
 export async function addCommentAction(commentData: InsertComment) {
@@ -23,6 +23,45 @@ export async function deleteCommentAction(commentId: string) {
     return { success: true };
   } catch (error) {
     console.error('Error deleting comment:', error);
+    return { success: false, error: (error as Error).message };
+  }
+}
+
+export async function getUserCommentsAction(userId: string) {
+  try {
+    const results = await db.select({
+      post: posts,
+      author: globalProfiles,
+      comment: comments,
+    })
+      .from(comments)
+      .innerJoin(posts, eq(comments.postId, posts.id))
+      .innerJoin(globalProfiles, eq(posts.userId, globalProfiles.id))
+      .where(eq(comments.userId, userId))
+      .orderBy(desc(comments.createdAt));
+
+    const commentResults = results as any[];
+
+    return {
+      success: true,
+      data: commentResults.map(r => ({
+        ...r.post,
+        user: {
+          fullName: r.author.fullName,
+          avatarUrl: r.author.avatarUrl,
+        },
+        userComment: {
+          text: r.comment.commentText,
+          createdAt: r.comment.createdAt,
+        },
+        likesCount: 0, // Simplified for activity view
+        commentsCount: 0,
+        likes: [],
+        comments: [],
+      }))
+    };
+  } catch (error) {
+    console.error('Error fetching user comments:', error);
     return { success: false, error: (error as Error).message };
   }
 }
