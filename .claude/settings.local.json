@@ -65,7 +65,8 @@
       "Bash(jq:*)",
       "Bash(npx -y json5 -v)",
       "Bash(find developer/ -type f -name *.md)",
-      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/developer -name *.md -path */releases/*)"
+      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/developer -name *.md -path */releases/*)",
+      "Bash(cat /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/developer/releases/*.md)"
     ]
   },
   "hooks": {
