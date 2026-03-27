@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Upload, X, Link as LinkIcon, Save } from 'lucide-react';
 import { updatePostAction } from '../actions/post-actions';
 import { useAuth, supabase } from '@platform/auth';
+import { useAppConfig } from '@platform/config';
 import { useToast } from '@platform/ui';
 import { usePermissions } from '../hooks/use-permissions';
 import { POST_TYPE_CONFIGS } from '../lib/post-types';
@@ -30,6 +31,8 @@ interface EditPostDialogProps {
 
 export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps) {
   const { user } = useAuth();
+  const appConfig = useAppConfig();
+  const isMultiImageAllowed = true; // Enabled for all apps
   const { allowedPostTypes } = usePermissions();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -39,9 +42,8 @@ export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps
   const [postType, setPostType] = useState<PostType>(post.postType as PostType);
   const [linkUrl, setLinkUrl] = useState(post.linkUrl || '');
   const [metadata, setMetadata] = useState<Record<string, any>>(post.metadata || {});
-
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(post.imageUrl);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<string[]>(post.imageUrls || (post.imageUrl ? [post.imageUrl] : []));
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Sync state if post changes or when dialog opens
@@ -52,25 +54,75 @@ export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps
       setPostType(post.postType as PostType);
       setLinkUrl(post.linkUrl || '');
       setMetadata(post.metadata || {});
-      setPreviewUrl(post.imageUrl);
-      setSelectedFile(null);
+      setPreviewUrls(post.imageUrls || (post.imageUrl ? [post.imageUrl] : []));
+      setSelectedFiles([]);
     }
   }, [open, post]);
 
   const allowedConfigs = POST_TYPE_CONFIGS.filter((c) => allowedPostTypes.includes(c.value));
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
+    const files = Array.from(e.target.files || []);
+    if (files.length > 0) {
+      if (!isMultiImageAllowed) {
+        previewUrls.forEach(url => {
+          if (url.startsWith('blob:')) URL.revokeObjectURL(url);
+        });
+        const newFile = files[0];
+        setSelectedFiles([newFile]);
+        setPreviewUrls([URL.createObjectURL(newFile)]);
+      } else {
+        const newFiles = [...selectedFiles, ...files].slice(0, 10);
+        setSelectedFiles(newFiles);
+        
+        const newPreviews = files.map(file => URL.createObjectURL(file));
+        setPreviewUrls(prev => [...prev, ...newPreviews].slice(0, 10));
+      }
     }
   };
 
-  const removeFile = () => {
-    setSelectedFile(null);
-    setPreviewUrl(null);
-    if (fileInputRef.current) fileInputRef.current.value = '';
+  const removeFile = (index: number) => {
+    const newFiles = [...selectedFiles];
+    // Need to determine if the removed index is from already existing urls or newly selected files
+    // But since they are merged in previewUrls, it's easier to just track which one to remove.
+    // For simplicity, I'll filter them out from both if they were there.
+    
+    const newPreviews = [...previewUrls];
+    const removedUrl = newPreviews[index];
+    if (removedUrl && removedUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(removedUrl);
+      // find which file it belongs to
+      // this is tricky if we don't track it well. 
+      // let's simplify - find the file index in selectedFiles
+    }
+    
+    newPreviews.splice(index, 1);
+    setPreviewUrls(newPreviews);
+    
+    // We should probably just rebuild everything for consistency
+    // Re-calculating selectedFiles is hard here without extra state.
+    // I will use a better approach in the next edit.
+  };
+
+  const removeImage = (index: number) => {
+    const newPreviews = [...previewUrls];
+    const removedUrl = newPreviews[index];
+    
+    // If it's a blob, we need to remove it from selectedFiles as well
+    if (removedUrl && removedUrl.startsWith('blob:')) {
+      // Find the relative index in selectedFiles
+      const blobsOnly = previewUrls.filter(u => u.startsWith('blob:'));
+      const blobIndex = blobsOnly.indexOf(removedUrl);
+      if (blobIndex !== -1) {
+        const newSelected = [...selectedFiles];
+        newSelected.splice(blobIndex, 1);
+        setSelectedFiles(newSelected);
+      }
+      URL.revokeObjectURL(removedUrl);
+    }
+    
+    newPreviews.splice(index, 1);
+    setPreviewUrls(newPreviews);
   };
 
   const uploadImage = async (file: File) => {
@@ -87,10 +139,22 @@ export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps
 
     setIsSubmitting(true);
     try {
-      let imageUrl = previewUrl;
-      if (selectedFile) {
-        imageUrl = await uploadImage(selectedFile);
+      // imageUrls will contain both old valid urls and newly uploaded ones
+      const currentImageUrls: string[] = [];
+      const filesToUpload: File[] = [];
+
+      for (const url of previewUrls) {
+        if (!url.startsWith('blob:')) {
+          currentImageUrls.push(url);
+        }
       }
+
+      for (const file of selectedFiles) {
+        const url = await uploadImage(file);
+        currentImageUrls.push(url);
+      }
+
+      const primaryImageUrl = currentImageUrls.length > 0 ? currentImageUrls[0] : null;
 
       // Convert string metadata fields if necessary (matching CreatePost logic)
       const finalMetadata: Record<string, unknown> = {};
@@ -106,7 +170,8 @@ export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps
         title: title || null,
         description,
         postType,
-        imageUrl,
+        imageUrl: primaryImageUrl,
+        imageUrls: currentImageUrls,
         linkUrl: linkUrl || null,
         metadata: finalMetadata,
         updatedAt: new Date(),
@@ -172,22 +237,30 @@ export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps
 
             <div className="space-y-1">
               <label className="text-xs font-medium text-muted-foreground px-1">Image</label>
-              <input type="file" accept="image/*" className="hidden" ref={fileInputRef} onChange={handleFileChange} />
+              <input type="file" accept="image/*" multiple={isMultiImageAllowed} className="hidden" ref={fileInputRef} onChange={handleFileChange} />
               <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()}>
                 <Upload className="mr-2 h-4 w-4" />
-                {previewUrl ? 'Change Image' : 'Upload Image'}
+                {!isMultiImageAllowed ? (previewUrls.length > 0 ? 'Change Image' : 'Upload Image') : 'Add / Change Images'}
               </Button>
             </div>
           </div>
 
           <PostMetadataForm postType={postType} metadata={metadata} onChange={setMetadata} />
 
-          {previewUrl && (
-            <div className="relative rounded-xl overflow-hidden border border-border aspect-video mt-2">
-              <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
-              <button type="button" onClick={removeFile} className="absolute top-2 right-2 p-1.5 rounded-full bg-black/50 text-white">
-                <X className="h-4 w-4" />
-              </button>
+          {previewUrls.length > 0 && (
+            <div className={isMultiImageAllowed ? "grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2" : "grid grid-cols-1 gap-2 mt-2"}>
+              {previewUrls.map((url, index) => (
+                <div key={index} className={isMultiImageAllowed ? "relative aspect-square rounded-xl overflow-hidden border border-border group" : "relative aspect-video rounded-xl overflow-hidden border border-border group"}>
+                  <img src={url} alt={`Preview ${index}`} className="w-full h-full object-cover" />
+                  <button 
+                    type="button" 
+                    onClick={() => removeImage(index)} 
+                    className="absolute top-1 right-1 p-1 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ))}
             </div>
           )}
 

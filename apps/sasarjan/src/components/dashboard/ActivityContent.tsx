@@ -6,29 +6,67 @@ import {
 import { 
   useMyPosts, useLikedPosts, useCommentedPosts, useBookmarks, PostCard 
 } from "@platform/community";
-import { Loader2, FileText, Heart, MessageSquare, Bookmark, Clock } from "lucide-react";
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@platform/ui/components/select";
+import { Loader2, FileText, Heart, MessageSquare, Bookmark, Clock, ArrowUpDown } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { useState } from "react";
 
 export function ActivityContent() {
   const { data: posts, isLoading: loadingPosts } = useMyPosts();
   const { data: likedPosts, isLoading: loadingLikes } = useLikedPosts();
   const { data: commentedPosts, isLoading: loadingComments } = useCommentedPosts();
   const { data: bookmarkedPosts, isLoading: loadingBookmarks } = useBookmarks();
+  const [sortBy, setSortBy] = useState<'latest' | 'oldest'>('latest');
 
   const isLoading = loadingPosts || loadingLikes || loadingComments || loadingBookmarks;
+
+  const sortItems = (items: any[]) => {
+    if (!items) return [];
+    return [...items].sort((a, b) => {
+      const dateA = new Date(a.createdAt || a.userComment?.createdAt || 0).getTime();
+      const dateB = new Date(b.createdAt || b.userComment?.createdAt || 0).getTime();
+      return sortBy === 'latest' ? dateB - dateA : dateA - dateB;
+    });
+  };
+
+  const sortedPosts = sortItems(posts || []);
+  const sortedLikes = sortItems(likedPosts || []);
+  const sortedComments = sortItems(commentedPosts || []);
+  const sortedBookmarks = sortItems(bookmarkedPosts || []);
 
   return (
     <div className="p-6 space-y-8 min-h-screen">
       {/* Header */}
-      <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
-          <Clock className="w-3.5 h-3.5" />
-          Recent Activity
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
+            <Clock className="w-3.5 h-3.5" />
+            Recent Activity
+          </div>
+          <h1 className="text-3xl font-bold text-foreground">My Activity</h1>
+          <p className="text-muted-foreground mt-2 max-w-2xl">
+            Track all your interactions in the community, including posts you&apos;ve shared, liked, commented on, or saved for later.
+          </p>
         </div>
-        <h1 className="text-3xl font-bold text-foreground">My Activity</h1>
-        <p className="text-muted-foreground mt-2 max-w-2xl">
-          Track all your interactions in the community, including posts you&apos;ve shared, liked, commented on, or saved for later.
-        </p>
+
+        <div className="flex items-center gap-2">
+          <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">Sort by:</label>
+          <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
+            <SelectTrigger className="w-[130px] h-9 text-xs">
+              <SelectValue placeholder="Sort by" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="latest">Latest first</SelectItem>
+              <SelectItem value="oldest">Oldest first</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <Tabs defaultValue="posts" className="w-full">
@@ -58,26 +96,26 @@ export function ActivityContent() {
         ) : (
           <>
             <TabsContent value="posts" className="space-y-4 focus-visible:outline-none focus-visible:ring-0">
-              {posts?.length === 0 ? (
+              {sortedPosts.length === 0 ? (
                 <EmptyState icon={FileText} title="No posts yet" description="You haven't shared any posts in the community yet." />
               ) : (
-                posts?.map(post => <PostCard key={post.id} post={post} />)
+                sortedPosts.map(post => <PostCard key={post.id} post={post} />)
               )}
             </TabsContent>
 
             <TabsContent value="likes" className="space-y-4 focus-visible:outline-none focus-visible:ring-0">
-              {likedPosts?.length === 0 ? (
+              {sortedLikes.length === 0 ? (
                 <EmptyState icon={Heart} title="No likes yet" description="Posts you like will show up here." />
               ) : (
-                likedPosts?.map(post => <PostCard key={post.id} post={post} />)
+                sortedLikes.map(post => <PostCard key={post.id} post={post} />)
               )}
             </TabsContent>
 
             <TabsContent value="comments" className="space-y-4 focus-visible:outline-none focus-visible:ring-0">
-              {commentedPosts?.length === 0 ? (
+              {sortedComments.length === 0 ? (
                 <EmptyState icon={MessageSquare} title="No comments yet" description="Posts you've commented on will be listed here." />
               ) : (
-                commentedPosts?.map(post => (
+                sortedComments.map(post => (
                   <div key={post.id} className="space-y-2">
                     <PostCard post={post} />
                     {post.userComment && (
@@ -96,10 +134,10 @@ export function ActivityContent() {
             </TabsContent>
 
             <TabsContent value="bookmarks" className="space-y-4 focus-visible:outline-none focus-visible:ring-0">
-              {bookmarkedPosts?.length === 0 ? (
+              {sortedBookmarks.length === 0 ? (
                 <EmptyState icon={Bookmark} title="No bookmarks yet" description="Save posts for later and find them easily here." />
               ) : (
-                bookmarkedPosts?.map(post => <PostCard key={post.id} post={post} />)
+                sortedBookmarks.map(post => <PostCard key={post.id} post={post} />)
               )}
             </TabsContent>
           </>

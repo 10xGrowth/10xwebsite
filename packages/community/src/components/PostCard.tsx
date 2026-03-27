@@ -9,6 +9,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@platform/ui/components/dropdown-menu';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@platform/ui/components/carousel";
 import { ThumbsUp, MessageSquare, ExternalLink, MoreVertical, Trash2, Edit } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { toggleLikeAction } from '../actions/like-actions';
@@ -46,6 +53,7 @@ export interface PostCardPost {
   }[];
   likes: { user_id?: string; id?: string }[];
   isBookmarked?: boolean;
+  imageUrls?: string[];
 }
 
 interface PostCardProps {
@@ -165,11 +173,31 @@ export function PostCard({ post }: PostCardProps) {
           />
         )}
 
-        {/* Image */}
-        {post.imageUrl && (
+        {/* Images */}
+        {post.imageUrls && post.imageUrls.length > 1 ? (
+          <div className="relative w-full mt-2 px-10">
+            <Carousel className="w-full">
+              <CarouselContent>
+                {post.imageUrls.map((url, index) => (
+                  <CarouselItem key={index}>
+                    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border">
+                      <img
+                        src={url}
+                        alt={`${post.title ?? 'Post image'} - ${index + 1}`}
+                        className="object-cover w-full h-full"
+                      />
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="left-2" />
+              <CarouselNext className="right-2" />
+            </Carousel>
+          </div>
+        ) : (post.imageUrl || (post.imageUrls && post.imageUrls.length === 1)) && (
           <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border mt-2">
             <img
-              src={post.imageUrl}
+              src={post.imageUrls?.[0] || post.imageUrl || ''}
               alt={post.title ?? 'Post image'}
               className="object-cover w-full h-full"
             />

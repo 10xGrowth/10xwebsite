@@ -4,12 +4,20 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@platform/auth";
 import { PostCard } from "@platform/community";
 import { getUserBookmarksAction } from "@platform/community/server";
-import { Loader2, Bookmark } from "lucide-react";
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@platform/ui/components/select";
+import { Loader2, Bookmark, ArrowUpDown } from "lucide-react";
 
 export function BookmarksContent() {
   const { user } = useAuth();
   const [bookmarks, setBookmarks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sortBy, setSortBy] = useState<'latest' | 'oldest'>('latest');
 
   useEffect(() => {
     async function fetchBookmarks() {
@@ -32,6 +40,12 @@ export function BookmarksContent() {
     );
   }
 
+  const sortedBookmarks = [...(bookmarks || [])].sort((a, b) => {
+    const dateA = new Date(a.createdAt || 0).getTime();
+    const dateB = new Date(b.createdAt || 0).getTime();
+    return sortBy === 'latest' ? dateB - dateA : dateA - dateB;
+  });
+
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
@@ -41,6 +55,18 @@ export function BookmarksContent() {
           <p className="text-sm text-muted-foreground mt-1">
             {bookmarks.length} post{bookmarks.length !== 1 ? 's' : ''} saved for later
           </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">Sort by:</label>
+          <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
+            <SelectTrigger className="w-[130px] h-9 text-xs">
+              <SelectValue placeholder="Sort by" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="latest">Latest first</SelectItem>
+              <SelectItem value="oldest">Oldest first</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -59,7 +85,7 @@ export function BookmarksContent() {
         </div>
       ) : (
         <div className="space-y-4">
-          {bookmarks.map((post) => (
+          {sortedBookmarks.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}
         </div>

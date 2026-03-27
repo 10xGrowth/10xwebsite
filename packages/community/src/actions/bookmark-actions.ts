@@ -43,6 +43,8 @@ export async function getUserBookmarksAction(userId: string) {
       success: true,
       data: bookmarkResults.map(r => ({
         ...r.post,
+        imageUrl: r.post.imageUrl,
+        imageUrls: r.post.imageUrls,
         isBookmarked: true,
         user: {
           fullName: r.author.fullName,

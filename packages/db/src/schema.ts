@@ -80,6 +80,7 @@ export const posts = pgTable("posts", {
   title: text("title"),
   description: text("description").notNull(),
   imageUrl: text("image_url"),
+  imageUrls: jsonb("image_urls").$type<string[]>().default([]),
   linkUrl: text("link_url"),
   postType: text("post_type").default("story").notNull(), // story, idea, event, knowledge, job, internship, fellowship, investment, solution, learning, problem
   likesCount: integer("likes_count").default(0).notNull(),

@@ -8,8 +8,10 @@ export function useDashboardMenu() {
 
   const baseMenu = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    ...(slug === 'sasarjan' ? [
+    ...(slug === 'sasarjan' || slug === '10xgrowth' ? [
       { name: 'My Activity', href: '/dashboard/activity', icon: Clock },
+    ] : []),
+    ...(slug === 'sasarjan' ? [
       { name: 'My Posts', href: '/dashboard/my-posts', icon: FileText },
       { name: 'Bookmarks', href: '/dashboard/bookmarks', icon: Bookmark },
     ] : []),
