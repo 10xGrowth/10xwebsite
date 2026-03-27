@@ -59,7 +59,10 @@ const Navbar = () => {
  
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => {
-              const isActive = link.href === '/' ? pathname === '/' : pathname?.startsWith(link.href);
+              const isActive = link.href === "/" 
+                ? pathname === "/" 
+                : pathname === link.href || pathname?.startsWith(link.href + "/");
+              
               return (
                 <Link
                   key={link.name}
@@ -124,16 +127,23 @@ const Navbar = () => {
                 </button>
               </div>
               <div className="flex flex-col gap-2 px-6">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="text-lg font-medium text-white/70 hover:text-white hover:bg-white/5 rounded-xl px-4 py-3 transition-all duration-200"
-                  >
-                    {link.name}
-                  </Link>
-                ))}
+                {navLinks.map((link) => {
+                  const isActive = link.href === "/" 
+                    ? pathname === "/" 
+                    : pathname === link.href || pathname?.startsWith(link.href + "/");
+                  return (
+                    <Link
+                      key={link.name}
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`text-lg font-medium rounded-xl px-4 py-3 transition-all duration-200 ${
+                        isActive ? 'text-white bg-white/5' : 'text-white/70 hover:text-white hover:bg-white/5'
+                      }`}
+                    >
+                      {link.name}
+                    </Link>
+                  );
+                })}
                 {user && (
                    <div className="mt-4 px-4 flex">
                      <UserMenu />

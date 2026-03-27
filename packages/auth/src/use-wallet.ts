@@ -54,7 +54,12 @@ export function useWallet() {
       }
     }
 
-    setWallet(walletData);
+    setWallet(walletData ? {
+      ...walletData,
+      userId: walletData.user_id,
+      createdAt: walletData.created_at,
+      updatedAt: walletData.updated_at
+    } : null);
 
     if (walletData) {
       const { data: txData } = await supabase
@@ -63,7 +68,11 @@ export function useWallet() {
         .eq("wallet_id", walletData.id)
         .order("created_at", { ascending: false });
       
-      setTransactions(txData || []);
+      setTransactions((txData || []).map(tx => ({
+        ...tx,
+        walletId: tx.wallet_id,
+        createdAt: tx.created_at
+      })));
     }
 
     setLoading(false);

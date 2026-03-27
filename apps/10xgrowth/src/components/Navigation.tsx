@@ -60,8 +60,6 @@ export function Navigation() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-
-
   const headerBackground = useTransform(
     scrollY,
     [0, 50],
@@ -115,7 +113,10 @@ export function Navigation() {
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center space-x-8">
             {navLinks.map((link) => {
-              const isActive = link.href === "/" ? pathname === "/" : pathname?.startsWith(link.href);
+              const isActive = link.href === "/" 
+                ? pathname === "/" 
+                : pathname === link.href || pathname?.startsWith(link.href + "/");
+              
               return (
                 <button
                   key={link.name}
@@ -184,17 +185,22 @@ export function Navigation() {
             className="md:hidden bg-background border-b border-border absolute w-full"
           >
             <div className="px-4 pt-2 pb-6 space-y-2 shadow-xl">
-              {navLinks.map((link) => (
-                <button
-                  key={link.name}
-                  onClick={() => handleNavClick(link.href, link.type)}
-                  suppressHydrationWarning
-                  className={`block w-full text-left px-3 py-4 text-base font-medium hover:bg-muted rounded-lg ${pathname === link.href ? "text-[hsl(var(--blue-tech))]" : "text-foreground"
-                    }`}
-                >
-                  {link.name}
-                </button>
-              ))}
+              {navLinks.map((link) => {
+                const isActive = link.href === "/" 
+                  ? pathname === "/" 
+                  : pathname === link.href || pathname?.startsWith(link.href + "/");
+                return (
+                  <button
+                    key={link.name}
+                    onClick={() => handleNavClick(link.href, link.type)}
+                    suppressHydrationWarning
+                    className={`block w-full text-left px-3 py-4 text-base font-medium hover:bg-muted rounded-lg ${isActive ? "text-[hsl(var(--blue-tech))]" : "text-foreground"
+                      }`}
+                  >
+                    {link.name}
+                  </button>
+                );
+              })}
               <div className="pt-4">
                 {user ? (
                   <UserMenu />

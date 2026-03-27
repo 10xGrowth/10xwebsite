@@ -1,0 +1,124 @@
+'use client';
+
+import { 
+  Tabs, TabsContent, TabsList, TabsTrigger 
+} from "@platform/ui/components/tabs";
+import { 
+  useMyPosts, useLikedPosts, useCommentedPosts, useBookmarks, PostCard 
+} from "@platform/community";
+import { Loader2, FileText, Heart, MessageSquare, Bookmark, Clock } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+
+export function ActivityContent() {
+  const { data: posts, isLoading: loadingPosts } = useMyPosts();
+  const { data: likedPosts, isLoading: loadingLikes } = useLikedPosts();
+  const { data: commentedPosts, isLoading: loadingComments } = useCommentedPosts();
+  const { data: bookmarkedPosts, isLoading: loadingBookmarks } = useBookmarks();
+
+  const isLoading = loadingPosts || loadingLikes || loadingComments || loadingBookmarks;
+
+  return (
+    <div className="p-6 space-y-8 min-h-screen">
+      {/* Header */}
+      <div>
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
+          <Clock className="w-3.5 h-3.5" />
+          Recent Activity
+        </div>
+        <h1 className="text-3xl font-bold text-foreground">My Activity</h1>
+        <p className="text-muted-foreground mt-2 max-w-2xl">
+          Track all your interactions in the community, including posts you&apos;ve shared, liked, commented on, or saved for later.
+        </p>
+      </div>
+
+      <Tabs defaultValue="posts" className="w-full">
+        <TabsList className="bg-muted/50 p-1 mb-8">
+          <TabsTrigger value="posts" className="gap-2">
+            <FileText className="w-4 h-4" />
+            Posts ({posts?.length ?? 0})
+          </TabsTrigger>
+          <TabsTrigger value="likes" className="gap-2">
+            <Heart className="w-4 h-4" />
+            Likes ({likedPosts?.length ?? 0})
+          </TabsTrigger>
+          <TabsTrigger value="comments" className="gap-2">
+            <MessageSquare className="w-4 h-4" />
+            Comments ({commentedPosts?.length ?? 0})
+          </TabsTrigger>
+          <TabsTrigger value="bookmarks" className="gap-2">
+            <Bookmark className="w-4 h-4" />
+            Bookmarks ({bookmarkedPosts?.length ?? 0})
+          </TabsTrigger>
+        </TabsList>
+
+        {isLoading ? (
+          <div className="flex items-center justify-center py-24">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : (
+          <>
+            <TabsContent value="posts" className="space-y-4 focus-visible:outline-none focus-visible:ring-0">
+              {posts?.length === 0 ? (
+                <EmptyState icon={FileText} title="No posts yet" description="You haven't shared any posts in the community yet." />
+              ) : (
+                posts?.map(post => <PostCard key={post.id} post={post} />)
+              )}
+            </TabsContent>
+
+            <TabsContent value="likes" className="space-y-4 focus-visible:outline-none focus-visible:ring-0">
+              {likedPosts?.length === 0 ? (
+                <EmptyState icon={Heart} title="No likes yet" description="Posts you like will show up here." />
+              ) : (
+                likedPosts?.map(post => <PostCard key={post.id} post={post} />)
+              )}
+            </TabsContent>
+
+            <TabsContent value="comments" className="space-y-4 focus-visible:outline-none focus-visible:ring-0">
+              {commentedPosts?.length === 0 ? (
+                <EmptyState icon={MessageSquare} title="No comments yet" description="Posts you've commented on will be listed here." />
+              ) : (
+                commentedPosts?.map(post => (
+                  <div key={post.id} className="space-y-2">
+                    <PostCard post={post} />
+                    {post.userComment && (
+                      <div className="ml-8 p-3 rounded-xl bg-muted/30 border border-border text-xs text-muted-foreground relative overflow-hidden">
+                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/20" />
+                        <div className="flex justify-between mb-1.5 font-medium text-[10px] uppercase tracking-wider text-primary">
+                          <span>Your Comment</span>
+                          <span>{formatDistanceToNow(new Date(post.userComment.createdAt), { addSuffix: true })}</span>
+                        </div>
+                        <p className="italic underline-offset-2">&ldquo;{post.userComment.text}&rdquo;</p>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </TabsContent>
+
+            <TabsContent value="bookmarks" className="space-y-4 focus-visible:outline-none focus-visible:ring-0">
+              {bookmarkedPosts?.length === 0 ? (
+                <EmptyState icon={Bookmark} title="No bookmarks yet" description="Save posts for later and find them easily here." />
+              ) : (
+                bookmarkedPosts?.map(post => <PostCard key={post.id} post={post} />)
+              )}
+            </TabsContent>
+          </>
+        )}
+      </Tabs>
+    </div>
+  );
+}
+
+function EmptyState({ icon: Icon, title, description }: { icon: any, title: string, description: string }) {
+  return (
+    <div className="text-center py-20 rounded-3xl border border-dashed border-border bg-card/50 backdrop-blur-sm">
+      <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-6">
+        <Icon className="h-8 w-8 text-muted-foreground" />
+      </div>
+      <h3 className="text-xl font-bold mb-2 text-foreground">{title}</h3>
+      <p className="text-muted-foreground max-w-xs mx-auto text-sm leading-relaxed">
+        {description}
+      </p>
+    </div>
+  );
+}

@@ -117,7 +117,7 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
   }) => {
     if (!user) return { error: new Error("Not authenticated") };
 
-    // Get app ID from slug
+    // 1. Get app ID from slug
     const { data: app } = await supabase
       .from("apps")
       .select("id")
@@ -126,27 +126,34 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
 
     if (!app) return { error: new Error("App not found") };
 
-    // Check credits
-    const { data: wallet } = await supabase
+    // 2. Get profile type details to determine cost
+    const { data: profileType } = await supabase
+      .from("profile_types")
+      .select("slug")
+      .eq("id", input.profileTypeId)
+      .single();
+
+    // 3. Resolve billing rules based on the type being created
+    const rules = getBillingRules(profileType?.slug);
+    const cost = rules.costs.profile;
+
+    // 4. Check/Initialize wallet
+    let { data: wallet } = await supabase
       .from("wallets")
       .select("id, balance")
       .eq("user_id", user.id)
       .maybeSingle();
     
-    // Auto-create wallet if missing (safety net)
-    const rules = getBillingRules(); // Generic defaults
-    let activeWalletId = wallet?.id;
-    let balance = wallet?.balance ?? rules.initialCredits;
-
     if (!wallet) {
+      // Create initial wallet if missing
       const { data: newWallet } = await supabase
         .from("wallets")
         .insert({ user_id: user.id, balance: rules.initialCredits, plan: "free" })
         .select()
         .single();
+      
       if (newWallet) {
-        activeWalletId = newWallet.id;
-        balance = rules.initialCredits;
+        wallet = newWallet;
         await supabase.from("wallet_transactions").insert({
           wallet_id: newWallet.id,
           amount: rules.initialCredits,
@@ -156,12 +163,14 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
       }
     }
 
-    // Use existing rules (from fallback above) for the generic profile cost
+    if (!wallet) return { error: new Error("Failed to initialize wallet") };
 
-    if (balance < rules.costs.profile) {
-      return { error: new Error("Insufficient credits. Please upgrade your plan.") };
+    // 5. Check if enough credits
+    if (wallet.balance < cost) {
+      return { error: new Error(`Insufficient credits. Creating a ${profileType?.slug || 'profile'} requires ${cost} credits. Your balance: ${wallet.balance}`) };
     }
 
+    // 6. Create the profile
     const { error: insertError } = await supabase.from("user_profiles").insert({
       user_id: user.id,
       app_id: app.id,
@@ -175,20 +184,21 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
 
     if (insertError) return { error: insertError };
 
-    // Deduct credit
-    if (activeWalletId) {
-      await supabase
-        .from("wallets")
-        .update({ balance: balance - rules.costs.profile, updated_at: new Date().toISOString() })
-        .eq("id", activeWalletId);
-      
-      await supabase.from("wallet_transactions").insert({
-        wallet_id: activeWalletId,
-        amount: -rules.costs.profile,
-        type: "consumption",
-        description: `Profile creation: ${input.title}`,
-      });
-    }
+    // 7. Deduct credits
+    await supabase
+      .from("wallets")
+      .update({ 
+        balance: wallet.balance - cost, 
+        updated_at: new Date().toISOString() 
+      })
+      .eq("id", wallet.id);
+    
+    await supabase.from("wallet_transactions").insert({
+      wallet_id: wallet.id,
+      amount: -cost,
+      type: "consumption",
+      description: `Profile creation: ${input.title} (${profileType?.slug})`,
+    });
 
     await fetchProfiles();
     return { error: null };

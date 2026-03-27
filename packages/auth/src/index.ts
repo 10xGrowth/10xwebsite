@@ -14,3 +14,4 @@ export { UserMenu } from "./UserMenu";
 export { useWallet } from "./use-wallet";
 export { WalletView } from "./WalletView";
 export { ProfileSwitcher } from "./ProfileSwitcher";
+export { ProfileManager } from "./ProfileManager";
