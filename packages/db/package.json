@@ -9,10 +9,12 @@
     "./server": "./src/server.ts"
   },
   "dependencies": {
+    "@platform/config": "workspace:*",
     "drizzle-orm": "^0.39.3",
     "drizzle-zod": "^0.7.0",
     "pg": "^8.16.3",
     "zod": "^3.24.2"
+
   },
   "devDependencies": {
     "@types/pg": "^8.11.14",

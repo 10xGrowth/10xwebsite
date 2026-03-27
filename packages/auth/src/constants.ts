@@ -21,4 +21,5 @@ export const TYPE_COLORS: Record<string, string> = {
   professional: "bg-purple-100 text-purple-700",
 };
 
-export * from "./billing-config";
+export * from "@platform/config";
+

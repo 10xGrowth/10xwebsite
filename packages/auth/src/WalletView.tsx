@@ -6,7 +6,8 @@ import { Wallet, CreditCard, History, Zap, CheckCircle2, ArrowUpRight, ArrowDown
 import { Button } from "@platform/ui/components/button";
 import { cn } from "@platform/ui";
 import { formatDistanceToNow } from "date-fns";
-import { SUBSCRIPTION_PLANS } from "./billing-config";
+import { SUBSCRIPTION_PLANS } from "@platform/config";
+
 
 
 export function WalletView({ onViewPlans }: { onViewPlans?: () => void }) {

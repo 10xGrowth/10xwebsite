@@ -209,10 +209,13 @@ export const wallets = pgTable("wallets", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
   balance: integer("balance").default(4).notNull(),
-  plan: text("plan").default("free").notNull(), // free, pro, enterprise
+  plan: text("plan").default("free").notNull(), // free, tier1, tier2
+  subscriptionStatus: text("subscription_status").default("active").notNull(), // active, past_due, canceled
+  lastRefillAt: timestamp("last_refill_at").defaultNow().notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
 
 export const walletTransactions = pgTable("wallet_transactions", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -340,7 +343,8 @@ export const insertCircleFundSchema = createInsertSchema(circleFunds).omit({ id:
 export const insertDonationSchema = createInsertSchema(donations).omit({ id: true, createdAt: true });
 export const insertUserPointsSchema = createInsertSchema(userPoints).omit({ id: true, createdAt: true });
 
-export const insertWalletSchema = createInsertSchema(wallets).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertWalletSchema = createInsertSchema(wallets).omit({ id: true, createdAt: true, updatedAt: true, lastRefillAt: true });
+
 export const insertWalletTransactionSchema = createInsertSchema(walletTransactions).omit({ id: true, createdAt: true });
 
 export const circleCategoryEnum = z.enum([

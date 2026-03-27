@@ -14,7 +14,8 @@ export { UserMenu } from "./UserMenu";
 export { useWallet } from "./use-wallet";
 export { WalletView } from "./WalletView";
 export { Pricing } from "./Pricing";
-export { SUBSCRIPTION_PLANS, getBillingRules } from "./billing-config";
+export { SUBSCRIPTION_PLANS, getBillingRules } from "@platform/config";
+
 export { ProfileSwitcher } from "./ProfileSwitcher";
 export { ProfileManager } from "./ProfileManager";
 

@@ -123,11 +123,12 @@ export const BILLING_CONFIG: Record<string, Partial<BillingRules>> = {
   },
   
   investor: {
-    initialCredits: 4,
+    initialCredits: 0, // Investors get NO free credits to start
     costs: {
-      profile: 2, // Example: Investor profiles are more expensive
+      profile: 5, // Investor profiles are more expensive
     },
   },
+
   
   student: {
     initialCredits: 10, // Students get a large education bonus
@@ -153,4 +154,3 @@ export function getBillingRules(role?: string, plan: string = 'free'): BillingRu
     limits: planDetails.limits,
   };
 }
-

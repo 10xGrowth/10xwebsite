@@ -137,40 +137,23 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
     const rules = getBillingRules(profileType?.slug);
     const cost = rules.costs.profile;
 
-    // 4. Check/Initialize wallet
-    let { data: wallet } = await supabase
-      .from("wallets")
-      .select("id, balance")
-      .eq("user_id", user.id)
-      .maybeSingle();
-    
-    if (!wallet) {
-      // Create initial wallet if missing
-      const { data: newWallet } = await supabase
-        .from("wallets")
-        .insert({ user_id: user.id, balance: rules.initialCredits, plan: "free" })
-        .select()
-        .single();
-      
-      if (newWallet) {
-        wallet = newWallet;
-        await supabase.from("wallet_transactions").insert({
-          wallet_id: newWallet.id,
-          amount: rules.initialCredits,
-          type: "bonus",
-          description: "Welcome credits (Free plan)",
-        });
-      }
+    // 3. Enforce billing via API (Server-side CreditManager)
+    const billingRes = await fetch("/api/billing/action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: user.id,
+        action: "CREATE_PROFILE",
+        description: `Profile creation: ${input.title} (${profileType?.slug})`,
+      }),
+    });
+
+    const billingData = await billingRes.json();
+    if (!billingRes.ok || !billingData.success) {
+      return { error: new Error(billingData.reason || "Billing enforcement failed") };
     }
 
-    if (!wallet) return { error: new Error("Failed to initialize wallet") };
-
-    // 5. Check if enough credits
-    if (wallet.balance < cost) {
-      return { error: new Error(`Insufficient credits. Creating a ${profileType?.slug || 'profile'} requires ${cost} credits. Your balance: ${wallet.balance}`) };
-    }
-
-    // 6. Create the profile
+    // 4. Create the profile (Now that billing is authorized and deducted)
     const { error: insertError } = await supabase.from("user_profiles").insert({
       user_id: user.id,
       app_id: app.id,
@@ -182,23 +165,12 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
       is_primary: input.isPrimary || false,
     });
 
-    if (insertError) return { error: insertError };
+    if (insertError) {
+      // NOTE: In a perfect world, we'd refund credits here if insertion fails.
+      // But for V1 "Fake/Extension", we'll keep it simple.
+      return { error: insertError };
+    }
 
-    // 7. Deduct credits
-    await supabase
-      .from("wallets")
-      .update({ 
-        balance: wallet.balance - cost, 
-        updated_at: new Date().toISOString() 
-      })
-      .eq("id", wallet.id);
-    
-    await supabase.from("wallet_transactions").insert({
-      wallet_id: wallet.id,
-      amount: -cost,
-      type: "consumption",
-      description: `Profile creation: ${input.title} (${profileType?.slug})`,
-    });
 
     await fetchProfiles();
     return { error: null };

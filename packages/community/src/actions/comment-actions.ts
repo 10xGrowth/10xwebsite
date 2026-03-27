@@ -1,15 +1,20 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { db, comments, posts, globalProfiles } from '@platform/db/server';
+import { db, comments, posts, globalProfiles, CreditManager } from '@platform/db/server';
 import { eq, desc } from 'drizzle-orm';
 import type { InsertComment } from '@platform/db';
 
 export async function addCommentAction(commentData: InsertComment) {
   try {
+    // 1. Enforce billing/limits (Daily comment limit)
+    const billing = await CreditManager.performAction(commentData.userId, 'CREATE_COMMENT');
+    if (!billing.success) return { success: false, error: billing.reason };
+
     const [comment] = await db.insert(comments).values(commentData).returning();
     revalidatePath('/community');
     return { success: true, data: comment };
+
   } catch (error) {
     console.error('Error adding comment:', error);
     return { success: false, error: (error as Error).message };

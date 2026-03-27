@@ -5,9 +5,64 @@ import { motion } from 'framer-motion';
 import { Check, Zap, Star, Rocket, Shield, ArrowRight } from 'lucide-react';
 import { Button } from '@platform/ui/components/button';
 import { cn } from '@platform/ui';
-import { SUBSCRIPTION_PLANS } from './billing-config';
+import { SUBSCRIPTION_PLANS } from '@platform/config';
+
+import { useAuth, useWallet } from '@platform/auth';
+import { useToast } from '@platform/ui';
+import { Loader2 } from 'lucide-react';
+
 
 export function Pricing() {
+  const { user } = useAuth();
+  const { wallet, refetch } = useWallet();
+  const { toast } = useToast();
+  const [upgradingFor, setUpgradingFor] = React.useState<string | null>(null);
+
+  const handleUpgrade = async (plan: any) => {
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please login to upgrade your plan.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setUpgradingFor(plan.id);
+    try {
+      const res = await fetch('/api/billing/upgrade', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId: user.id,
+          planId: plan.id,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        toast({
+          title: "Plan Upgraded!",
+          description: data.message,
+        });
+        await refetch();
+      } else {
+        throw new Error(data.error || "Upgrade failed");
+      }
+    } catch (error) {
+      toast({
+        title: "Upgrade Failed",
+        description: error instanceof Error ? error.message : "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setUpgradingFor(null);
+    }
+  };
+
   return (
     <section className="py-20 px-4">
       <div className="max-w-7xl mx-auto">
@@ -33,9 +88,17 @@ export function Pricing() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {Object.values(SUBSCRIPTION_PLANS).map((plan, index) => (
-            <PricingCard key={plan.id} plan={plan} index={index} />
+            <PricingCard 
+              key={plan.id} 
+              plan={plan} 
+              index={index} 
+              onUpgrade={() => handleUpgrade(plan)}
+              isCurrentPlan={wallet?.plan === (Object.keys(SUBSCRIPTION_PLANS).find(key => (SUBSCRIPTION_PLANS as any)[key].id === plan.id) || 'free')}
+              isLoading={upgradingFor === plan.id}
+            />
           ))}
         </div>
+
 
         <motion.div 
           initial={{ opacity: 0 }}
@@ -65,7 +128,7 @@ export function Pricing() {
   );
 }
 
-function PricingCard({ plan, index }: { plan: any; index: number }) {
+function PricingCard({ plan, index, onUpgrade, isCurrentPlan, isLoading }: { plan: any; index: number; onUpgrade: () => void; isCurrentPlan: boolean; isLoading: boolean }) {
   const isTier1 = plan.id === 'pro';
   const isTier2 = plan.id === 'enterprise';
   const isFree = plan.id === 'free';
@@ -129,18 +192,30 @@ function PricingCard({ plan, index }: { plan: any; index: number }) {
       </div>
 
       <Button 
+        disabled={isCurrentPlan || isLoading}
+        onClick={onUpgrade}
         className={cn(
           "w-full py-7 rounded-2xl font-bold text-base transition-all group",
           isTier1 
             ? "bg-white text-primary hover:bg-white/90 shadow-xl shadow-black/10" 
             : isTier2
               ? "bg-gradient-to-r from-primary to-purple-600 text-white border-none hover:opacity-90"
-              : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+              : "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          isCurrentPlan && "opacity-50 cursor-default"
         )}
       >
-        {isFree ? "Current Plan" : "Get Started"}
-        {!isFree && <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />}
+        {isLoading ? (
+          <Loader2 size={18} className="animate-spin" />
+        ) : isCurrentPlan ? (
+          "Current Plan"
+        ) : (
+          <>
+            {"Get Started"}
+            <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
+          </>
+        )}
       </Button>
+
       
       {plan.credits > 0 && (
         <p className={cn(
