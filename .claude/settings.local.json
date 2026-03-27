@@ -60,7 +60,8 @@
       "Bash(where py:*)",
       "Bash(python:*)",
       "Bash(python3 -c \"from pptx import Presentation; print\\(''ok''\\)\")",
-      "Bash(py -3 -c \"from pptx import Presentation; print\\(''ok''\\)\")"
+      "Bash(py -3 -c \"from pptx import Presentation; print\\(''ok''\\)\")",
+      "Bash(cd:*)"
     ]
   }
 }
