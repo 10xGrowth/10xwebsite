@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { readMarkdownFile } from "@/lib/markdown";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { DocBreadcrumb } from "@/components/DocBreadcrumb";
+import { DocActions } from "@/components/DocActions";
+
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ slug: string[] }>;
@@ -24,9 +27,18 @@ export default async function DevnotesPage({ params }: PageProps) {
   }
   breadcrumbItems.push({ label: title });
 
+  const slugStr = slug.join("/");
+
   return (
     <>
-      <DocBreadcrumb items={breadcrumbItems} />
+      <div className="flex items-start justify-between gap-4 mb-2">
+        <DocBreadcrumb items={breadcrumbItems} />
+        <DocActions
+          slug={slugStr}
+          apiEndpoint="/api/devnotes"
+          editUrl={`/devnotes/edit/${slugStr}`}
+        />
+      </div>
       <MarkdownRenderer content={doc.content} />
     </>
   );

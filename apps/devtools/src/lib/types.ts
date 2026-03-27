@@ -16,3 +16,51 @@ export interface BacklogEntry {
 export interface DocTree {
   [section: string]: DocEntry[];
 }
+
+// Search
+export interface SearchResult {
+  type: "devnote" | "backlog";
+  slug: string;
+  title: string;
+  section?: string;
+  snippet: string;
+  matchCount: number;
+}
+
+// Schema browser
+export interface SchemaColumn {
+  name: string;
+  type: string;
+  nullable: boolean;
+  defaultValue: string | null;
+  isPrimaryKey: boolean;
+  references: string | null;
+}
+
+export interface SchemaTable {
+  name: string;
+  dbName: string;
+  columns: SchemaColumn[];
+}
+
+// Bug tracker
+export interface BugEntry {
+  slug: string;
+  title: string;
+  severity: "critical" | "high" | "medium" | "low";
+  status: "open" | "in-progress" | "resolved" | "closed";
+  app: string;
+  reporter: string;
+  created: string;
+  filePath: string;
+}
+
+// App config viewer
+export interface AppConfigSummary {
+  slug: string;
+  name: string;
+  domain: string;
+  email: string;
+  features: Record<string, { enabled: boolean; route?: string }>;
+  navLinks: { label: string; href: string }[];
+}
