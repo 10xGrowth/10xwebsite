@@ -2,12 +2,15 @@
 
 import { useWallet } from "./use-wallet";
 import { motion } from "framer-motion";
-import { Wallet, CreditCard, History, Zap, CheckCircle2, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { Wallet, CreditCard, History, Zap, CheckCircle2, ArrowUpRight, ArrowDownRight, Sparkles } from "lucide-react";
 import { Button } from "@platform/ui/components/button";
 import { cn } from "@platform/ui";
 import { formatDistanceToNow } from "date-fns";
+import { SUBSCRIPTION_PLANS } from "./billing-config";
 
-export function WalletView() {
+
+export function WalletView({ onViewPlans }: { onViewPlans?: () => void }) {
+
   const { wallet, transactions, loading } = useWallet();
 
   if (loading) {
@@ -41,8 +44,9 @@ export function WalletView() {
             </div>
             <div className="mt-4 inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-1.5 rounded-full text-sm font-medium">
               <Zap size={14} className="text-amber-300 fill-amber-300" />
-              {wallet?.plan === 'free' ? 'Free Plan' : 'Pro Plan'}
+              {Object.values(SUBSCRIPTION_PLANS).find(p => p.id === wallet?.plan)?.name || 'Free Plan'}
             </div>
+
           </div>
           
           <div className="flex flex-col gap-3">
@@ -67,20 +71,34 @@ export function WalletView() {
                 <p className="font-bold text-lg capitalize">{wallet?.plan ?? 'Free'}</p>
               </div>
               <div className="space-y-3">
-                <div className="flex items-center gap-3 text-sm">
-                  <CheckCircle2 size={16} className="text-emerald-500" />
-                  <span>4 profiles included per app</span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <CheckCircle2 size={16} className="text-emerald-500" />
-                  <span>Basic support</span>
-                </div>
-                <div className="flex items-center gap-3 text-sm opacity-50">
-                  <div className="w-4 h-4 rounded-full border border-border" />
-                  <span>Advanced profile analytics</span>
-                </div>
+                {Object.values(SUBSCRIPTION_PLANS).find(p => p.id === wallet?.plan)?.features.slice(0, 3).map((feature) => (
+                  <div key={feature} className="flex items-center gap-3 text-sm">
+                    <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+                    <span>{feature}</span>
+                  </div>
+                ))}
+                {(wallet?.plan === 'free' || !wallet?.plan) && (
+                  <div className="flex items-center gap-3 text-sm opacity-50">
+                    <Sparkles size={16} className="text-primary/50 shrink-0" />
+                    <span>AI Content & Analytics</span>
+                  </div>
+                )}
               </div>
-              <Button variant="outline" className="w-full mt-2 rounded-xl">Upgrade to Pro</Button>
+              <Button 
+                variant="outline" 
+                className="w-full mt-2 rounded-xl border-primary/20 hover:bg-primary/5 hover:text-primary transition-all"
+                onClick={() => {
+                  if (onViewPlans) {
+                    onViewPlans();
+                  } else {
+                    document.getElementById('pricing-section')?.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+              >
+                View All Plans
+              </Button>
+
+
             </div>
           </div>
         </div>

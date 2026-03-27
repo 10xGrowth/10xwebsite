@@ -27,7 +27,7 @@ export default function DashboardWrapper() {
   }
 
   return (
-    <div className="pt-20">
+    <>
       <Navigation />
       <DashboardLayout
         menuItems={menuItems}
@@ -36,6 +36,7 @@ export default function DashboardWrapper() {
       >
         <DashboardContent className="flex-1" />
       </DashboardLayout>
-    </div>
+    </>
   );
 }
+

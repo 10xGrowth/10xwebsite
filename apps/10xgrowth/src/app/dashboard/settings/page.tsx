@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@platform/ui/component
 export default function SettingsPage() {
   const menuItems = useDashboardMenu();
   return (
-    <div className="pt-20">
+    <>
       <Navigation />
       <DashboardLayout menuItems={menuItems}>
         <div className="p-4 md:p-8 max-w-5xl mx-auto">
@@ -45,6 +45,7 @@ export default function SettingsPage() {
           </Tabs>
         </div>
       </DashboardLayout>
-    </div>
+    </>
   );
 }
+
