@@ -63,7 +63,8 @@
       "Bash(py -3 -c \"from pptx import Presentation; print\\(''ok''\\)\")",
       "Bash(cd:*)",
       "Bash(jq:*)",
-      "Bash(npx -y json5 -v)"
+      "Bash(npx -y json5 -v)",
+      "Bash(find developer/ -type f -name *.md)"
     ]
   },
   "hooks": {
@@ -73,7 +74,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.file_path // .tool_response.filePath // empty' | { read -r f; case \"$f\" in */packages/db/src/schema.ts) echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"Reminder: schema.ts was modified. Consider updating developer/devnotes/packages/db.md and running pnpm db:push + pnpm db:push:prod.\"}}';;  */src/config.ts) echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"Reminder: an app config.ts was modified. The /apps page in devtools auto-reads this, but consider updating the app devnote in developer/devnotes/apps/.\"}}';;  *.env*) echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"Reminder: an environment file was modified. Consider updating developer/devnotes/01-environment-variables.md.\"}}';;  */packages/*/src/*) echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"Reminder: a shared package was modified. Consider updating the corresponding devnote in developer/devnotes/packages/.\"}}';;  *) ;; esac; }",
+            "command": "node .claude/hooks/doc-reminder.js",
             "timeout": 5
           }
         ]

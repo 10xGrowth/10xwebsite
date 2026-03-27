@@ -28,13 +28,17 @@ Welcome to the 10xwebsite monorepo developer docs. Browse these pages in the Dev
 - [10xGrowth](devnotes/apps/10xgrowth.md) — B2B growth consulting, 7 services, AI Advisor
 - [SaSarjan](devnotes/apps/sasarjan.md) — Collective prosperity, admin panel, initiatives
 - [SevaPremi](devnotes/apps/sevapremi.md) — Collective action, Circles, impact platform
+- [DevTools](devnotes/apps/devtools.md) — Internal dev portal, docs, bugs, schema browser, freshness audit
 
 ## Guides
 
 - [Adding a New App](devnotes/guides/new-app.md) — Step-by-step scaffold → config → seed → deploy
+- [Keeping Docs Fresh](devnotes/guides/doc-freshness.md) — Three-layer freshness system: Claude hook, git hook, devtools audit
+- [Release Workflow](devnotes/guides/release-workflow.md) — Semi-automated release notes: generate from git, review, deploy
 
 ## Backlog
 
+- [DevTools](backlog/devtools.md) — DevTools improvements & future features
 - [Auth](backlog/auth.md) — Authentication & profile tasks
 - [Community](backlog/community.md) — Community feature tasks
 - [Circles](backlog/circles.md) — Circles feature tasks

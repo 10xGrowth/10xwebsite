@@ -55,6 +55,21 @@ export interface BugEntry {
   filePath: string;
 }
 
+// Release notes
+export interface ReleaseEntry {
+  slug: string;
+  title: string;
+  status: "draft" | "testing" | "released";
+  created: string;
+  released: string;
+  version: string;
+  commits: number;
+  contributors: string[];
+  apps: string[];
+  packages: string[];
+  filePath: string;
+}
+
 // App config viewer
 export interface AppConfigSummary {
   slug: string;

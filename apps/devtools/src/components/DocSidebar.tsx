@@ -17,9 +17,11 @@ import {
   Users,
   FileText,
   Bug,
+  ShieldCheck,
+  Rocket,
 } from "lucide-react";
 import { useState } from "react";
-import type { DocTree, BacklogEntry, BugEntry } from "@/lib/types";
+import type { DocTree, BacklogEntry, BugEntry, ReleaseEntry } from "@/lib/types";
 import { SearchInput } from "./SearchInput";
 
 const SECTION_ICONS: Record<string, React.ReactNode> = {
@@ -38,9 +40,10 @@ interface DocSidebarProps {
   docTree: DocTree;
   backlogFiles: BacklogEntry[];
   bugFiles: BugEntry[];
+  releaseFiles: ReleaseEntry[];
 }
 
-export function DocSidebar({ docTree, backlogFiles, bugFiles }: DocSidebarProps) {
+export function DocSidebar({ docTree, backlogFiles, bugFiles, releaseFiles }: DocSidebarProps) {
   const pathname = usePathname();
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = { backlog: true };
@@ -208,6 +211,39 @@ export function DocSidebar({ docTree, backlogFiles, bugFiles }: DocSidebarProps)
         <span>All Bugs</span>
       </Link>
 
+      {/* Releases Section */}
+      <div className="flex items-center justify-between mt-6 mb-2 px-2">
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Releases
+          </span>
+          {releaseFiles.filter((r) => r.status === "draft" || r.status === "testing").length > 0 && (
+            <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+              {releaseFiles.filter((r) => r.status === "draft" || r.status === "testing").length}
+            </span>
+          )}
+        </div>
+        <Link
+          href="/releases/new"
+          className="p-1 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+          title="New release"
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+
+      <Link
+        href="/releases"
+        className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium transition-colors ${
+          pathname === "/releases" || pathname.startsWith("/releases/")
+            ? "bg-primary/10 text-primary"
+            : "text-muted-foreground hover:text-foreground hover:bg-accent/30"
+        }`}
+      >
+        <Rocket className="h-4 w-4" />
+        <span>All Releases</span>
+      </Link>
+
       {/* Tools Section */}
       <div className="mt-6 px-2">
         <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -216,6 +252,7 @@ export function DocSidebar({ docTree, backlogFiles, bugFiles }: DocSidebarProps)
       </div>
       <div className="mt-2 space-y-0.5">
         {[
+          { href: "/freshness", icon: <ShieldCheck className="h-4 w-4" />, label: "Doc Freshness" },
           { href: "/schema", icon: <Database className="h-4 w-4" />, label: "Schema Browser" },
           { href: "/apps", icon: <AppWindow className="h-4 w-4" />, label: "App Configs" },
           { href: "/commands", icon: <Terminal className="h-4 w-4" />, label: "Commands" },
