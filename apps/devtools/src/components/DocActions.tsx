@@ -6,7 +6,7 @@ import { useState } from "react";
 
 interface DocActionsProps {
   slug: string;
-  apiEndpoint: "/api/devnotes" | "/api/backlog" | "/api/bugs";
+  apiEndpoint: "/api/devnotes" | "/api/backlog" | "/api/bugs" | "/api/releases";
   editUrl: string;
 }
 

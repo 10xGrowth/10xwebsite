@@ -29,7 +29,7 @@ import {
 interface MarkdownEditorProps {
   initialContent: string;
   slug: string;
-  apiEndpoint: "/api/devnotes" | "/api/backlog" | "/api/bugs";
+  apiEndpoint: "/api/devnotes" | "/api/backlog" | "/api/bugs" | "/api/releases";
   backUrl: string;
   isNew?: boolean;
 }

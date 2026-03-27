@@ -1,12 +1,13 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
-import type { DocEntry, BacklogEntry, BugEntry, DocTree } from "./types";
+import type { DocEntry, BacklogEntry, BugEntry, ReleaseEntry, DocTree } from "./types";
 
 const DEVELOPER_DIR = path.join(process.cwd(), "../../developer");
 const DEVNOTES_DIR = path.join(DEVELOPER_DIR, "devnotes");
 const BACKLOG_DIR = path.join(DEVELOPER_DIR, "backlog");
 const BUGS_DIR = path.join(DEVELOPER_DIR, "bugs");
+const RELEASES_DIR = path.join(DEVELOPER_DIR, "releases");
 
 function scanMarkdownFiles(dir: string, basePath: string[] = []): { filePath: string; slug: string[] }[] {
   const results: { filePath: string; slug: string[] }[] = [];
@@ -224,11 +225,80 @@ export function bugFileExists(slug: string): boolean {
   return fs.existsSync(path.join(BUGS_DIR, slug + ".md"));
 }
 
+// ── Release operations ──
+
+const RELEASE_STATUS_ORDER: Record<string, number> = { draft: 0, testing: 1, released: 2 };
+
+export function getReleaseFiles(): ReleaseEntry[] {
+  if (!fs.existsSync(RELEASES_DIR)) return [];
+
+  const entries = fs.readdirSync(RELEASES_DIR).filter((f) => f.endsWith(".md"));
+  const results: ReleaseEntry[] = [];
+
+  for (const fileName of entries) {
+    const filePath = path.join(RELEASES_DIR, fileName);
+    const raw = fs.readFileSync(filePath, "utf-8");
+    const { data } = matter(raw);
+    results.push({
+      slug: fileName.replace(/\.md$/, ""),
+      title: (data.title as string) || fileName.replace(/\.md$/, ""),
+      status: (data.status as ReleaseEntry["status"]) || "draft",
+      created: (data.created as string) || "",
+      released: (data.released as string) || "",
+      version: (data.version as string) || "",
+      commits: (data.commits as number) || 0,
+      contributors: (data.contributors as string[]) || [],
+      apps: (data.apps as string[]) || [],
+      packages: (data.packages as string[]) || [],
+      filePath,
+    });
+  }
+
+  return results.sort((a, b) => {
+    const statusDiff = (RELEASE_STATUS_ORDER[a.status] ?? 9) - (RELEASE_STATUS_ORDER[b.status] ?? 9);
+    if (statusDiff !== 0) return statusDiff;
+    return b.created.localeCompare(a.created);
+  });
+}
+
+export function readReleaseFile(slug: string): { frontmatter: Record<string, unknown>; content: string } | null {
+  const filePath = path.join(RELEASES_DIR, slug + ".md");
+  if (!fs.existsSync(filePath)) return null;
+  const raw = fs.readFileSync(filePath, "utf-8");
+  const { data, content } = matter(raw);
+  return { frontmatter: data, content };
+}
+
+export function readRawReleaseFile(slug: string): string | null {
+  const filePath = path.join(RELEASES_DIR, slug + ".md");
+  if (!fs.existsSync(filePath)) return null;
+  return fs.readFileSync(filePath, "utf-8");
+}
+
+export function writeReleaseFile(slug: string, rawContent: string): void {
+  if (!fs.existsSync(RELEASES_DIR)) {
+    fs.mkdirSync(RELEASES_DIR, { recursive: true });
+  }
+  fs.writeFileSync(path.join(RELEASES_DIR, slug + ".md"), rawContent, "utf-8");
+}
+
+export function deleteReleaseFile(slug: string): boolean {
+  const filePath = path.join(RELEASES_DIR, slug + ".md");
+  if (!fs.existsSync(filePath)) return false;
+  fs.unlinkSync(filePath);
+  return true;
+}
+
+export function releaseFileExists(slug: string): boolean {
+  return fs.existsSync(path.join(RELEASES_DIR, slug + ".md"));
+}
+
 // ── Stats & Recent files ──
 
-export function getStats(): { devnotesCount: number; backlogCount: number; sectionsCount: number } {
+export function getStats(): { devnotesCount: number; backlogCount: number; sectionsCount: number; releasesCount: number } {
   const devnoteFiles = scanMarkdownFiles(DEVNOTES_DIR);
   const backlogFiles = getBacklogFiles();
+  const releaseFiles = getReleaseFiles();
   const sections = new Set<string>();
   for (const file of devnoteFiles) {
     const raw = fs.readFileSync(file.filePath, "utf-8");
@@ -239,16 +309,17 @@ export function getStats(): { devnotesCount: number; backlogCount: number; secti
     devnotesCount: devnoteFiles.length,
     backlogCount: backlogFiles.length,
     sectionsCount: sections.size,
+    releasesCount: releaseFiles.length,
   };
 }
 
 export function getRecentFiles(limit: number = 8): Array<{
-  type: "devnote" | "backlog";
+  type: "devnote" | "backlog" | "release";
   slug: string;
   title: string;
   modified: Date;
 }> {
-  const results: Array<{ type: "devnote" | "backlog"; slug: string; title: string; modified: Date }> = [];
+  const results: Array<{ type: "devnote" | "backlog" | "release"; slug: string; title: string; modified: Date }> = [];
 
   const devnoteFiles = scanMarkdownFiles(DEVNOTES_DIR);
   for (const file of devnoteFiles) {
@@ -268,6 +339,17 @@ export function getRecentFiles(limit: number = 8): Array<{
     const stat = fs.statSync(entry.filePath);
     results.push({
       type: "backlog",
+      slug: entry.slug,
+      title: entry.title,
+      modified: stat.mtime,
+    });
+  }
+
+  const releaseEntries = getReleaseFiles();
+  for (const entry of releaseEntries) {
+    const stat = fs.statSync(entry.filePath);
+    results.push({
+      type: "release",
       slug: entry.slug,
       title: entry.title,
       modified: stat.mtime,

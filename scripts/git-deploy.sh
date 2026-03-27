@@ -54,6 +54,32 @@ git push origin main
 echo "▶  Pushing to fork/main (ajaysanghani/10xwebsite → Vercel)..."
 git push fork main
 
+# ── Finalize release notes ────────────────────────────────────────────────────
+
+RELEASE_FILE=$(ls -t developer/releases/*.md 2>/dev/null | head -1)
+if [ -n "$RELEASE_FILE" ] && [ "$RELEASE_FILE" != "developer/releases/.gitkeep" ]; then
+  if grep -q 'status: "draft"\|status: "testing"' "$RELEASE_FILE"; then
+    TODAY=$(date +%Y-%m-%d)
+    echo "▶  Marking release notes as released..."
+    sed -i 's/status: "draft"/status: "released"/' "$RELEASE_FILE"
+    sed -i 's/status: "testing"/status: "released"/' "$RELEASE_FILE"
+    sed -i "s/released: \"\"/released: \"${TODAY}\"/" "$RELEASE_FILE"
+    git add "$RELEASE_FILE"
+    git commit -m "docs: mark release as shipped"
+    git push origin main
+    git push fork main
+
+    # Create git tag from the version field
+    VERSION=$(grep '^version:' "$RELEASE_FILE" | sed 's/version: "\(.*\)"/\1/')
+    if [ -n "$VERSION" ]; then
+      echo "▶  Creating git tag v${VERSION}..."
+      git tag -a "v${VERSION}" -m "Release ${VERSION}"
+      git push origin "v${VERSION}"
+      git push fork "v${VERSION}"
+    fi
+  fi
+fi
+
 # ── Return ───────────────────────────────────────────────────────────────────
 
 git checkout pre-main
