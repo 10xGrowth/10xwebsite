@@ -51,6 +51,8 @@ export async function getUserCommentsAction(userId: string) {
       success: true,
       data: commentResults.map(r => ({
         ...r.post,
+        imageUrl: r.post.imageUrl,
+        imageUrls: r.post.imageUrls,
         user: {
           fullName: r.author.fullName,
           avatarUrl: r.author.avatarUrl,

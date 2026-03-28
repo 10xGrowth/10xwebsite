@@ -61,6 +61,7 @@ export function useMyPosts(filter: MyPostsFilter = {}) {
         title: post.title,
         description: post.description,
         imageUrl: post.image_url ?? null,
+        imageUrls: post.image_urls ?? [],
         linkUrl: post.link_url ?? null,
         postType: post.post_type,
         visibility: post.visibility,

@@ -43,6 +43,8 @@ export async function getUserLikedPostsAction(userId: string) {
       success: true,
       data: likeResults.map(r => ({
         ...r.post,
+        imageUrl: r.post.imageUrl,
+        imageUrls: r.post.imageUrls,
         user: {
           fullName: r.author.fullName,
           avatarUrl: r.author.avatarUrl,

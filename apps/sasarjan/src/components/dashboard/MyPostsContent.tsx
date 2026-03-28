@@ -7,9 +7,20 @@ import { getPostTypeConfig, POST_TYPE_CONFIGS } from '@platform/community';
 import { useToast } from '@platform/ui';
 import { deletePostAction } from '@platform/community/server';
 import { formatDistanceToNow } from 'date-fns';
+<<<<<<< HEAD
 import { Trash2, ThumbsUp, MessageSquare, PenSquare, ExternalLink, Route, Users } from 'lucide-react';
 import { convertToJourneyAction } from '@platform/community/server';
+=======
+import { Trash2, ThumbsUp, MessageSquare, PenSquare, ExternalLink, ArrowUpDown } from 'lucide-react';
+>>>>>>> 6174ab0fb88c4092f972fed7d939aa57776418f2
 import { Button } from '@platform/ui/components/button';
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@platform/ui/components/select";
 import { Badge } from '@platform/ui/components/badge';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -24,6 +35,7 @@ export function MyPostsContent() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedType, setSelectedType] = useState<PostType | 'all'>('all');
+  const [sortBy, setSortBy] = useState<'latest' | 'oldest'>('latest');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [convertingId, setConvertingId] = useState<string | null>(null);
@@ -77,12 +89,24 @@ export function MyPostsContent() {
             {posts?.length ?? 0} post{(posts?.length ?? 0) !== 1 ? 's' : ''} published
           </p>
         </div>
-        <Link href="/community">
-          <Button size="sm" className="gap-2">
-            <PenSquare className="h-4 w-4" />
-            New Post
-          </Button>
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/community">
+            <Button size="sm" className="gap-2">
+              <PenSquare className="h-4 w-4" />
+              New Post
+            </Button>
+          </Link>
+
+          <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
+            <SelectTrigger className="w-[130px] h-9 text-xs">
+              <SelectValue placeholder="Sort by" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="latest">Latest first</SelectItem>
+              <SelectItem value="oldest">Oldest first</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Type filter */}
@@ -123,7 +147,11 @@ export function MyPostsContent() {
 
       {/* Posts list */}
       <div className="space-y-3">
-        {(posts ?? []).map((post: any) => {
+        {[...(posts ?? [])].sort((a, b) => {
+          const dateA = new Date(a.createdAt || 0).getTime();
+          const dateB = new Date(b.createdAt || 0).getTime();
+          return sortBy === 'latest' ? dateB - dateA : dateA - dateB;
+        }).map((post: any) => {
           const config = getPostTypeConfig(post.postType);
           const isDeleting = deletingId === post.id;
           return (
