@@ -92,6 +92,9 @@ export const posts = pgTable("posts", {
   slug: text("slug"),
   sharesCount: integer("shares_count").default(0).notNull(),
   commentsCount: integer("comments_count").default(0).notNull(),
+  responsesEnabled: boolean("responses_enabled").default(false).notNull(),
+  responsesCount: integer("responses_count").default(0).notNull(),
+  isJourney: boolean("is_journey").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -132,6 +135,57 @@ export const bookmarks = pgTable("bookmarks", {
   id: uuid("id").defaultRandom().primaryKey(),
   postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ── Post responses table ──
+
+export const postResponses = pgTable("post_responses", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").references(() => globalProfiles.id), // nullable for guest responses
+  appId: uuid("app_id").notNull().references(() => apps.id),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  message: text("message"),
+  responseData: jsonb("response_data").$type<Record<string, unknown>>().default({}),
+  status: text("status").default("pending").notNull(), // pending, confirmed, cancelled
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// ── Journey tables ──
+
+export const postJourneys = pgTable("post_journeys", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }).unique(),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  stage: text("stage").default("draft").notNull(), // draft, active, in_progress, completed, archived
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const journeyUpdates = pgTable("journey_updates", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  journeyId: uuid("journey_id").notNull().references(() => postJourneys.id, { onDelete: "cascade" }),
+  stage: text("stage").notNull(),
+  note: text("note").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ── Notifications table ──
+
+export const notifications = pgTable("notifications", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  appId: uuid("app_id").notNull().references(() => apps.id),
+  type: text("type").notNull(), // new_response, response_confirmed, journey_stage_change
+  title: text("title").notNull(),
+  body: text("body"),
+  link: text("link"),
+  isRead: boolean("is_read").default(false).notNull(),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -321,7 +375,7 @@ export const updateGlobalProfileSchema = insertGlobalProfileSchema.partial().omi
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true, createdAt: true, updatedAt: true });
 export const updateUserProfileSchema = insertUserProfileSchema.partial().omit({ userId: true, appId: true });
 
-export const insertPostSchema = createInsertSchema(posts).omit({ id: true, createdAt: true, updatedAt: true, likesCount: true, sharesCount: true, commentsCount: true });
+export const insertPostSchema = createInsertSchema(posts).omit({ id: true, createdAt: true, updatedAt: true, likesCount: true, sharesCount: true, commentsCount: true, responsesCount: true });
 export const updatePostSchema = insertPostSchema.partial();
 
 export const insertCommentSchema = createInsertSchema(comments).omit({ id: true, createdAt: true, updatedAt: true });
@@ -346,6 +400,17 @@ export const insertUserPointsSchema = createInsertSchema(userPoints).omit({ id: 
 export const insertWalletSchema = createInsertSchema(wallets).omit({ id: true, createdAt: true, updatedAt: true, lastRefillAt: true });
 
 export const insertWalletTransactionSchema = createInsertSchema(walletTransactions).omit({ id: true, createdAt: true });
+
+// ── Response / Journey / Notification Zod schemas ──
+
+export const responseStatusEnum = z.enum(["pending", "confirmed", "cancelled"]);
+export const journeyStageEnum = z.enum(["draft", "active", "in_progress", "completed", "archived"]);
+export const notificationTypeEnum = z.enum(["new_response", "response_confirmed", "journey_stage_change"]);
+
+export const insertPostResponseSchema = createInsertSchema(postResponses).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertPostJourneySchema = createInsertSchema(postJourneys).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertJourneyUpdateSchema = createInsertSchema(journeyUpdates).omit({ id: true, createdAt: true });
+export const insertNotificationSchema = createInsertSchema(notifications).omit({ id: true, createdAt: true });
 
 export const circleCategoryEnum = z.enum([
   "environment", "education", "health", "sanitation", "womens_empowerment", "rural_development",
@@ -413,3 +478,15 @@ export type InsertDonation = z.infer<typeof insertDonationSchema>;
 export type InsertUserPoints = z.infer<typeof insertUserPointsSchema>;
 export type InsertWallet = z.infer<typeof insertWalletSchema>;
 export type InsertWalletTransaction = z.infer<typeof insertWalletTransactionSchema>;
+
+// ── Response / Journey / Notification types ──
+
+export type PostResponse = typeof postResponses.$inferSelect;
+export type PostJourney = typeof postJourneys.$inferSelect;
+export type JourneyUpdate = typeof journeyUpdates.$inferSelect;
+export type Notification = typeof notifications.$inferSelect;
+
+export type InsertPostResponse = z.infer<typeof insertPostResponseSchema>;
+export type InsertPostJourney = z.infer<typeof insertPostJourneySchema>;
+export type InsertJourneyUpdate = z.infer<typeof insertJourneyUpdateSchema>;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;

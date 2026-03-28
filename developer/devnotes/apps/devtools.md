@@ -91,23 +91,33 @@ All content is markdown files with YAML frontmatter in `developer/`. No database
 
 ## Documentation Freshness System
 
-DevTools includes a three-layer system to keep documentation current:
+DevTools includes a four-layer system to keep documentation current:
 
 | Layer | Trigger | Audience |
 |-------|---------|----------|
 | Claude hook (`.claude/hooks/doc-reminder.js`) | PostToolUse when Edit/Write touches key files | Claude Code sessions |
 | Git pre-commit hook (`developer/hooks/check-docs.sh`) | `git commit` with schema/package changes | All developers |
 | DevTools dashboard + `/freshness` page | Opening devtools | Team leads, reviewers |
+| `/update-docs` slash command + DevTools "Analyze" buttons | On demand | Claude Code users / DevTools users |
 
 ### How freshness works
 1. `lib/freshness.ts` defines mappings: source file/dir → corresponding devnote
 2. New packages and apps are auto-discovered (no manual config needed)
 3. Git commit timestamps are compared — if source is newer than doc, it's **stale**
 4. Dashboard shows an alert banner; `/freshness` shows the full audit
+5. `/update-docs` runs generator scripts and Claude reads source to auto-update stale docs
+
+### Doc Generator Scripts (`scripts/doc-generators/`)
+| Script | Input | Output |
+|--------|-------|--------|
+| `schema-doc.mjs` | `packages/db/src/schema.ts` | Tables, enums, Zod schemas, types (JSON) |
+| `package-doc.mjs <name>` | Package `src/` directory | Components, hooks, actions, exports (JSON) |
+| `release-doc.mjs` | `git log main..pre-main` | Commits, diff stats, contributors (JSON) |
+| `backlog-doc.mjs <area>` | Backlog file + git log | Items, recent commits, completion suggestions (JSON) |
 
 See [Doc Freshness Guide](../guides/doc-freshness.md) for team setup instructions.
 
-## API Routes (4)
+## API Routes (7)
 
 | Method | Route | Purpose |
 |--------|-------|---------|
@@ -115,6 +125,9 @@ See [Doc Freshness Guide](../guides/doc-freshness.md) for team setup instruction
 | GET/POST/PUT/DELETE | `/api/backlog` | Backlog CRUD |
 | GET/POST/PUT/DELETE | `/api/bugs` | Bug CRUD |
 | GET | `/api/search` | Full-text search across devnotes + backlog |
+| POST | `/api/releases/generate` | Generate release draft from git log |
+| POST | `/api/docs/update` | Run freshness check + generators for stale docs |
+| POST | `/api/docs/apply` | Write updated doc content to files |
 
 ## Not Deployed
 

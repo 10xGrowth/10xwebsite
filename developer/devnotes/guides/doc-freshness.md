@@ -99,6 +99,39 @@ New packages and apps are auto-discovered. No manual configuration needed.
 | Created a new package | Create `packages/<name>.md` |
 | Created a new app | Create `apps/<name>.md` |
 
+### Layer 4: Automated Doc Generation (slash command + DevTools)
+
+**Slash Command:** `/update-docs` in Claude Code
+
+When you run `/update-docs`, Claude Code will:
+
+1. Run `node scripts/check-freshness.mjs --stale-only` to find all stale/missing docs
+2. For each stale doc, run the appropriate generator script:
+   - `scripts/doc-generators/schema-doc.mjs` — parses `schema.ts` into structured JSON (tables, enums, types)
+   - `scripts/doc-generators/package-doc.mjs <name>` — scans package source for components, hooks, actions, exports
+   - `scripts/doc-generators/release-doc.mjs` — enhanced release note data from git log + diff
+   - `scripts/doc-generators/backlog-doc.mjs <area>` — cross-references backlog items with recent commits
+3. Read the actual source code for context
+4. Update each doc file, preserving existing structure and frontmatter
+5. Report what was updated
+
+**DevTools UI:** http://localhost:3003/freshness
+
+The freshness page now has:
+- **"Analyze Stale Docs"** button — runs all generators and shows what needs updating
+- Per-doc **"Analyze"** buttons — targets a single doc category
+
+**API Endpoints:**
+- `POST /api/docs/update` — runs freshness check + generators, returns structured data
+- `POST /api/docs/apply` — writes updated content to doc files
+
+| Layer | When | Who | Action |
+|-------|------|-----|--------|
+| Claude Code hook | On file edit | Automatic | Reminder in conversation |
+| Git pre-commit | On commit | Developer | Warning in terminal |
+| DevTools dashboard | On page load | Developer | Visual alert |
+| `/update-docs` | On demand | Developer | Generates updated docs |
+
 ## Adding a New Source-to-Doc Mapping
 
 If the auto-discovery doesn't cover your case (e.g. a new top-level config file), add it manually to `apps/devtools/src/lib/freshness.ts` in the `getDocMappings()` function:

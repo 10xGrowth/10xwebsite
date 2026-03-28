@@ -52,6 +52,17 @@ const { slug, name, features } = useAppConfig();
 
 Array of all 3 apps with slug, name, domain. Used for cross-app features.
 
+## Billing Config
+
+Subscription plan tiers and billing rules:
+
+| Export | Purpose |
+|--------|---------|
+| `SUBSCRIPTION_PLANS` | Plan definitions (free, pro, enterprise) |
+| `BILLING_CONFIG` | Full billing configuration object |
+| `getBillingRules(plan)` | Get limits and rules for a plan tier |
+| `PlanLimit` / `BillingRules` | TypeScript types for billing |
+
 ## Utility Functions
 
 | Function | Purpose |

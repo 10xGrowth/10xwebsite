@@ -17,7 +17,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 | Import | Environment | Contents |
 |---|---|---|
 | `@platform/db` | Client-safe | Schema types, Zod schemas, enums, type exports |
-| `@platform/db/server` | Server-only | Drizzle db client, Supabase storage helpers, seed utilities |
+| `@platform/db/server` | Server-only | Drizzle db client, Supabase storage helpers, CreditManager, seed utilities |
 
 > **Never import `@platform/db/server` in client components.** It requires `DATABASE_URL` and Node.js APIs.
 
@@ -25,14 +25,15 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 
 | File | Purpose | Size |
 |---|---|---|
-| `schema.ts` | All 24 table definitions, enums, relations | ~412 lines |
+| `schema.ts` | All 28 table definitions, enums, relations | ~493 lines |
 | `db.ts` | Drizzle client initialization (`DATABASE_URL`) | Small |
 | `storage.ts` | Supabase file storage helpers | Small |
 | `seed.ts` | Seed data for apps, profile types, permissions | ~14KB |
+| `credit-manager.ts` | Credit deduction/balance management logic | Small |
 | `server.ts` | Barrel export for server-only code | Small |
 | `index.ts` | Barrel export for client-safe code | Small |
 
-## Tables (24)
+## Tables (28)
 
 ### Legacy
 
@@ -45,7 +46,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 
 | Table | Columns | Notes |
 |---|---|---|
-| `apps` | id, slug, name, domain | Registry of all platform apps |
+| `apps` | id, slug, name, domain, createdAt | Registry of all platform apps |
 | `profileTypes` | id, slug, label | Extensible profile type definitions |
 | `globalProfiles` | id (= auth.users.id), fullName, email, phone, avatarUrl, dateOfBirth, location, isAdmin | One per user, shared across all apps |
 | `userProfiles` | id, userId, appId, profileTypeId, title, bio, organization, metadata, isPrimary | Many per user, scoped to app + type |
@@ -55,12 +56,21 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 
 | Table | Columns | Notes |
 |---|---|---|
-| `posts` | id, userId, appId, parentPostId, title, description, imageUrl, linkUrl, postType, visibility, metadata, profileTypeId, userProfileId, isCrossApp, slug, likesCount, sharesCount, commentsCount | Supports 12 post types |
+| `posts` | id, userId, appId, parentPostId, title, description, imageUrl, linkUrl, postType, visibility, metadata, profileTypeId, userProfileId, isCrossApp, slug, likesCount, sharesCount, commentsCount, **responsesEnabled**, **responsesCount**, **isJourney** | Supports 12 post types |
 | `comments` | id, postId, userId, commentText | Cascade delete on post |
 | `likes` | id, postId, userId | Cascade delete on post |
 | `shares` | id, postId, userId, appId | Cross-app sharing support |
 | `bookmarks` | id, postId, userId | User bookmarks |
 | `postTypePermissions` | id, profileTypeId, postType | Links profile types to allowed post types |
+| **`postResponses`** | id, postId, userId?, appId, name, email, phone?, message?, responseData (JSONB), status | Registrations/applications/responses. UNIQUE(postId, email) |
+
+### Responses, Journeys & Notifications
+
+| Table | Columns | Notes |
+|---|---|---|
+| **`postJourneys`** | id, postId (unique), userId, stage | Lifecycle tracking: draft/active/in_progress/completed/archived |
+| **`journeyUpdates`** | id, journeyId, stage, note | Timeline of stage transitions and notes |
+| **`notifications`** | id, userId, appId, type, title, body?, link?, isRead, metadata | In-app notifications (new_response, response_confirmed, journey_stage_change) |
 
 ### Circles
 
@@ -91,6 +101,9 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 | `circleMemberRoleEnum` | creator, admin, member |
 | `milestoneStatusEnum` | pending, in_progress, completed |
 | `profileTypeEnum` | entrepreneur, investor, student, professional, volunteer, organizer, donor, ngo |
+| **`responseStatusEnum`** | pending, confirmed, cancelled |
+| **`journeyStageEnum`** | draft, active, in_progress, completed, archived |
+| **`notificationTypeEnum`** | new_response, response_confirmed, journey_stage_change |
 
 ## Zod Schemas
 
@@ -117,6 +130,15 @@ Each post type defines its own metadata shape:
 | `learningMetadata` | topic, resourceType, level |
 | `problemMetadata` | domain, severity, scope |
 | `circleUpdateMetadata` | circleId, milestoneId, updateType |
+
+### Response / Journey / Notification Schemas
+
+| Schema | Key Fields |
+|---|---|
+| `insertPostResponseSchema` | postId, userId?, appId, name, email, phone?, message?, responseData, status |
+| `insertPostJourneySchema` | postId, userId, stage |
+| `insertJourneyUpdateSchema` | journeyId, stage, note |
+| `insertNotificationSchema` | userId, appId, type, title, body?, link?, isRead, metadata |
 
 ## Database Management
 

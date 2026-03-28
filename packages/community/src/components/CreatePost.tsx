@@ -13,7 +13,7 @@ import { useAuth, supabase } from '@platform/auth';
 import { getFeatureConfig, useAppConfig } from '@platform/config';
 import { useToast } from '@platform/ui';
 import { usePermissions } from '../hooks/use-permissions';
-import { POST_TYPE_CONFIGS } from '../lib/post-types';
+import { POST_TYPE_CONFIGS, getResponseConfig } from '../lib/post-types';
 import { PostMetadataForm } from './PostMetadataForm';
 import type { PostType } from '@platform/db';
 
@@ -33,6 +33,7 @@ export function CreatePost() {
   const [linkUrl, setLinkUrl] = useState('');
   const [metadata, setMetadata] = useState<Record<string, string>>({});
   const [isCrossApp, setIsCrossApp] = useState(false);
+  const [responsesEnabled, setResponsesEnabled] = useState(false);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -114,13 +115,14 @@ export function CreatePost() {
         linkUrl: linkUrl || null,
         metadata: finalMetadata,
         isCrossApp: communityConfig.allowCrossApp ? isCrossApp : false,
+        responsesEnabled,
         visibility: 'public',
       } as any);
 
       if (result.success) {
         await queryClient.invalidateQueries({ queryKey: ['posts'] });
         setTitle(''); setDescription(''); setLinkUrl('');
-        setMetadata({}); setIsCrossApp(false);
+        setMetadata({}); setIsCrossApp(false); setResponsesEnabled(false);
         removeFile(); setIsExpanded(false);
         toast({ title: 'Posted!', description: 'Your post was shared with the community.' });
       } else {
@@ -176,7 +178,7 @@ export function CreatePost() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-muted-foreground px-1">Post Type</label>
-                  <Select value={postType} onValueChange={(v: string) => { setPostType(v as PostType); setMetadata({}); }}>
+                  <Select value={postType} onValueChange={(v: string) => { setPostType(v as PostType); setMetadata({}); const rc = getResponseConfig(v); setResponsesEnabled(rc?.enabled ?? false); }}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -221,6 +223,21 @@ export function CreatePost() {
                   className="pl-10"
                 />
               </div>
+
+              {getResponseConfig(postType) && (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="responses-enabled"
+                    checked={responsesEnabled}
+                    onChange={(e) => setResponsesEnabled(e.target.checked)}
+                    className="rounded border-border"
+                  />
+                  <label htmlFor="responses-enabled" className="text-xs text-muted-foreground">
+                    Enable {getResponseConfig(postType)?.responsesLabel.toLowerCase()} (collect responses from visitors)
+                  </label>
+                </div>
+              )}
 
               {communityConfig.allowCrossApp && (
                 <div className="flex items-center gap-2">

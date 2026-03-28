@@ -39,7 +39,9 @@ process.stdin.on("end", () => {
         JSON.stringify({
           hookSpecificOutput: {
             hookEventName: "PostToolUse",
-            additionalContext: msg + " Check doc freshness: http://localhost:3003/freshness",
+            additionalContext:
+              msg +
+              " Run /update-docs to auto-update all stale documentation, or check freshness at http://localhost:3003/freshness",
           },
         })
       );

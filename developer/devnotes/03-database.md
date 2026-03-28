@@ -87,7 +87,7 @@ This means:
 
 ## Schema Overview
 
-The schema defines **24 tables** organized into functional groups:
+The schema defines **28 tables** organized into functional groups:
 
 ### Legacy Tables
 
@@ -100,7 +100,7 @@ The schema defines **24 tables** organized into functional groups:
 
 | Table | Purpose |
 |-------|---------|
-| `apps` | Registry of all apps (slug, name, domain) |
+| `apps` | Registry of all apps (slug, name, domain, createdAt) |
 | `profileTypes` | Extensible types: entrepreneur, investor, student, professional |
 | `globalProfiles` | One per user (keyed by `auth.users.id`), shared across all apps |
 | `userProfiles` | Many per user, scoped to an app + profile type |
@@ -110,12 +110,21 @@ The schema defines **24 tables** organized into functional groups:
 
 | Table | Purpose |
 |-------|---------|
-| `posts` | Community posts (story, idea, event, job, internship, fellowship, investment, solution, learning, problem) |
+| `posts` | Community posts (12 types). Includes `responsesEnabled`, `responsesCount`, `isJourney` flags |
 | `comments` | Comments on posts |
 | `likes` | Post likes |
 | `shares` | Post shares |
 | `bookmarks` | Bookmarked posts |
 | `postTypePermissions` | Which profile types can create which post types |
+| `postResponses` | Responses/registrations/applications on posts (name, email, phone, message, status) |
+
+### Journeys & Notifications
+
+| Table | Purpose |
+|-------|---------|
+| `postJourneys` | Lifecycle tracking for posts (stage: draft/active/in_progress/completed/archived) |
+| `journeyUpdates` | Timeline entries for journey stage changes and notes |
+| `notifications` | In-app notifications (type, title, body, link, isRead) |
 
 ### Circles (SevaPremi)
 

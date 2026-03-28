@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   ShieldAlert,
 } from "lucide-react";
+import { UpdateDocsButton } from "./UpdateDocsButton";
 
 export const dynamic = "force-dynamic";
 
@@ -143,6 +144,11 @@ export default function FreshnessPage() {
         </div>
       </div>
 
+      {/* Update All Button */}
+      {(summary.stale > 0 || summary.missingDoc > 0) && (
+        <UpdateDocsButton staleCount={summary.stale + summary.missingDoc} />
+      )}
+
       {/* Grouped entries */}
       {categoryOrder.map((cat) => {
         const items = grouped[cat];
@@ -215,23 +221,32 @@ export default function FreshnessPage() {
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          {entry.status === "missing-doc" ? (
-                            <Link
-                              href="/devnotes/new"
-                              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                            >
-                              <Pencil className="h-3 w-3" />
-                              Create
-                            </Link>
-                          ) : entry.status !== "missing-source" ? (
-                            <Link
-                              href={`/devnotes/${docSlug(entry.docPath)}`}
-                              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                            >
-                              <ExternalLink className="h-3 w-3" />
-                              View
-                            </Link>
-                          ) : null}
+                          <div className="flex items-center gap-3">
+                            {entry.status === "missing-doc" ? (
+                              <Link
+                                href="/devnotes/new"
+                                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                              >
+                                <Pencil className="h-3 w-3" />
+                                Create
+                              </Link>
+                            ) : entry.status !== "missing-source" ? (
+                              <Link
+                                href={`/devnotes/${docSlug(entry.docPath)}`}
+                                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                                View
+                              </Link>
+                            ) : null}
+                            {(entry.status === "stale" || entry.status === "missing-doc") && (
+                              <UpdateDocsButton
+                                staleCount={1}
+                                target={entry.category}
+                                compact
+                              />
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );

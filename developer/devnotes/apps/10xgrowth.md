@@ -40,10 +40,13 @@ Home, Services (#services), Process (#process), Why Us (#why-us), Team (#team), 
 - `/services/zoho-business-operating-system`
 - `/services/continuous-innovation-framework`
 
+### Verticals
+- `/vertical/Higher-Education` — Higher education growth solutions
+
 ### Team Pages
-- `/Happy-Ajay`, `/Ajay-offerings`
-- `/David-Wittenberg`, `/david-offerings`
-- `/Karan-Grover`, `/karan-offerings`
+- `/Happy-Ajay`, `/Ajay-offerings`, `/Happy-Ajay-Growth-Systems`
+- `/David-Wittenberg`, `/david-offerings`, `/David-Innovation-Strategy-Leadership`, `/David-Workshop`
+- `/Karan-Grover`, `/karan-offerings`, `/Karan-Zoho-Whatsapp`
 
 ### Features
 - `/community` — Community feed
@@ -53,7 +56,7 @@ Home, Services (#services), Process (#process), Why Us (#why-us), Team (#team), 
 ### Dashboard
 - `/dashboard` — Main dashboard
 - `/dashboard/settings` — User settings
-- `/dashboard/billing` — Billing management
+- `/dashboard/billing` — Billing and subscription management
 
 ### Auth
 - `/login`, `/signup`, `/forgot-password`, `/reset-password`
@@ -81,4 +84,4 @@ Home, Services (#services), Process (#process), Why Us (#why-us), Team (#team), 
 
 ## Views
 
-22 view files under `src/views/` — marketing pages, service pages, team member pages, dashboard pages.
+23 view files under `src/views/` — marketing pages, service pages, team member pages, vertical pages, dashboard pages.

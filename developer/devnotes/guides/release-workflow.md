@@ -108,6 +108,23 @@ You can also create release notes manually via `/releases/new` → "Write Manual
 - Releases that don't follow the normal pre-main → main flow
 - Retroactive documentation of past deploys
 
+## Using /update-docs for Release Notes
+
+The `/update-docs` Claude Code slash command can also generate release notes. It uses `scripts/doc-generators/release-doc.mjs` which produces richer output than the DevTools git-log generator:
+
+- Groups changes by **feature** (not just file area)
+- Includes **diff stats** (insertions/deletions per file)
+- Claude reads the actual code to write contextual summaries
+- Cross-references with affected apps and packages
+
+To generate a release note via Claude Code:
+1. Run `/update-docs` in Claude Code
+2. It will detect pending commits on pre-main
+3. If no draft exists for today, it creates one with a rich summary
+4. Review and edit the generated note in DevTools or directly
+
+This is complementary to the DevTools "Generate from Git" button — use whichever fits your workflow.
+
 ## Where to Find Release Notes
 
 - **DevTools dashboard** — Shows pending commit count and links to the latest draft

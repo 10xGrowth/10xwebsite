@@ -11,7 +11,7 @@ Authentication, user profiles, and wallet management. Uses Supabase Auth with em
 **Location:** `packages/auth/src/`
 **Import:** `@platform/auth`
 
-## Components (10)
+## Components (12)
 
 | Component | Purpose |
 |-----------|---------|
@@ -22,7 +22,9 @@ Authentication, user profiles, and wallet management. Uses Supabase Auth with em
 | `Profile` | View/edit user profile |
 | `Dashboard` | Auth-state dashboard wrapper |
 | `AuthLayout` | Auth page wrapper with logo + copyright from `useAppConfig()` |
+| `Pricing` | Subscription plan display and selection |
 | `ProfileSwitcher` | Switch between multiple user profiles (per app + profile type) |
+| `ProfileManager` | Full profile management (create, edit, delete profiles) |
 | `UserMenu` | Dropdown user menu (avatar, name, links) |
 | `WalletView` | Display/manage wallet balance and credits |
 
@@ -32,13 +34,14 @@ Authentication, user profiles, and wallet management. Uses Supabase Auth with em
 Returns: `{ user, session, loading, signOut }`
 Current Supabase auth session state.
 
-### `useGlobalProfile()` / `useUserProfiles()`
+### `useGlobalProfile()` / `useUserProfiles()` / `useProfileTypes()`
 - `useGlobalProfile()` — Read/update global profile (full_name, phone, avatar_url, date_of_birth, location)
 - `useUserProfiles({ allApps? })` — Read/create/update/delete app-scoped user profiles
   - Returns: `profiles, loading, activeProfile, activeProfileId, setActiveProfileId, createProfile, updateProfile, deleteProfile`
   - Scoped by `useAppConfig().slug`
   - Persists active profile selection to localStorage
   - Handles credit deduction for profile creation
+- `useProfileTypes()` — Fetch available profile type definitions
 
 ### `useWallet()`
 Returns: wallet balance, transactions, loading state.
@@ -51,9 +54,13 @@ Returns: wallet balance, transactions, loading state.
 
 ## Config Files
 
-- `billing-config.ts` — Billing plan tiers (free, pro, enterprise)
-- `constants.ts` — Auth-related constants
+- `constants.ts` — Auth-related constants (TYPE_ICONS, TYPE_COLORS, PROFILE_TYPE_OPTIONS)
 - `supabase.ts` — Supabase browser client instance
+
+## Re-exported from `@platform/config`
+
+- `SUBSCRIPTION_PLANS` — Plan tier definitions (free, pro, enterprise)
+- `getBillingRules(plan)` — Get billing rules for a subscription plan
 
 ## Profile Types (8)
 

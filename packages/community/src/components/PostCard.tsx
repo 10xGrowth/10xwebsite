@@ -9,7 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@platform/ui/components/dropdown-menu';
-import { ThumbsUp, MessageSquare, ExternalLink, MoreVertical, Trash2, Edit } from 'lucide-react';
+import { ThumbsUp, MessageSquare, ExternalLink, MoreVertical, Trash2, Edit, Users } from 'lucide-react';
+import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import { toggleLikeAction } from '../actions/like-actions';
 import { deletePostAction } from '../actions/post-actions';
@@ -46,6 +47,8 @@ export interface PostCardPost {
   }[];
   likes: { user_id?: string; id?: string }[];
   isBookmarked?: boolean;
+  responsesEnabled?: boolean;
+  responsesCount?: number;
 }
 
 interface PostCardProps {
@@ -151,7 +154,9 @@ export function PostCard({ post }: PostCardProps) {
       {/* Content */}
       <div className="px-4 pb-3 space-y-2">
         {post.title && (
-          <h3 className="text-base font-bold text-foreground leading-tight">{post.title}</h3>
+          <Link href={`/community/${post.id}`} className="hover:underline">
+            <h3 className="text-base font-bold text-foreground leading-tight">{post.title}</h3>
+          </Link>
         )}
         <p className="text-sm text-foreground/80 whitespace-pre-wrap leading-relaxed">
           {post.description}
@@ -222,6 +227,16 @@ export function PostCard({ post }: PostCardProps) {
             <MessageSquare className="h-3.5 w-3.5" />
             {post.comments?.length ?? 0}
           </button>
+
+          {post.responsesEnabled && (post.responsesCount ?? 0) > 0 && (
+            <Link
+              href={`/community/${post.id}`}
+              className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            >
+              <Users className="h-3.5 w-3.5" />
+              {post.responsesCount}
+            </Link>
+          )}
         </div>
 
         <div className="flex items-center gap-1">
