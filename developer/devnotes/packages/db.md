@@ -25,7 +25,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 
 | File | Purpose | Size |
 |---|---|---|
-| `schema.ts` | All 28 table definitions, enums, relations | ~493 lines |
+| `schema.ts` | All 25 table definitions, enums, relations | ~494 lines |
 | `db.ts` | Drizzle client initialization (`DATABASE_URL`) | Small |
 | `storage.ts` | Supabase file storage helpers | Small |
 | `seed.ts` | Seed data for apps, profile types, permissions | ~14KB |
@@ -33,7 +33,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 | `server.ts` | Barrel export for server-only code | Small |
 | `index.ts` | Barrel export for client-safe code | Small |
 
-## Tables (28)
+## Tables (25)
 
 ### Legacy
 

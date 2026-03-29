@@ -76,10 +76,10 @@ Each type has a Zod metadata schema and a `ResponseConfig` (ctaLabel, ctaVerb, r
 | File | Actions |
 |------|---------|
 | `post-actions.ts` | createPostAction, updatePostAction, deletePostAction |
-| `comment-actions.ts` | addCommentAction, deleteCommentAction |
-| `like-actions.ts` | toggleLikeAction |
+| `comment-actions.ts` | addCommentAction, deleteCommentAction, getUserCommentsAction |
+| `like-actions.ts` | toggleLikeAction, getUserLikedPostsAction |
 | `bookmark-actions.ts` | toggleBookmarkAction |
-| `share-actions.ts` | toggleShareAction |
+| `share-actions.ts` | sharePostAction |
 | **`response-actions.ts`** | submitResponseAction, updateResponseStatusAction, deleteResponseAction, getPostResponsesAction, getAllResponsesAction, exportResponsesCsvAction |
 | **`journey-actions.ts`** | convertToJourneyAction, updateJourneyStageAction, addJourneyUpdateAction |
 

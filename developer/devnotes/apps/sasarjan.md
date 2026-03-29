@@ -35,10 +35,11 @@ Home, Community, About (#what-is-sasarjan), Areas (#areas), Ecosystem (#ecosyste
 - `/initiatives/accident-free-auroville` — Full page
 - `/initiatives/child-friendly-village` — Full page
 - `/initiatives/collective-path-of-humanity` — Full page with book checkout
-- `/initiatives/[slug]` — Generic page for remaining initiatives (6 show "Coming Soon")
+- `/initiatives/[slug]` — Generic page for remaining initiatives (5 show "Coming Soon")
 
 ### Features
 - `/community` — Community feed
+- `/community/[postId]` — Post detail with responses, comments, journey timeline
 - `/chat` — SaSarjan Guide AI chat
 - `/jobs`, `/problems`, `/solutions`, `/internships`, `/fellowships` — Directory pages
 
@@ -46,11 +47,14 @@ Home, Community, About (#what-is-sasarjan), Areas (#areas), Ecosystem (#ecosyste
 - `/dashboard` — Main dashboard
 - `/dashboard/settings`, `/dashboard/billing`
 - `/dashboard/my-posts`, `/dashboard/bookmarks`
+- `/dashboard/my-journeys` — Journey lifecycle tracker
+- `/dashboard/activity` — My activity (posts, comments, likes)
 
 ### Admin
 - `/admin` — Admin panel
 - `/admin/users` — User management
 - `/admin/dashboard` — Admin stats
+- `/admin/responses` — All post responses with status management and CSV export
 
 ### Auth
 - `/login`, `/signup`, `/forgot-password`, `/reset-password`

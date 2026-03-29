@@ -1,6 +1,7 @@
 'use client';
 
 import Hero from '@/components/sections/Hero';
+import WhyJoin from '@/components/sections/WhyJoin';
 import BrandStory from '@/components/sections/BrandStory';
 import Ecosystem from '@/components/sections/Ecosystem';
 import WhatIsCircle from '@/components/sections/WhatIsCircle';
@@ -13,10 +14,12 @@ import CTA from '@/components/sections/CTA';
 
 export function LandingPage() {
   return (
-    <main className="min-h-screen bg-[#080810]">
+    <main className="min-h-screen bg-seva-cream">
       {/* 1. Brand intro — SevaPremi name, meaning, four pillars teaser */}
       <Hero />
-      {/* 2. Emotional hook — why India needs this */}
+      {/* 2. Why join — 3 benefit cards */}
+      <WhyJoin />
+      {/* 3. Emotional hook — why India needs this */}
       <BrandStory />
       {/* 3. The four pillars — Problems, Solutions, Circles, Changemakers */}
       <Ecosystem />

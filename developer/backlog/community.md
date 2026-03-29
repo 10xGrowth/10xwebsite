@@ -55,7 +55,7 @@ updated: "2026-03-28"
 
 ### Image Gallery in Posts
 - **Priority:** medium
-- **Status:** not-started
+- **Status:** in-progress
 - **Description:** Support multiple images per post instead of just one imageUrl.
 - **Scope:** `packages/db/src/schema.ts` (posts table), `packages/community/src/components/`
 

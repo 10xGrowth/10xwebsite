@@ -87,7 +87,7 @@ This means:
 
 ## Schema Overview
 
-The schema defines **28 tables** organized into functional groups:
+The schema defines **25 tables** organized into functional groups:
 
 ### Legacy Tables
 
