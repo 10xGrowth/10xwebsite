@@ -9,10 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@platform/ui/components/dropdown-menu';
-<<<<<<< HEAD
 import { ThumbsUp, MessageSquare, ExternalLink, MoreVertical, Trash2, Edit, Users } from 'lucide-react';
 import Link from 'next/link';
-=======
 import {
   Carousel,
   CarouselContent,
@@ -20,8 +18,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@platform/ui/components/carousel";
-import { ThumbsUp, MessageSquare, ExternalLink, MoreVertical, Trash2, Edit } from 'lucide-react';
->>>>>>> 6174ab0fb88c4092f972fed7d939aa57776418f2
 import { formatDistanceToNow } from 'date-fns';
 import { toggleLikeAction } from '../actions/like-actions';
 import { deletePostAction } from '../actions/post-actions';
@@ -58,12 +54,9 @@ export interface PostCardPost {
   }[];
   likes: { user_id?: string; id?: string }[];
   isBookmarked?: boolean;
-<<<<<<< HEAD
   responsesEnabled?: boolean;
   responsesCount?: number;
-=======
   imageUrls?: string[];
->>>>>>> 6174ab0fb88c4092f972fed7d939aa57776418f2
 }
 
 interface PostCardProps {

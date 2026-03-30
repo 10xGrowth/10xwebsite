@@ -155,13 +155,8 @@ export function CreatePost() {
       if (result.success) {
         await queryClient.invalidateQueries({ queryKey: ['posts'] });
         setTitle(''); setDescription(''); setLinkUrl('');
-<<<<<<< HEAD
         setMetadata({}); setIsCrossApp(false); setResponsesEnabled(false);
-        removeFile(); setIsExpanded(false);
-=======
-        setMetadata({}); setIsCrossApp(false);
         clearFiles(); setIsExpanded(false);
->>>>>>> 6174ab0fb88c4092f972fed7d939aa57776418f2
         toast({ title: 'Posted!', description: 'Your post was shared with the community.' });
       } else {
         toast({ variant: 'destructive', title: 'Error', description: result.error || 'Failed to create post.' });

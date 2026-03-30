@@ -7,12 +7,8 @@ import { getPostTypeConfig, POST_TYPE_CONFIGS } from '@platform/community';
 import { useToast } from '@platform/ui';
 import { deletePostAction } from '@platform/community/server';
 import { formatDistanceToNow } from 'date-fns';
-<<<<<<< HEAD
 import { Trash2, ThumbsUp, MessageSquare, PenSquare, ExternalLink, Route, Users } from 'lucide-react';
 import { convertToJourneyAction } from '@platform/community/server';
-=======
-import { Trash2, ThumbsUp, MessageSquare, PenSquare, ExternalLink, ArrowUpDown } from 'lucide-react';
->>>>>>> 6174ab0fb88c4092f972fed7d939aa57776418f2
 import { Button } from '@platform/ui/components/button';
 import { 
   Select,
