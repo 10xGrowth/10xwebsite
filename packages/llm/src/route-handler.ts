@@ -23,9 +23,10 @@ export function createChatRouteHandler(config: ChatRouteConfig) {
         );
       }
 
+      const baseSystem = "INTERACTIVE MODE: Before providing a full solution for any vague, broad, or early-stage queries, you must first ask 1-2 clarifying sub-questions to understand the user's goals better. ADVISOR MODE: When answering, first provide expert, personalized advice based on your LLM intelligence. ONLY AFTER giving the core advice, should you mention how to use specific features or sections of the current website to implement that advice. Avoid being purely promotional; be a helpful advisor first. IMPORTANT: Return your response in plain text without any markdown or special formatting. " + config.systemPrompt;
       const personalizedSystem = userName
-        ? `${config.systemPrompt}\n\nThe user's name is ${userName}. Address them by name and personalize your advice to their context.`
-        : config.systemPrompt;
+        ? `${baseSystem}\n\nThe user's name is ${userName}. Address them by name and personalize your advice to their context.`
+        : baseSystem;
 
       const res = await fetch(provider.url, {
         method: "POST",
@@ -36,6 +37,7 @@ export function createChatRouteHandler(config: ChatRouteConfig) {
         body: JSON.stringify({
           model: provider.model,
           max_tokens: 800,
+          stream: true,
           messages: [
             { role: "system", content: personalizedSystem },
             ...messages,
@@ -51,11 +53,14 @@ export function createChatRouteHandler(config: ChatRouteConfig) {
         );
       }
 
-      const data = await res.json();
-      const raw = data.choices[0].message.content as string;
-      const clean = stripMarkdown(raw);
-
-      return NextResponse.json({ content: clean });
+      // Return the ReadableStream directly for SSE
+      return new Response(res.body, {
+        headers: {
+          "Content-Type": "text/event-stream",
+          "Cache-Control": "no-cache",
+          "Connection": "keep-alive",
+        },
+      });
     } catch (err) {
       console.error("Chat API error:", err);
       return NextResponse.json(

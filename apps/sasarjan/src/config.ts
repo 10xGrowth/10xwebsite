@@ -22,6 +22,7 @@ export const appConfig: AppConfig = {
       title: "Community Feed",
       description: "Connect, share, and grow with the SaSarjan community. Share your stories, ideas, and opportunities.",
       allowCrossApp: false,
+      allowMultiImage: true,
       allowedPostTypes: ["story", "idea", "knowledge", "internship", "fellowship", "problem", "solution", "learning"],
       composerTitle: "Share with the SaSarjan Community",
       composerPlaceholder: "Share a story, opportunity, or insight with the ecosystem...",

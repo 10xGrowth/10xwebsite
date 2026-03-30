@@ -281,6 +281,25 @@ export const walletTransactions = pgTable("wallet_transactions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// ── Chat tables ──
+
+export const chatSessions = pgTable("chat_sessions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  appId: uuid("app_id").notNull().references(() => apps.id),
+  title: text("title"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const chatMessages = pgTable("chat_messages", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  sessionId: uuid("session_id").notNull().references(() => chatSessions.id, { onDelete: "cascade" }),
+  role: text("role").notNull(), // "user" or "assistant"
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // ── Post type constants ──
 
 export const POST_TYPES = [
@@ -384,6 +403,8 @@ export const insertLikeSchema = createInsertSchema(likes).omit({ id: true, creat
 export const insertShareSchema = createInsertSchema(shares).omit({ id: true, createdAt: true });
 export const insertBookmarkSchema = createInsertSchema(bookmarks).omit({ id: true, createdAt: true });
 export const insertPostTypePermissionSchema = createInsertSchema(postTypePermissions).omit({ id: true });
+export const insertChatSessionSchema = createInsertSchema(chatSessions).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({ id: true, createdAt: true });
 
 // ── Circle Zod schemas ──
 
@@ -446,6 +467,8 @@ export type Like = typeof likes.$inferSelect;
 export type Share = typeof shares.$inferSelect;
 export type Bookmark = typeof bookmarks.$inferSelect;
 export type PostTypePermission = typeof postTypePermissions.$inferSelect;
+export type ChatSession = typeof chatSessions.$inferSelect;
+export type ChatMessage = typeof chatMessages.$inferSelect;
 
 export type InsertGlobalProfile = z.infer<typeof insertGlobalProfileSchema>;
 export type UpdateGlobalProfile = z.infer<typeof updateGlobalProfileSchema>;
@@ -459,6 +482,8 @@ export type InsertLike = z.infer<typeof insertLikeSchema>;
 export type InsertShare = z.infer<typeof insertShareSchema>;
 export type InsertBookmark = z.infer<typeof insertBookmarkSchema>;
 export type InsertPostTypePermission = z.infer<typeof insertPostTypePermissionSchema>;
+export type InsertChatSession = z.infer<typeof insertChatSessionSchema>;
+export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 
 // ── Circle types ──
 
@@ -491,3 +516,13 @@ export type InsertPostResponse = z.infer<typeof insertPostResponseSchema>;
 export type InsertPostJourney = z.infer<typeof insertPostJourneySchema>;
 export type InsertJourneyUpdate = z.infer<typeof insertJourneyUpdateSchema>;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+
+// ── Relations ──
+import { relations } from "drizzle-orm";
+
+export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
+  profile_type: one(profileTypes, {
+    fields: [userProfiles.profileTypeId],
+    references: [profileTypes.id],
+  }),
+}));

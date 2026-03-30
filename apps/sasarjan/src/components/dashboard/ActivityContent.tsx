@@ -116,7 +116,7 @@ export function ActivityContent() {
                 <EmptyState icon={MessageSquare} title="No comments yet" description="Posts you've commented on will be listed here." />
               ) : (
                 sortedComments.map(post => (
-                  <div key={post.id} className="space-y-2">
+                  <div key={`${post.id}-${post.userComment?.createdAt || Math.random()}`} className="space-y-2">
                     <PostCard post={post} />
                     {post.userComment && (
                       <div className="ml-8 p-3 rounded-xl bg-muted/30 border border-border text-xs text-muted-foreground relative overflow-hidden">

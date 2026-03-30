@@ -1,29 +1,48 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { db, comments, posts, globalProfiles, CreditManager } from '@platform/db/server';
-import { eq, desc } from 'drizzle-orm';
+import { db, CreditManager } from '@platform/db/server';
+import { comments, posts, globalProfiles } from '@platform/db';
+import { eq, desc, sql } from 'drizzle-orm';
 import type { InsertComment } from '@platform/db';
 
 export async function addCommentAction(commentData: InsertComment) {
   try {
-    // 1. Enforce billing/limits (Daily comment limit)
     const billing = await CreditManager.performAction(commentData.userId, 'CREATE_COMMENT');
     if (!billing.success) return { success: false, error: billing.reason };
 
-    const [comment] = await db.insert(comments).values(commentData).returning();
+    // Prevent Next.js from aggressively tree-shaking Drizzle schema dependencies
+    void posts;
+    void globalProfiles;
+
+    await db.insert(comments).values(commentData);
+
+    await db.update(posts)
+      .set({ commentsCount: sql`${posts.commentsCount} + 1` })
+      .where(eq(posts.id, commentData.postId));
+
     revalidatePath('/community');
-    return { success: true, data: comment };
+    return { success: true };
 
   } catch (error) {
     console.error('Error adding comment:', error);
-    return { success: false, error: (error as Error).message };
+    return { success: false, error: error instanceof Error ? error.stack || error.message : String(error) };
   }
 }
 
 export async function deleteCommentAction(commentId: string) {
   try {
-    await db.delete(comments).where(eq(comments.id, commentId));
+    void posts;
+    void globalProfiles;
+
+    const [deleted] = await db.delete(comments).where(eq(comments.id, commentId)).returning({ postId: comments.postId });
+    
+    if (deleted?.postId) {
+      await db.update(posts)
+        .set({ commentsCount: sql`GREATEST(${posts.commentsCount} - 1, 0)` })
+        .where(eq(posts.id, deleted.postId));
+    }
+
     revalidatePath('/community');
     return { success: true };
   } catch (error) {
@@ -61,7 +80,7 @@ export async function getUserCommentsAction(userId: string) {
           text: r.comment.commentText,
           createdAt: r.comment.createdAt,
         },
-        likesCount: 0, // Simplified for activity view
+        likesCount: 0, 
         commentsCount: 0,
         likes: [],
         comments: [],

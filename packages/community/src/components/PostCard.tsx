@@ -195,8 +195,8 @@ export function PostCard({ post }: PostCardProps) {
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              <CarouselPrevious className="left-2" />
-              <CarouselNext className="right-2" />
+              <CarouselPrevious className="left-2 bg-background/80 shadow-md backdrop-blur-md border-border/50 text-foreground hover:bg-background" />
+              <CarouselNext className="right-2 bg-background/80 shadow-md backdrop-blur-md border-border/50 text-foreground hover:bg-background" />
             </Carousel>
           </div>
         ) : (post.imageUrl || (post.imageUrls && post.imageUrls.length === 1)) && (

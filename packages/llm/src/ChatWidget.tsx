@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useAuth, useUserProfiles } from "@platform/auth";
 import { useAppConfig } from "@platform/config";
-import { callLLM } from "./client";
+import { callLLMStream, fetchChatHistory, saveChatMessage } from "./client";
 import type { LLMMessage, ChatWidgetConfig } from "./types";
 
 export function ChatWidget({ config, variant = 'floating' }: { config: ChatWidgetConfig; variant?: 'floating' | 'inline' }) {
@@ -56,6 +56,7 @@ function ChatWidgetContent({
 
   const isOpen = inline || open;
   const [msgs, setMsgs] = useState<LLMMessage[]>([]);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -71,6 +72,10 @@ function ChatWidgetContent({
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [msgs]);
+
+  // Removed fetchChatHistory on mount so the chat loads fresh every time
+  // to prevent UI clutter on page refresh. A new db session will be created
+  // automatically when the user starts typing.
 
   // userName is now derived directly in the callLLM arguments where needed.
   // const userName = user
@@ -112,17 +117,57 @@ function ChatWidgetContent({
     const next: LLMMessage[] = [...msgs, { role: "user", content: message }];
     setMsgs(next);
     setInput("");
+    
+    let currentSessionId = sessionId;
+    if (user) {
+      saveChatMessage(user.id, storagePrefix, currentSessionId, { role: "user", content: message })
+        .then(res => {
+          if (res && res.sessionId && !currentSessionId) {
+            setSessionId(res.sessionId);
+            currentSessionId = res.sessionId;
+          }
+        });
+    }
+
     setLoading(true);
+    const assistantMsgIndex = next.length;
+    
+    // Add an empty assistant message to be filled
+    setMsgs([...next, { role: "assistant", content: "" }]);
 
     try {
-      const reply = await callLLM(next, { 
-        userName: user.user_metadata?.full_name || user.email?.split("@")[0] || "", 
-        aiProvider, 
-        aiApiKey 
-      });
-      setMsgs([...next, { role: "assistant", content: reply }]);
+      const reply = await callLLMStream(
+        next, 
+        { 
+          userName: user.user_metadata?.full_name || user.email?.split("@")[0] || "", 
+          aiProvider, 
+          aiApiKey 
+        },
+        (chunk) => {
+          setLoading(false); // stop bounce loader once streaming starts
+          setMsgs(prev => {
+            const nextMsgs = [...prev];
+            nextMsgs[assistantMsgIndex] = { role: "assistant", content: chunk };
+            return nextMsgs;
+          });
+        }
+      );
+      
+      if (user) {
+         saveChatMessage(user.id, storagePrefix, currentSessionId, { role: "assistant", content: reply });
+      }
     } catch (err: any) {
-      setMsgs([...next, { role: "assistant", content: `Error: ${err.message || 'Failed to call LLM'}` }]);
+      setLoading(false);
+      let errorMsg = `Error: ${err.message || 'Failed to call LLM'}`;
+      if (err.status === 401 || err.status === 429) {
+         errorMsg = "It looks like your API key is invalid or has reached its limit. Please update it to continue chatting.";
+         setShowSettings(true);
+      }
+      setMsgs(prev => {
+        const nextMsgs = [...prev];
+        nextMsgs[assistantMsgIndex] = { role: "assistant", content: errorMsg };
+        return nextMsgs;
+      });
     } finally {
       setLoading(false);
     }
@@ -206,7 +251,7 @@ function ChatWidgetContent({
             <div className="bg-muted/50 p-4 rounded-2xl rounded-tl-none text-sm leading-relaxed border border-border/50 text-foreground/90 max-w-[90%]" style={{ fontSize: '13px' }}>
               {greeting}
             </div>
-            {msgs.map((m, i) => (
+            {msgs.map((m, i) => m.content && (
               <div 
                 key={i} 
                 className={`p-4 rounded-2xl text-sm leading-relaxed shadow-sm max-w-[90%] ${

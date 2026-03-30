@@ -27,6 +27,7 @@ export interface BaseFeatureConfig {
 export interface CommunityFeatureConfig extends BaseFeatureConfig {
   allowedPostTypes?: string[];
   allowCrossApp?: boolean;
+  allowMultiImage?: boolean;
   composerTitle?: string;
   composerPlaceholder?: string;
 }

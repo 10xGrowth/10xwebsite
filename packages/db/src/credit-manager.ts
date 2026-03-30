@@ -1,6 +1,5 @@
 import { db } from "./db";
 import * as schema from "./schema";
-const { wallets, walletTransactions, userProfiles, posts, circles } = schema;
 import { eq, and, gte, count, sql } from "drizzle-orm";
 import { SUBSCRIPTION_PLANS, getBillingRules } from "@platform/config";
 
@@ -14,7 +13,7 @@ export class CreditManager {
    */
   static async canPerformAction(userId: string, action: ActionType) {
     const wallet = await db.query.wallets.findFirst({
-      where: eq(wallets.userId, userId),
+      where: eq(schema.wallets.userId, userId),
     });
 
     if (!wallet) return { allowed: false, reason: "Wallet not found", cost: 0 };
@@ -25,7 +24,7 @@ export class CreditManager {
     // 0. Special Case: Investor on Free Plan
     // Get the user's primary profile type
     const primaryProfile = await db.query.userProfiles.findFirst({
-      where: and(eq(userProfiles.userId, userId), eq(userProfiles.isPrimary, true)),
+      where: and(eq(schema.userProfiles.userId, userId), eq(schema.userProfiles.isPrimary, true)),
       with: { profile_type: true }
     });
     
@@ -40,7 +39,7 @@ export class CreditManager {
     // 1. Check Plan Limits
     switch (action) {
       case 'CREATE_PROFILE': {
-        const profileCountResult = await db.select({ value: count() }).from(userProfiles).where(eq(userProfiles.userId, userId));
+        const profileCountResult = await db.select({ value: count() }).from(schema.userProfiles).where(eq(schema.userProfiles.userId, userId));
         const currentProfiles = profileCountResult[0].value;
         if (currentProfiles >= plan.limits.profiles) {
           return { allowed: false, reason: `Plan limit reached: Max ${plan.limits.profiles} profiles.`, cost: 0 };
@@ -54,10 +53,10 @@ export class CreditManager {
         startOfMonth.setHours(0, 0, 0, 0);
 
         const postCountResult = await db.select({ value: count() })
-          .from(posts)
+          .from(schema.posts)
           .where(and(
-            eq(posts.userId, userId),
-            gte(posts.createdAt, startOfMonth)
+            eq(schema.posts.userId, userId),
+            gte(schema.posts.createdAt, startOfMonth)
           ));
         
         const monthlyPosts = postCountResult[0].value;
@@ -68,7 +67,7 @@ export class CreditManager {
       }
 
       case 'CREATE_CIRCLE': {
-        const circleCountResult = await db.select({ value: count() }).from(circles).where(eq(circles.creatorId, userId));
+        const circleCountResult = await db.select({ value: count() }).from(schema.circles).where(eq(schema.circles.creatorId, userId));
         const currentCircles = circleCountResult[0].value;
         if (currentCircles >= plan.limits.circles) {
           return { allowed: false, reason: `Plan limit reached: Max ${plan.limits.circles} circles.`, cost: 0 };
@@ -108,7 +107,7 @@ export class CreditManager {
     if (!check.allowed) return { success: false, reason: check.reason };
 
     const wallet = await db.query.wallets.findFirst({
-      where: eq(wallets.userId, userId),
+      where: eq(schema.wallets.userId, userId),
     });
 
     if (!wallet) return { success: false, reason: "Wallet not found" };
@@ -121,14 +120,14 @@ export class CreditManager {
     try {
       await db.transaction(async (tx: any) => {
         if (check.cost > 0) {
-          await tx.update(wallets)
+          await tx.update(schema.wallets)
             .set({ 
               balance: wallet.balance - check.cost,
               updatedAt: new Date()
             })
-            .where(eq(wallets.id, wallet.id));
+            .where(eq(schema.wallets.id, wallet.id));
 
-          await tx.insert(walletTransactions).values({
+          await tx.insert(schema.walletTransactions).values({
             walletId: wallet.id,
             amount: -check.cost,
             type: "consumption",

@@ -9,6 +9,8 @@
   "dependencies": {
     "@platform/auth": "workspace:*",
     "@platform/config": "workspace:*",
+    "@platform/db": "workspace:*",
+    "drizzle-orm": "^0.33.0",
     "next": "^15.0.0",
     "react": "^18.3.1"
   },

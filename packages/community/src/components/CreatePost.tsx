@@ -20,8 +20,8 @@ import type { PostType } from '@platform/db';
 export function CreatePost() {
   const { user } = useAuth();
   const appConfig = useAppConfig();
-  const isMultiImageAllowed = true; // Enabled for all apps
   const communityConfig = getFeatureConfig(appConfig, 'community');
+  const isMultiImageAllowed = communityConfig?.allowMultiImage ?? true;
   const { allowedPostTypes } = usePermissions();
   const queryClient = useQueryClient();
   const { toast } = useToast();
