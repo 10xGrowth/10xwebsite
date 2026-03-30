@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@platform/ui/components/select";
-import { Loader2, FileText, Heart, MessageSquare, Bookmark, Clock, ArrowUpDown } from "lucide-react";
+import { Loader2, FileText, Heart, MessageSquare, Bookmark, Clock, ArrowUpDown, Save } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 
@@ -22,9 +22,10 @@ export function ActivityContent() {
   const { data: likedPosts, isLoading: loadingLikes } = useLikedPosts();
   const { data: commentedPosts, isLoading: loadingComments } = useCommentedPosts();
   const { data: bookmarkedPosts, isLoading: loadingBookmarks } = useBookmarks();
+  const { data: draftedPosts, isLoading: loadingDrafts } = useMyPosts({ visibility: 'draft' });
   const [sortBy, setSortBy] = useState<'latest' | 'oldest'>('latest');
 
-  const isLoading = loadingPosts || loadingLikes || loadingComments || loadingBookmarks;
+  const isLoading = loadingPosts || loadingLikes || loadingComments || loadingBookmarks || loadingDrafts;
 
   const sortItems = (items: any[]) => {
     if (!items) return [];
@@ -39,6 +40,7 @@ export function ActivityContent() {
   const sortedLikes = sortItems(likedPosts || []);
   const sortedComments = sortItems(commentedPosts || []);
   const sortedBookmarks = sortItems(bookmarkedPosts || []);
+  const sortedDrafts = sortItems(draftedPosts || []);
 
   return (
     <div className="p-6 space-y-8 min-h-screen">
@@ -86,6 +88,10 @@ export function ActivityContent() {
           <TabsTrigger value="bookmarks" className="gap-2">
             <Bookmark className="w-4 h-4" />
             Bookmarks ({bookmarkedPosts?.length ?? 0})
+          </TabsTrigger>
+          <TabsTrigger value="drafts" className="gap-2">
+            <Save className="w-4 h-4" />
+            Drafts ({draftedPosts?.length ?? 0})
           </TabsTrigger>
         </TabsList>
 
@@ -138,6 +144,14 @@ export function ActivityContent() {
                 <EmptyState icon={Bookmark} title="No bookmarks yet" description="Save posts for later and find them easily here." />
               ) : (
                 sortedBookmarks.map(post => <PostCard key={post.id} post={post} />)
+              )}
+            </TabsContent>
+
+            <TabsContent value="drafts" className="space-y-4 focus-visible:outline-none focus-visible:ring-0">
+              {sortedDrafts.length === 0 ? (
+                <EmptyState icon={Save} title="No drafts yet" description="Posts you save as drafts will appear here." />
+              ) : (
+                sortedDrafts.map(post => <PostCard key={post.id} post={post} />)
               )}
             </TabsContent>
           </>

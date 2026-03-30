@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@platform/ui/components/select";
-import { Loader2, FileText, Heart, MessageSquare, Bookmark, Clock, ArrowUpDown } from "lucide-react";
+import { Loader2, FileText, Heart, MessageSquare, Bookmark, Clock, ArrowUpDown, Save } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@platform/ui";
 
@@ -23,10 +23,11 @@ export function ActivityContent({ className }: { className?: string }) {
   const { data: likedPosts, isLoading: loadingLikes } = useLikedPosts();
   const { data: commentedPosts, isLoading: loadingComments } = useCommentedPosts();
   const { data: bookmarkedPosts, isLoading: loadingBookmarks } = useBookmarks();
+  const { data: draftedPosts, isLoading: loadingDrafts } = useMyPosts({ visibility: 'draft' });
 
   const [sortBy, setSortBy] = useState<'latest' | 'oldest'>('latest');
 
-  const isLoading = loadingPosts || loadingLikes || loadingComments || loadingBookmarks;
+  const isLoading = loadingPosts || loadingLikes || loadingComments || loadingBookmarks || loadingDrafts;
 
   const sortItems = (items: any[]) => {
     if (!items) return [];
@@ -41,6 +42,7 @@ export function ActivityContent({ className }: { className?: string }) {
   const sortedLikes = sortItems(likedPosts || []);
   const sortedComments = sortItems(commentedPosts || []);
   const sortedBookmarks = sortItems(bookmarkedPosts || []);
+  const sortedDrafts = sortItems(draftedPosts || []);
 
   return (
     <div className={cn("p-6 space-y-8 min-h-screen", className)}>
@@ -92,6 +94,10 @@ export function ActivityContent({ className }: { className?: string }) {
             <Bookmark className="w-4 h-4" />
             Bookmarks ({bookmarkedPosts?.length ?? 0})
           </TabsTrigger>
+          <TabsTrigger value="drafts" className="gap-2 px-6 py-2.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+            <Save className="w-4 h-4" />
+            Drafts ({draftedPosts?.length ?? 0})
+          </TabsTrigger>
         </TabsList>
 
         {isLoading ? (
@@ -121,7 +127,7 @@ export function ActivityContent({ className }: { className?: string }) {
                 <EmptyState icon={MessageSquare} title="No comments yet" description="Join the conversation by commenting on posts." />
               ) : (
                 sortedComments.map(post => (
-                  <div key={post.id} className="space-y-3">
+                  <div key={`${post.id}-${post.userComment?.createdAt || Math.random()}`} className="space-y-3">
                     <PostCard post={post} />
                     {post.userComment && (
                       <div className="ml-8 p-4 rounded-2xl bg-muted/40 border border-border text-sm text-foreground/80 relative overflow-hidden group">
@@ -143,6 +149,14 @@ export function ActivityContent({ className }: { className?: string }) {
                 <EmptyState icon={Bookmark} title="No bookmarks yet" description="Save important posts to find them quickly later." />
               ) : (
                 sortedBookmarks.map(post => <PostCard key={post.id} post={post} />)
+              )}
+            </TabsContent>
+
+            <TabsContent value="drafts" className="space-y-6 focus-visible:outline-none focus-visible:ring-0 m-0">
+              {sortedDrafts.length === 0 ? (
+                <EmptyState icon={Save} title="No drafts yet" description="Posts you save as drafts will appear here." />
+              ) : (
+                sortedDrafts.map(post => <PostCard key={post.id} post={post} />)
               )}
             </TabsContent>
           </div>

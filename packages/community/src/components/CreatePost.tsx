@@ -39,6 +39,7 @@ export function CreatePost() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitTypeRef = useRef<'public' | 'draft'>('public');
 
   const configuredPostTypes = communityConfig.allowedPostTypes as PostType[] | undefined;
   const allowedConfigs = POST_TYPE_CONFIGS.filter((c) =>
@@ -149,15 +150,19 @@ export function CreatePost() {
         metadata: finalMetadata,
         isCrossApp: communityConfig.allowCrossApp ? isCrossApp : false,
         responsesEnabled,
-        visibility: 'public',
+        visibility: submitTypeRef.current,
       } as any);
 
       if (result.success) {
         await queryClient.invalidateQueries({ queryKey: ['posts'] });
+        await queryClient.invalidateQueries({ queryKey: ['my-posts'] });
         setTitle(''); setDescription(''); setLinkUrl('');
         setMetadata({}); setIsCrossApp(false); setResponsesEnabled(false);
         clearFiles(); setIsExpanded(false);
-        toast({ title: 'Posted!', description: 'Your post was shared with the community.' });
+        toast({ 
+          title: submitTypeRef.current === 'draft' ? 'Draft Saved' : 'Posted!', 
+          description: submitTypeRef.current === 'draft' ? 'Your post was saved to drafts.' : 'Your post was shared with the community.' 
+        });
       } else {
         toast({ variant: 'destructive', title: 'Error', description: result.error || 'Failed to create post.' });
       }
@@ -320,8 +325,25 @@ export function CreatePost() {
                 >
                   Cancel
                 </Button>
-                <Button type="submit" disabled={isSubmitting || !description}>
-                  {isSubmitting ? 'Posting...' : <><Send className="mr-2 h-4 w-4" />Post</>}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isSubmitting || !description}
+                  onClick={(e) => {
+                    submitTypeRef.current = 'draft';
+                    handleSubmit(e);
+                  }}
+                >
+                  Save as Draft
+                </Button>
+                <Button 
+                  type="submit" 
+                  disabled={isSubmitting || !description}
+                  onClick={() => {
+                    submitTypeRef.current = 'public';
+                  }}
+                >
+                  {isSubmitting && submitTypeRef.current === 'public' ? 'Posting...' : <><Send className="mr-2 h-4 w-4" />Post</>}
                 </Button>
               </div>
             </>

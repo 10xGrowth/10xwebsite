@@ -8,6 +8,7 @@ import type { PostType } from '@platform/db';
 export interface MyPostsFilter {
   postType?: PostType | 'all';
   limit?: number;
+  visibility?: string;
 }
 
 export function useMyPosts(filter: MyPostsFilter = {}) {
@@ -43,6 +44,12 @@ export function useMyPosts(filter: MyPostsFilter = {}) {
 
       if (filter.postType && filter.postType !== 'all') {
         query = query.eq('post_type', filter.postType);
+      }
+
+      if (filter.visibility) {
+        query = query.eq('visibility', filter.visibility);
+      } else {
+        query = query.eq('visibility', 'public');
       }
 
       if (filter.limit) {
