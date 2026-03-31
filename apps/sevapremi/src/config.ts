@@ -1,11 +1,10 @@
 import type { AppConfig } from "@platform/config";
-import logoImg from "@/assets/logo.png";
 
 export const appConfig: AppConfig = {
   slug: "sevapremi",
   name: "SevaPremi",
   domain: "sevapremi.com",
-  logo: logoImg,
+  logo: "/sevapremi-logo.jpg",
   email: "info@sevapremi.com",
   features: {
     stories: {

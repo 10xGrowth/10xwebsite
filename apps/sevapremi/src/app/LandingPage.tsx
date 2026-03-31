@@ -15,27 +15,27 @@ import CTA from '@/components/sections/CTA';
 export function LandingPage() {
   return (
     <main className="min-h-screen bg-seva-cream">
-      {/* 1. Brand intro — SevaPremi name, meaning, four pillars teaser */}
+      {/* 1. Hero — logo-centric, scope badges, emotional headline */}
       <Hero />
-      {/* 2. Why join — 3 benefit cards */}
-      <WhyJoin />
-      {/* 3. Emotional hook — why India needs this */}
-      <BrandStory />
-      {/* 3. The four pillars — Problems, Solutions, Circles, Changemakers */}
-      <Ecosystem />
-      {/* 4. Deep dive into the Circle concept — anatomy, features, mock example */}
-      <WhatIsCircle />
-      {/* 5. The journey — 6 steps from seeing a problem to celebrating impact */}
-      <HowItWorks />
-      {/* 6. Changemakers — the four roles: Organizer, Volunteer, Donor, NGO */}
-      <ForWho />
-      {/* 7. Six cause categories with examples */}
-      <About />
-      {/* 8. Live circles from database */}
+      {/* 2. Featured active circles + cloneable templates (2nd fold) */}
       <FeaturedCircles />
-      {/* 9. Community voices — social proof */}
+      {/* 3. Why join — 3 benefit cards */}
+      <WhyJoin />
+      {/* 4. Emotional hook — why India needs this */}
+      <BrandStory />
+      {/* 5. The four pillars — Problems, Solutions, Circles, Changemakers */}
+      <Ecosystem />
+      {/* 6. Deep dive into the Circle concept — anatomy, features, mock example */}
+      <WhatIsCircle />
+      {/* 7. The journey — 6 steps from seeing a problem to celebrating impact */}
+      <HowItWorks />
+      {/* 8. Changemakers — the four roles: Organizer, Volunteer, Donor, NGO */}
+      <ForWho />
+      {/* 9. Six cause categories with examples */}
+      <About />
+      {/* 10. Community voices — social proof */}
       <Testimonials />
-      {/* 10. Final CTA — "Become a SevaPremi" */}
+      {/* 11. Final CTA — "Become a SevaPremi" */}
       <CTA />
     </main>
   );

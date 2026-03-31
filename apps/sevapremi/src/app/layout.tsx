@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     images: ["/og-placeholder.png"],
   },
   icons: {
-    icon: "/favicon.png",
+    icon: "/sevapremi-favicon.jpg",
   },
 };
 

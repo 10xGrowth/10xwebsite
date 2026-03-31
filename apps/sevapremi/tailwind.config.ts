@@ -38,8 +38,8 @@ export default {
         "leaf-blue": "#0056D6",     // Governance & Trust → rural_development
         "leaf-green": "#007D4F",    // Environment & Sustainability → environment
         "leaf-crimson": "#D87E8C",  // Health & Compassion → health
-        "leaf-yellow": "#ECEC2B",   // Education & Enlightenment → education
-        "leaf-purple": "#B97E9C",   // Human Dignity & Spirituality → womens_empowerment
+        "leaf-yellow": "#C8A020",   // Education & Enlightenment → education (warm amber-gold)
+        "leaf-purple": "#7B4E8E",   // Human Dignity & Spirituality → womens_empowerment (richer purple)
         "leaf-teal": "#38768B",     // Livelihood & Economy → sanitation
       },
       fontFamily: {

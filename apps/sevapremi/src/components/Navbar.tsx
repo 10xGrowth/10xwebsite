@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, Heart } from 'lucide-react';
+import { X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { getVisibleNavLinks, useAppConfig } from '@platform/config';
 import { UserMenu, useAuth } from '@platform/auth';
@@ -12,7 +12,7 @@ import Image from 'next/image';
 const Navbar = () => {
   const appConfig = useAppConfig();
   const { user } = useAuth();
-  const { name, logo } = appConfig;
+  const { name } = appConfig;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -46,15 +46,17 @@ const Navbar = () => {
         `}
       >
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 group">
-            {logo ? (
-              <Image src={logo} alt={name} height={32} className="h-8 w-auto group-hover:scale-105 transition-transform" />
-            ) : (
-              <Heart className="w-7 h-7 text-leaf-crimson group-hover:scale-110 transition-transform" fill="currentColor" />
-            )}
-            <span className="text-xl font-bold font-serif text-seva-charcoal tracking-tight">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <span className="text-xl font-bold font-serif text-seva-charcoal tracking-tight group-hover:text-leaf-blue transition-colors">
               {name}
             </span>
+            <Image
+              src="/sevapremi-logo.jpg"
+              alt={name}
+              height={44}
+              width={44}
+              className="h-11 w-auto rounded-xl group-hover:scale-105 transition-transform"
+            />
           </Link>
 
           <div className="hidden md:flex items-center gap-8">

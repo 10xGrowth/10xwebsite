@@ -31,9 +31,17 @@
   --leaf-blue: #0056D6;
   --leaf-green: #007D4F;
   --leaf-crimson: #D87E8C;
-  --leaf-yellow: #ECEC2B;
-  --leaf-purple: #B97E9C;
+  --leaf-yellow: #C8A020;   /* warm amber-gold — matches the logo leaf */
+  --leaf-purple: #7B4E8E;   /* richer purple — matches the logo leaf */
   --leaf-teal: #38768B;
+
+  /* Scope scale colors */
+  --scope-local: #007D4F;
+  --scope-national: #0056D6;
+  --scope-global: #7B4E8E;
+
+  /* Section alternating backgrounds */
+  --section-alt: #F0F4FF;   /* very light blue-white for alternating sections */
 
   /* Fonts */
   --font-serif: 'Playfair Display', serif;

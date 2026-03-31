@@ -56,8 +56,8 @@ export interface AppConfig {
   name: string;
   /** Primary domain */
   domain: string;
-  /** Logo image (next/image static import) */
-  logo: StaticImageData | null;
+  /** Logo image — next/image static import or public-folder path string */
+  logo: StaticImageData | string | null;
   /** Contact email */
   email: string;
   features: AppFeaturesConfig;
