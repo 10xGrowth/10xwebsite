@@ -179,12 +179,15 @@ export const journeyUpdates = pgTable("journey_updates", {
 
 export const notifications = pgTable("notifications", {
   id: uuid("id").defaultRandom().primaryKey(),
-  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
-  appId: uuid("app_id").notNull().references(() => apps.id),
-  type: text("type").notNull(), // new_response, response_confirmed, journey_stage_change
-  title: text("title").notNull(),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id, { onDelete: 'cascade' }),
+  actorId: uuid("actor_id").references(() => globalProfiles.id, { onDelete: 'cascade' }),
+  appId: uuid("app_id").references(() => apps.id),
+  type: text("type").notNull(), // new_response, response_confirmed, journey_stage_change, like, comment, etc.
+  title: text("title"),
   body: text("body"),
+  message: text("message"),
   link: text("link"),
+  entityId: uuid("entity_id"),
   isRead: boolean("is_read").default(false).notNull(),
   metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}),
   createdAt: timestamp("created_at").defaultNow(),
@@ -402,6 +405,7 @@ export const insertCommentSchema = createInsertSchema(comments).omit({ id: true,
 export const insertLikeSchema = createInsertSchema(likes).omit({ id: true, createdAt: true });
 export const insertShareSchema = createInsertSchema(shares).omit({ id: true, createdAt: true });
 export const insertBookmarkSchema = createInsertSchema(bookmarks).omit({ id: true, createdAt: true });
+export const insertNotificationSchema = createInsertSchema(notifications).omit({ id: true, createdAt: true });
 export const insertPostTypePermissionSchema = createInsertSchema(postTypePermissions).omit({ id: true });
 export const insertChatSessionSchema = createInsertSchema(chatSessions).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({ id: true, createdAt: true });
@@ -466,6 +470,7 @@ export type Comment = typeof comments.$inferSelect;
 export type Like = typeof likes.$inferSelect;
 export type Share = typeof shares.$inferSelect;
 export type Bookmark = typeof bookmarks.$inferSelect;
+export type Notification = typeof notifications.$inferSelect;
 export type PostTypePermission = typeof postTypePermissions.$inferSelect;
 export type ChatSession = typeof chatSessions.$inferSelect;
 export type ChatMessage = typeof chatMessages.$inferSelect;
@@ -481,6 +486,7 @@ export type InsertComment = z.infer<typeof insertCommentSchema>;
 export type InsertLike = z.infer<typeof insertLikeSchema>;
 export type InsertShare = z.infer<typeof insertShareSchema>;
 export type InsertBookmark = z.infer<typeof insertBookmarkSchema>;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type InsertPostTypePermission = z.infer<typeof insertPostTypePermissionSchema>;
 export type InsertChatSession = z.infer<typeof insertChatSessionSchema>;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;

@@ -9,6 +9,7 @@ import { inter } from '@/data/fonts';
 import { X } from 'lucide-react';
 import { UserMenu, useAuth } from '@platform/auth';
 import { getVisibleNavLinks, useAppConfig } from '@platform/config';
+import { NotificationsDropdown } from './NotificationsDropdown';
 
 const Navbar = () => {
   const appConfig = useAppConfig();
@@ -111,7 +112,12 @@ const Navbar = () => {
                 </Link>
               );
             })}
-            {user && <UserMenu />}
+            {user && (
+              <div className="flex items-center">
+                <NotificationsDropdown />
+                <UserMenu />
+              </div>
+            )}
           </div>
 
           {/* Mobile Hamburger */}
@@ -177,7 +183,8 @@ const Navbar = () => {
                   );
                 })}
                 {user && (
-                  <div className="mt-4 flex pb-4">
+                  <div className="mt-4 flex items-center justify-start pb-4">
+                    <NotificationsDropdown />
                     <UserMenu />
                   </div>
                 )}

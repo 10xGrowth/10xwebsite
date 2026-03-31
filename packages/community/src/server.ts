@@ -17,3 +17,4 @@ export {
   updateJourneyStageAction,
   addJourneyUpdateAction,
 } from './actions/journey-actions';
+export { getNotificationsAction, markNotificationsReadAction } from './actions/notification-actions';

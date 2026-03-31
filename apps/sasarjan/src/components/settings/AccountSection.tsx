@@ -8,10 +8,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@platform/ui";
 import { useAuth, supabase } from "@platform/auth";
 import { useEffect, useRef } from "react";
+import { useAppConfig } from "@platform/config";
 
 export function AccountSection() {
   const { toast } = useToast();
   const { user } = useAuth();
+  const appConfig = useAppConfig();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -24,19 +26,38 @@ export function AccountSection() {
   });
 
   useEffect(() => {
-    if (user) {
-      setFormData(prev => ({ ...prev, email: user.email || "" }));
-      supabase.from('global_profiles').select('*').eq('id', user.id).single().then(({ data }: any) => {
-        if (data) {
+    let isMounted = true;
+    const loadData = async () => {
+      if (user) {
+        setFormData(prev => ({ ...prev, email: user.email || "" }));
+        
+        // Fetch global profile
+        const { data: globalData } = await supabase.from('global_profiles').select('*').eq('id', user.id).single();
+        if (globalData && isMounted) {
           setFormData(prev => ({ 
             ...prev, 
-            name: data.full_name || prev.name,
-            avatarUrl: data.avatar_url || prev.avatarUrl
+            name: globalData.full_name || prev.name,
+            avatarUrl: globalData.avatar_url || prev.avatarUrl
           }));
         }
-      });
-    }
-  }, [user]);
+
+        // Fetch user profile for app
+        const { data: appData } = await supabase.from('apps').select('id').eq('slug', appConfig.slug).single();
+        if (appData) {
+          const { data: profileData } = await supabase.from('user_profiles').select('metadata, is_primary').eq('user_id', user.id).eq('app_id', appData.id).single();
+          if (profileData && isMounted) {
+            setFormData(prev => ({
+              ...prev,
+              role: profileData.metadata?.role || prev.role,
+              activeProfile: profileData.is_primary ? "Global" : "Specific"
+            }));
+          }
+        }
+      }
+    };
+    loadData();
+    return () => { isMounted = false };
+  }, [user, appConfig.slug]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -67,7 +88,23 @@ export function AccountSection() {
   const handleSave = async () => {
     if (!user) return;
     try {
-      await supabase.from('global_profiles').update({ full_name: formData.name }).eq('id', user.id);
+      // Update global profile
+      const { error: globalError } = await supabase.from('global_profiles').update({ full_name: formData.name }).eq('id', user.id);
+      if (globalError) throw globalError;
+
+      // Update user profile
+      const { data: appData } = await supabase.from('apps').select('id').eq('slug', appConfig.slug).single();
+      if (appData) {
+        const { data: currentProfile } = await supabase.from('user_profiles').select('metadata').eq('user_id', user.id).eq('app_id', appData.id).single();
+        const existingMetadata = currentProfile?.metadata || {};
+        const newMetadata = { ...existingMetadata, role: formData.role };
+        
+        await supabase.from('user_profiles').update({ 
+          metadata: newMetadata,
+          is_primary: formData.activeProfile === "Global"
+        }).eq('user_id', user.id).eq('app_id', appData.id);
+      }
+
       toast({
         title: "Settings saved",
         description: "Your account settings have been updated.",

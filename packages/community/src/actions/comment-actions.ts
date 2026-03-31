@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { db, CreditManager } from '@platform/db/server';
+import { db, CreditManager, notifications } from '@platform/db/server';
 import { comments, posts, globalProfiles } from '@platform/db';
 import { eq, desc, sql } from 'drizzle-orm';
 import type { InsertComment } from '@platform/db';
@@ -20,6 +20,19 @@ export async function addCommentAction(commentData: InsertComment) {
     await db.update(posts)
       .set({ commentsCount: sql`${posts.commentsCount} + 1` })
       .where(eq(posts.id, commentData.postId));
+
+    const post = await db.select({ userId: posts.userId }).from(posts).where(eq(posts.id, commentData.postId)).limit(1);
+    const actor = await db.select({ full_name: globalProfiles.fullName }).from(globalProfiles).where(eq(globalProfiles.id, commentData.userId)).limit(1);
+    
+    if (post.length > 0 && actor.length > 0) {
+      await db.insert(notifications).values({
+        userId: post[0].userId,
+        actorId: commentData.userId,
+        type: 'comment',
+        message: `${actor[0].full_name || 'Someone'} commented on your post.`,
+        entityId: commentData.postId,
+      });
+    }
 
     revalidatePath('/community');
     return { success: true };

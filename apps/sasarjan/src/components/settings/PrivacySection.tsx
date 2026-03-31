@@ -5,21 +5,72 @@ import { Switch } from "@platform/ui/components/switch";
 import { Button } from "@platform/ui/components/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@platform/ui/components/select";
 import { useToast } from "@platform/ui";
+import { useAuth, supabase } from "@platform/auth";
+import { useAppConfig } from "@platform/config";
+import { useEffect } from "react";
 
 export function PrivacySection() {
   const { toast } = useToast();
+  const { user } = useAuth();
+  const appConfig = useAppConfig();
   const [privacy, setPrivacy] = useState({
     visibility: "Public",
     messagingAccess: "Connections",
     showActivityStatus: true,
   });
 
-  const handleSave = () => {
-    toast({
-      title: "Settings saved",
-      description: "Your privacy settings have been updated.",
-    });
-    console.log("Privacy Settings payload:", privacy);
+  useEffect(() => {
+    const loadSettings = async () => {
+      if (!user) return;
+      
+      const { data: appData } = await supabase.from('apps').select('id').eq('slug', appConfig.slug).single();
+      if (!appData) return;
+      
+      const { data: userProfile } = await supabase
+        .from('user_profiles')
+        .select('metadata')
+        .eq('user_id', user.id)
+        .eq('app_id', appData.id)
+        .single();
+        
+      if (userProfile?.metadata?.privacy) {
+        setPrivacy((prev) => ({ ...prev, ...userProfile.metadata.privacy }));
+      }
+    };
+    loadSettings();
+  }, [user, appConfig.slug]);
+
+  const handleSave = async () => {
+    if (!user) return;
+    try {
+      const { data: appData } = await supabase.from('apps').select('id').eq('slug', appConfig.slug).single();
+      if (!appData) throw new Error("App not found");
+      
+      const { data: currentProfile } = await supabase
+        .from('user_profiles')
+        .select('metadata')
+        .eq('user_id', user.id)
+        .eq('app_id', appData.id)
+        .single();
+        
+      const existingMetadata = currentProfile?.metadata || {};
+      const newMetadata = { ...existingMetadata, privacy };
+      
+      const { error } = await supabase
+        .from('user_profiles')
+        .update({ metadata: newMetadata })
+        .eq('user_id', user.id)
+        .eq('app_id', appData.id);
+        
+      if (error) throw error;
+      
+      toast({
+        title: "Settings saved",
+        description: "Your privacy settings have been updated.",
+      });
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Error", description: err.message });
+    }
   };
 
   return (
