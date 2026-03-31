@@ -5,6 +5,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@platform/ui/components/ava
 import { formatDistanceToNow } from 'date-fns';
 import { addCommentAction } from '../actions/comment-actions';
 import { useAuth } from '@platform/auth';
+import { useRouter } from 'next/navigation';
+
 
 interface Comment {
   id: string;
@@ -21,26 +23,62 @@ interface CommentSectionProps {
   comments: Comment[];
 }
 
-export function CommentSection({ postId, comments }: CommentSectionProps) {
+export function CommentSection({ postId, comments: initialComments }: CommentSectionProps) {
   const { user } = useAuth();
+  const router = useRouter();
   const [newComment, setNewComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [localComments, setLocalComments] = useState<Comment[]>(initialComments);
+
+  // Sync local comments when props change (e.g., after router.refresh)
+  React.useEffect(() => {
+    setLocalComments(initialComments);
+  }, [initialComments]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newComment.trim() || !user) return;
 
+    const submittedText = newComment;
+    
+    // Create optimistic comment
+    const optimisticComment: Comment = {
+      id: `temp-${Date.now()}`,
+      commentText: submittedText,
+      createdAt: new Date(),
+      user: {
+        fullName: user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',
+        avatarUrl: user.user_metadata?.avatar_url || null,
+      }
+    };
+
     setIsSubmitting(true);
+    setNewComment('');
+    
+    // Add optimistic comment to the end of the list immediately
+    setLocalComments(prev => [...prev, optimisticComment]);
+
     try {
       const result = await addCommentAction({
         postId,
         userId: user.id,
-        commentText: newComment,
+        commentText: submittedText,
       });
-      if (result.success) setNewComment('');
-      else console.error('Failed to add comment:', result.error);
+      
+      if (result.success) {
+        // Tell Next.js to re-fetch data for the current page
+        router.refresh();
+      } else {
+        console.error('Failed to add comment:', result.error);
+        // Revert on failure
+        setLocalComments(prev => prev.filter(c => c.id !== optimisticComment.id));
+        setNewComment(submittedText);
+      }
     } catch (err) {
       console.error(err);
+      // Revert on failure
+      setLocalComments(prev => prev.filter(c => c.id !== optimisticComment.id));
+      setNewComment(submittedText);
     } finally {
       setIsSubmitting(false);
     }
@@ -75,8 +113,8 @@ export function CommentSection({ postId, comments }: CommentSectionProps) {
       )}
 
       <div className="space-y-3">
-        {comments.length > 0 ? (
-          comments.map((comment) => (
+        {localComments.length > 0 ? (
+          localComments.map((comment) => (
             <div key={comment.id} className="flex gap-3">
               <Avatar className="h-8 w-8">
                 <AvatarImage src={comment.user.avatarUrl ?? ''} />

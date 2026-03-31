@@ -50,7 +50,7 @@ export function UserMenu({ className }: UserMenuProps) {
             )}
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56" align="end" forceMount>
+        <DropdownMenuContent className="w-56 z-[100]" align="end">
           <DropdownMenuLabel className="font-normal border-b pb-2">
             <div className="flex flex-col space-y-1">
               <p className="text-sm font-medium leading-none">
@@ -59,29 +59,24 @@ export function UserMenu({ className }: UserMenuProps) {
               <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
             </div>
           </DropdownMenuLabel>
-          <DropdownMenuItem asChild>
-            <Link href="/dashboard" className="cursor-pointer">
-              Dashboard
-            </Link>
+          <DropdownMenuItem className="cursor-pointer" asChild>
+            <Link href="/dashboard">Dashboard</Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/myprofile" className="cursor-pointer">
-              My Profile
-            </Link>
+          <DropdownMenuItem className="cursor-pointer" asChild>
+            <Link href="/myprofile">My Profile</Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/dashboard/billing" className="cursor-pointer">
-              Wallet & Billing
-            </Link>
+          <DropdownMenuItem className="cursor-pointer" asChild>
+            <Link href="/dashboard/billing">Wallet & Billing</Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/dashboard/settings" className="cursor-pointer">
-              Settings
-            </Link>
+          <DropdownMenuItem className="cursor-pointer" asChild>
+            <Link href="/dashboard/settings">Settings</Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onClick={handleLogout}
+            onSelect={(e) => {
+              e.preventDefault();
+              handleLogout();
+            }}
             className="text-red-500 focus:text-red-500 cursor-pointer"
           >
             <LogOut className="mr-2 h-4 w-4" />

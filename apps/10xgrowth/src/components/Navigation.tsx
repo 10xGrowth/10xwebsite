@@ -162,15 +162,20 @@ export function Navigation() {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
+          {/* Mobile Controls */}
+          <div className="md:hidden flex items-center gap-3">
             <button
               onClick={() => setIsMobileOpen(!isMobileOpen)}
               suppressHydrationWarning
-              className={`${isScrolled || !isDarkHeroPage ? "text-foreground" : "text-white"} p-2`}
+              className={`${isScrolled || !isDarkHeroPage ? "text-foreground" : "text-white"} p-2 relative z-[60]`}
             >
               {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
+            {user && (
+              <div className="relative z-[60]">
+                <UserMenu />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -201,16 +206,14 @@ export function Navigation() {
                   </button>
                 );
               })}
-              <div className="pt-4">
-                {user ? (
-                  <UserMenu />
-                ) : (
+              <div className="pt-2">
+                {!user && (
                   <Button
                     onClick={() => {
                       router.push("/login");
                       setIsMobileOpen(false);
                     }}
-                    className="w-full bg-[hsl(var(--orange-action))] text-white rounded-full"
+                    className="w-full bg-[hsl(var(--orange-action))] text-white rounded-full mt-4"
                   >
                     Login
                   </Button>

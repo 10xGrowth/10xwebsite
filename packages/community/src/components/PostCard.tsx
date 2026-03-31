@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@platform/ui/components/dropdown-menu';
-import { ThumbsUp, MessageSquare, ExternalLink, MoreVertical, Trash2, Edit, Users } from 'lucide-react';
+import { ThumbsUp, MessageSquare, ExternalLink, MoreVertical, Trash2, Edit, Users, Loader2, Send } from 'lucide-react';
 import Link from 'next/link';
 import {
   Carousel,
@@ -20,9 +20,10 @@ import {
 } from "@platform/ui/components/carousel";
 import { formatDistanceToNow } from 'date-fns';
 import { toggleLikeAction } from '../actions/like-actions';
-import { deletePostAction } from '../actions/post-actions';
+import { deletePostAction, updatePostAction } from '../actions/post-actions';
 import { useAuth } from '@platform/auth';
-import { useToast } from '@platform/ui';
+import { useToast, useQueryClient } from '@platform/ui';
+import { Button } from '@platform/ui/components/button';
 import { CommentSection } from './CommentSection';
 import { EditPostDialog } from './EditPostDialog';
 import { BookmarkButton } from './BookmarkButton';
@@ -41,6 +42,7 @@ export interface PostCardPost {
   postType: string;
   createdAt: Date | string | null;
   likesCount: number;
+  visibility?: string;
   metadata?: Record<string, unknown>;
   user: {
     fullName: string;
@@ -66,14 +68,32 @@ interface PostCardProps {
 export function PostCard({ post }: PostCardProps) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [showComments, setShowComments] = useState(false);
   const [optimisticLikes, setOptimisticLikes] = useState(post.likesCount);
   const [isLiked, setIsLiked] = useState(
     user ? post.likes?.some((l: any) => l.user_id === user.id) : false
   );
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
 
   const typeConfig = getPostTypeConfig(post.postType);
+
+  const handlePublishDraft = async () => {
+    setIsPublishing(true);
+    try {
+      const result = await updatePostAction(post.id, { visibility: 'public' });
+      if (result.success) {
+        toast({ title: 'Published!', description: 'Your post is now live in the community.' });
+        queryClient.invalidateQueries({ queryKey: ['my-posts'] });
+        queryClient.invalidateQueries({ queryKey: ['posts'] });
+      } else {
+        toast({ variant: 'destructive', title: 'Error', description: result.error || 'Failed to publish.' });
+      }
+    } finally {
+      setIsPublishing(false);
+    }
+  };
 
   const handleLike = async () => {
     if (!user) return;
@@ -232,45 +252,69 @@ export function PostCard({ post }: PostCardProps) {
 
       {/* Footer */}
       <div className="flex items-center justify-between px-4 py-2 border-t border-border">
-        <div className="flex items-center gap-1">
-          <button
-            onClick={handleLike}
-            disabled={!user}
-            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${isLiked
-                ? 'bg-primary/10 text-primary'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-              } disabled:opacity-40`}
-          >
-            <ThumbsUp className={`h-3.5 w-3.5 ${isLiked ? 'fill-current' : ''}`} />
-            {optimisticLikes}
-          </button>
-
-          <button
-            onClick={() => setShowComments(!showComments)}
-            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${showComments
-                ? 'bg-muted text-foreground'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-              }`}
-          >
-            <MessageSquare className="h-3.5 w-3.5" />
-            {post.comments?.length ?? 0}
-          </button>
-
-          {post.responsesEnabled && (post.responsesCount ?? 0) > 0 && (
-            <Link
-              href={`/community/${post.id}`}
-              className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+        {post.visibility === 'draft' ? (
+          <div className="flex items-center justify-end w-full gap-3 py-1">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsEditDialogOpen(true)}
+              className="h-8 px-3 text-xs font-semibold rounded-xl bg-card border-border hover:bg-muted transition-colors"
             >
-              <Users className="h-3.5 w-3.5" />
-              {post.responsesCount}
-            </Link>
-          )}
-        </div>
+              <Edit className="h-3.5 w-3.5 mr-1.5" /> Continue Editing
+            </Button>
+            <Button
+              size="sm"
+              onClick={handlePublishDraft}
+              disabled={isPublishing}
+              className="h-8 px-4 text-xs font-bold rounded-xl shadow-sm transition-all active:scale-95"
+            >
+              {isPublishing ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <Send className="h-3.5 w-3.5 mr-1.5" />}
+              Publish Now
+            </Button>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={handleLike}
+                disabled={!user}
+                className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${isLiked
+                    ? 'bg-primary/10 text-primary'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  } disabled:opacity-40`}
+              >
+                <ThumbsUp className={`h-3.5 w-3.5 ${isLiked ? 'fill-current' : ''}`} />
+                {optimisticLikes}
+              </button>
 
-        <div className="flex items-center gap-1">
-          <ShareButton postId={post.id} title={post.title} description={post.description} />
-          <BookmarkButton postId={post.id} initialBookmarked={post.isBookmarked} />
-        </div>
+              <button
+                onClick={() => setShowComments(!showComments)}
+                className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${showComments
+                    ? 'bg-muted text-foreground'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  }`}
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                {post.comments?.length ?? 0}
+              </button>
+
+              {post.responsesEnabled && (post.responsesCount ?? 0) > 0 && (
+                <Link
+                  href={`/community/${post.id}`}
+                  className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  {post.responsesCount}
+                </Link>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1">
+              <ShareButton postId={post.id} title={post.title} description={post.description} />
+              <BookmarkButton postId={post.id} initialBookmarked={post.isBookmarked} />
+            </div>
+          </>
+        )}
       </div>
 
       {/* Comments */}
