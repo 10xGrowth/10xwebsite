@@ -19,11 +19,18 @@ const PROFILE_TYPE_PERMISSIONS: Record<string, PostType[]> = {
 // All types any user can create (fallback when no profile type)
 const DEFAULT_ALLOWED: PostType[] = ALL_TYPES;
 
-export function getAllowedPostTypes(profileTypeSlug: string | null | undefined): PostType[] {
+export function getAllowedPostTypes(profileTypeSlug: string | null | undefined, plan: string = 'free'): PostType[] {
   if (!profileTypeSlug) return DEFAULT_ALLOWED;
+  
+  // Investor on Free plan cannot create any community posts
+  if (profileTypeSlug === 'investor' && plan === 'free') {
+    return [];
+  }
+
   return PROFILE_TYPE_PERMISSIONS[profileTypeSlug] ?? DEFAULT_ALLOWED;
 }
 
-export function canCreatePostType(profileTypeSlug: string | null | undefined, postType: PostType): boolean {
-  return getAllowedPostTypes(profileTypeSlug).includes(postType);
+export function canCreatePostType(profileTypeSlug: string | null | undefined, postType: PostType, plan: string = 'free'): boolean {
+  return getAllowedPostTypes(profileTypeSlug, plan).includes(postType);
 }
+

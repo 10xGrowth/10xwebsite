@@ -80,6 +80,7 @@ export const posts = pgTable("posts", {
   title: text("title"),
   description: text("description").notNull(),
   imageUrl: text("image_url"),
+  imageUrls: jsonb("image_urls").$type<string[]>().default([]),
   linkUrl: text("link_url"),
   postType: text("post_type").default("story").notNull(), // story, idea, event, knowledge, job, internship, fellowship, investment, solution, learning, problem
   likesCount: integer("likes_count").default(0).notNull(),
@@ -92,6 +93,9 @@ export const posts = pgTable("posts", {
   slug: text("slug"),
   sharesCount: integer("shares_count").default(0).notNull(),
   commentsCount: integer("comments_count").default(0).notNull(),
+  responsesEnabled: boolean("responses_enabled").default(false).notNull(),
+  responsesCount: integer("responses_count").default(0).notNull(),
+  isJourney: boolean("is_journey").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -132,6 +136,57 @@ export const bookmarks = pgTable("bookmarks", {
   id: uuid("id").defaultRandom().primaryKey(),
   postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ── Post responses table ──
+
+export const postResponses = pgTable("post_responses", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").references(() => globalProfiles.id), // nullable for guest responses
+  appId: uuid("app_id").notNull().references(() => apps.id),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  message: text("message"),
+  responseData: jsonb("response_data").$type<Record<string, unknown>>().default({}),
+  status: text("status").default("pending").notNull(), // pending, confirmed, cancelled
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// ── Journey tables ──
+
+export const postJourneys = pgTable("post_journeys", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }).unique(),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  stage: text("stage").default("draft").notNull(), // draft, active, in_progress, completed, archived
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const journeyUpdates = pgTable("journey_updates", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  journeyId: uuid("journey_id").notNull().references(() => postJourneys.id, { onDelete: "cascade" }),
+  stage: text("stage").notNull(),
+  note: text("note").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ── Notifications table ──
+
+export const notifications = pgTable("notifications", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  appId: uuid("app_id").notNull().references(() => apps.id),
+  type: text("type").notNull(), // new_response, response_confirmed, journey_stage_change
+  title: text("title").notNull(),
+  body: text("body"),
+  link: text("link"),
+  isRead: boolean("is_read").default(false).notNull(),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -208,11 +263,14 @@ export const userPoints = pgTable("user_points", {
 export const wallets = pgTable("wallets", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
-  balance: integer("balance").default(7).notNull(),
-  plan: text("plan").default("free").notNull(), // free, pro, enterprise
+  balance: integer("balance").default(4).notNull(),
+  plan: text("plan").default("free").notNull(), // free, tier1, tier2
+  subscriptionStatus: text("subscription_status").default("active").notNull(), // active, past_due, canceled
+  lastRefillAt: timestamp("last_refill_at").defaultNow().notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
 
 export const walletTransactions = pgTable("wallet_transactions", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -221,6 +279,25 @@ export const walletTransactions = pgTable("wallet_transactions", {
   type: text("type").notNull(), // consumption, top-up, bonus, refund
   description: text("description"),
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ── Chat tables ──
+
+export const chatSessions = pgTable("chat_sessions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  appId: uuid("app_id").notNull().references(() => apps.id),
+  title: text("title"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const chatMessages = pgTable("chat_messages", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  sessionId: uuid("session_id").notNull().references(() => chatSessions.id, { onDelete: "cascade" }),
+  role: text("role").notNull(), // "user" or "assistant"
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 // ── Post type constants ──
@@ -318,7 +395,7 @@ export const updateGlobalProfileSchema = insertGlobalProfileSchema.partial().omi
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true, createdAt: true, updatedAt: true });
 export const updateUserProfileSchema = insertUserProfileSchema.partial().omit({ userId: true, appId: true });
 
-export const insertPostSchema = createInsertSchema(posts).omit({ id: true, createdAt: true, updatedAt: true, likesCount: true, sharesCount: true, commentsCount: true });
+export const insertPostSchema = createInsertSchema(posts).omit({ id: true, createdAt: true, updatedAt: true, likesCount: true, sharesCount: true, commentsCount: true, responsesCount: true });
 export const updatePostSchema = insertPostSchema.partial();
 
 export const insertCommentSchema = createInsertSchema(comments).omit({ id: true, createdAt: true, updatedAt: true });
@@ -326,6 +403,8 @@ export const insertLikeSchema = createInsertSchema(likes).omit({ id: true, creat
 export const insertShareSchema = createInsertSchema(shares).omit({ id: true, createdAt: true });
 export const insertBookmarkSchema = createInsertSchema(bookmarks).omit({ id: true, createdAt: true });
 export const insertPostTypePermissionSchema = createInsertSchema(postTypePermissions).omit({ id: true });
+export const insertChatSessionSchema = createInsertSchema(chatSessions).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({ id: true, createdAt: true });
 
 // ── Circle Zod schemas ──
 
@@ -340,8 +419,20 @@ export const insertCircleFundSchema = createInsertSchema(circleFunds).omit({ id:
 export const insertDonationSchema = createInsertSchema(donations).omit({ id: true, createdAt: true });
 export const insertUserPointsSchema = createInsertSchema(userPoints).omit({ id: true, createdAt: true });
 
-export const insertWalletSchema = createInsertSchema(wallets).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertWalletSchema = createInsertSchema(wallets).omit({ id: true, createdAt: true, updatedAt: true, lastRefillAt: true });
+
 export const insertWalletTransactionSchema = createInsertSchema(walletTransactions).omit({ id: true, createdAt: true });
+
+// ── Response / Journey / Notification Zod schemas ──
+
+export const responseStatusEnum = z.enum(["pending", "confirmed", "cancelled"]);
+export const journeyStageEnum = z.enum(["draft", "active", "in_progress", "completed", "archived"]);
+export const notificationTypeEnum = z.enum(["new_response", "response_confirmed", "journey_stage_change"]);
+
+export const insertPostResponseSchema = createInsertSchema(postResponses).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertPostJourneySchema = createInsertSchema(postJourneys).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertJourneyUpdateSchema = createInsertSchema(journeyUpdates).omit({ id: true, createdAt: true });
+export const insertNotificationSchema = createInsertSchema(notifications).omit({ id: true, createdAt: true });
 
 export const circleCategoryEnum = z.enum([
   "environment", "education", "health", "sanitation", "womens_empowerment", "rural_development",
@@ -376,6 +467,8 @@ export type Like = typeof likes.$inferSelect;
 export type Share = typeof shares.$inferSelect;
 export type Bookmark = typeof bookmarks.$inferSelect;
 export type PostTypePermission = typeof postTypePermissions.$inferSelect;
+export type ChatSession = typeof chatSessions.$inferSelect;
+export type ChatMessage = typeof chatMessages.$inferSelect;
 
 export type InsertGlobalProfile = z.infer<typeof insertGlobalProfileSchema>;
 export type UpdateGlobalProfile = z.infer<typeof updateGlobalProfileSchema>;
@@ -389,6 +482,8 @@ export type InsertLike = z.infer<typeof insertLikeSchema>;
 export type InsertShare = z.infer<typeof insertShareSchema>;
 export type InsertBookmark = z.infer<typeof insertBookmarkSchema>;
 export type InsertPostTypePermission = z.infer<typeof insertPostTypePermissionSchema>;
+export type InsertChatSession = z.infer<typeof insertChatSessionSchema>;
+export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 
 // ── Circle types ──
 
@@ -409,3 +504,25 @@ export type InsertDonation = z.infer<typeof insertDonationSchema>;
 export type InsertUserPoints = z.infer<typeof insertUserPointsSchema>;
 export type InsertWallet = z.infer<typeof insertWalletSchema>;
 export type InsertWalletTransaction = z.infer<typeof insertWalletTransactionSchema>;
+
+// ── Response / Journey / Notification types ──
+
+export type PostResponse = typeof postResponses.$inferSelect;
+export type PostJourney = typeof postJourneys.$inferSelect;
+export type JourneyUpdate = typeof journeyUpdates.$inferSelect;
+export type Notification = typeof notifications.$inferSelect;
+
+export type InsertPostResponse = z.infer<typeof insertPostResponseSchema>;
+export type InsertPostJourney = z.infer<typeof insertPostJourneySchema>;
+export type InsertJourneyUpdate = z.infer<typeof insertJourneyUpdateSchema>;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+
+// ── Relations ──
+import { relations } from "drizzle-orm";
+
+export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
+  profile_type: one(profileTypes, {
+    fields: [userProfiles.profileTypeId],
+    references: [profileTypes.id],
+  }),
+}));

@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     images: ["/og-placeholder.png"],
   },
   icons: {
-    icon: "/favicon.png",
+    icon: "/sevapremi-favicon.jpg",
   },
 };
 
@@ -76,7 +76,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Poppins:wght@400;500;600;700;800&family=Outfit:wght@100..900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Playfair+Display:wght@400;600;700&family=Poppins:wght@400;500;600;700;800&family=Outfit:wght@100..900&display=swap"
           rel="stylesheet"
         />
       </head>

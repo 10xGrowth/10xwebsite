@@ -8,6 +8,7 @@ import type { PostType } from '@platform/db';
 export interface MyPostsFilter {
   postType?: PostType | 'all';
   limit?: number;
+  visibility?: string;
 }
 
 export function useMyPosts(filter: MyPostsFilter = {}) {
@@ -45,6 +46,12 @@ export function useMyPosts(filter: MyPostsFilter = {}) {
         query = query.eq('post_type', filter.postType);
       }
 
+      if (filter.visibility) {
+        query = query.eq('visibility', filter.visibility);
+      } else {
+        query = query.eq('visibility', 'public');
+      }
+
       if (filter.limit) {
         query = query.limit(filter.limit);
       }
@@ -61,6 +68,7 @@ export function useMyPosts(filter: MyPostsFilter = {}) {
         title: post.title,
         description: post.description,
         imageUrl: post.image_url ?? null,
+        imageUrls: post.image_urls ?? [],
         linkUrl: post.link_url ?? null,
         postType: post.post_type,
         visibility: post.visibility,

@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth, supabase } from '@platform/auth';
-import { LayoutDashboard, Users, BarChart2, Settings, Shield, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Users, BarChart2, Settings, Shield, LogOut, Menu, X, Inbox } from 'lucide-react';
 import { cn } from '@platform/ui';
 
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Analytics', href: '/admin/dashboard', icon: BarChart2 },
   { key: 'users', label: 'Users', href: '/admin/users', icon: Users },
+  { key: 'responses', label: 'Responses', href: '/admin/responses', icon: Inbox },
 ];
 
 interface AdminShellProps {

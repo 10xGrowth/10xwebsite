@@ -41,3 +41,11 @@ export {
   isFeatureEnabled,
   isFeatureRoute,
 } from "./features";
+export { 
+  SUBSCRIPTION_PLANS, 
+  BILLING_CONFIG, 
+  getBillingRules,
+  type PlanLimit,
+  type BillingRules 
+} from "./billing-config";
+

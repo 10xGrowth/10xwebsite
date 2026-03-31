@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, useUserProfiles } from "@platform/auth";
+import { useAuth, ProfileSwitcher } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
 import { useDashboardMenu } from "@platform/ui";
 import { DashboardContent } from "@/components/dashboard/DashboardContent";
@@ -10,9 +10,7 @@ import { DashboardContent } from "@/components/dashboard/DashboardContent";
 export default function DashboardWrapper() {
   const router = useRouter();
   const { user, loading } = useAuth();
-  const { profiles } = useUserProfiles();
   const menuItems = useDashboardMenu();
-  const activeProfile = profiles.find((p) => p.isPrimary) ?? profiles[0];
 
   useEffect(() => {
     if (!loading && !user) router.push("/login");
@@ -29,7 +27,7 @@ export default function DashboardWrapper() {
   return (
     <DashboardLayout
       menuItems={menuItems}
-      activeProfileTitle={activeProfile?.title ?? "My Dashboard"}
+      profileSwitcher={<ProfileSwitcher />}
     >
       <DashboardContent className="flex-1" />
     </DashboardLayout>

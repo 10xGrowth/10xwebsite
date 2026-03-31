@@ -4,10 +4,10 @@
 
 :root {
   /* SevaPremi Brand Colors */
-  --color-background: #FAFBFC;
-  --color-foreground: #1A1A2E;
+  --color-background: #FAFAF8;
+  --color-foreground: #2F3136;
 
-  /* Brand Palette — Warm Orange + Deep Teal */
+  /* Brand Palette — Warm Orange + Deep Teal (legacy) */
   --color-seva-primary: #E85D26;
   --color-seva-primary-hover: #D14E1C;
   --color-seva-secondary: #0D7377;
@@ -19,11 +19,32 @@
 
   /* Text Contrast Helpers */
   --color-text-on-dark: #F1F5F9;
-  --color-text-on-light: #1A1A2E;
+  --color-text-on-light: #2F3136;
   --color-heading-on-dark: #FFFFFF;
-  --color-heading-on-light: #0D7377;
+  --color-heading-on-light: #2F3136;
+
+  /* New Design System — Logo-Derived */
+  --seva-cream: #FAFAF8;
+  --seva-charcoal: #2F3136;
+  --seva-charcoal-soft: #4F545C;
+  --seva-mandala: #D87E8C;
+  --leaf-blue: #0056D6;
+  --leaf-green: #007D4F;
+  --leaf-crimson: #D87E8C;
+  --leaf-yellow: #C8A020;   /* warm amber-gold — matches the logo leaf */
+  --leaf-purple: #7B4E8E;   /* richer purple — matches the logo leaf */
+  --leaf-teal: #38768B;
+
+  /* Scope scale colors */
+  --scope-local: #007D4F;
+  --scope-national: #0056D6;
+  --scope-global: #7B4E8E;
+
+  /* Section alternating backgrounds */
+  --section-alt: #F0F4FF;   /* very light blue-white for alternating sections */
 
   /* Fonts */
+  --font-serif: 'Playfair Display', serif;
   --font-heading: 'Poppins', sans-serif;
   --font-body: 'Inter', sans-serif;
 
@@ -94,16 +115,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0A0A12;
+  background: #FAFAF8;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(232, 93, 38, 0.2);
+  background: rgba(0, 86, 214, 0.2);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(232, 93, 38, 0.4);
+  background: rgba(0, 86, 214, 0.4);
 }
 
 ::selection {

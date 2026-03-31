@@ -43,6 +43,8 @@ const PROFILE_TYPE_LABELS: Record<string, { greeting: string; description: strin
   },
 };
 
+import { DashboardHeader } from './DashboardHeader';
+
 export function DashboardContent({ className }: { className?: string }) {
   const { profiles } = useUserProfiles();
   const { profileTypeSlug } = usePermissions();
@@ -58,25 +60,11 @@ export function DashboardContent({ className }: { className?: string }) {
 
   return (
     <div className={cn('p-6 space-y-8', className)}>
-      {/* Profile type banner */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl border border-border bg-card p-6"
-      >
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 blur-[80px] -mr-20 -mt-20 rounded-full pointer-events-none" />
-        <div className="relative">
-          <h2 className="text-lg font-bold text-foreground">
-            {typeLabel?.greeting ?? 'My Dashboard'}
-          </h2>
-          {primaryProfile && (
-            <p className="text-xs text-muted-foreground">{primaryProfile.title}</p>
-          )}
-          <p className="text-sm text-muted-foreground max-w-lg mt-1">
-            {typeLabel?.description ?? 'Welcome to your personal dashboard.'}
-          </p>
-        </div>
-      </motion.div>
+      <DashboardHeader
+        title={typeLabel?.greeting ?? 'My Dashboard'}
+        subtitle={primaryProfile?.title}
+        description={typeLabel?.description ?? 'Welcome to your personal dashboard.'}
+      />
 
       {/* Complete profile nudge */}
       {!hasProfiles && (

@@ -14,11 +14,11 @@ const personas = [
     how: 'Create a Circle, set milestones, recruit members, post updates, raise funds.',
     href: '/circles/create',
     cta: 'Start Your Circle',
-    color: 'text-seva-primary',
-    border: 'border-seva-primary/25',
-    bg: 'bg-seva-primary/10',
-    gradient: 'from-seva-primary/15 to-transparent',
-    ctaBg: 'bg-seva-primary hover:bg-seva-primary-hover',
+    color: 'text-[#0056D6]',
+    border: 'border-[#0056D6]/25',
+    bg: 'bg-[#0056D6]/10',
+    gradient: 'from-[#0056D6]/8 to-transparent',
+    ctaBg: 'bg-[#0056D6] hover:bg-[#0047B8]',
   },
   {
     icon: Heart,
@@ -29,11 +29,11 @@ const personas = [
     how: 'Browse by cause or location, join a Circle, earn points for every contribution.',
     href: '/circles',
     cta: 'Find a Circle',
-    color: 'text-seva-secondary',
-    border: 'border-seva-secondary/25',
-    bg: 'bg-seva-secondary/10',
-    gradient: 'from-seva-secondary/15 to-transparent',
-    ctaBg: 'bg-seva-secondary hover:bg-seva-secondary-hover',
+    color: 'text-[#007D4F]',
+    border: 'border-[#007D4F]/25',
+    bg: 'bg-[#007D4F]/10',
+    gradient: 'from-[#007D4F]/8 to-transparent',
+    ctaBg: 'bg-[#007D4F] hover:bg-[#006640]',
   },
   {
     icon: HandHeart,
@@ -44,11 +44,11 @@ const personas = [
     how: 'Donate to specific Circles, track spending against milestones, see impact directly.',
     href: '/circles',
     cta: 'Support a Cause',
-    color: 'text-amber-400',
-    border: 'border-amber-500/25',
-    bg: 'bg-amber-500/10',
-    gradient: 'from-amber-500/15 to-transparent',
-    ctaBg: 'bg-amber-500 hover:bg-amber-600',
+    color: 'text-[#8B8B00]',
+    border: 'border-[#ECEC2B]/40',
+    bg: 'bg-[#ECEC2B]/15',
+    gradient: 'from-[#ECEC2B]/10 to-transparent',
+    ctaBg: 'bg-[#D4A017] hover:bg-[#B88A14]',
   },
   {
     icon: Building2,
@@ -59,17 +59,17 @@ const personas = [
     how: 'Manage multiple Circles, build an organizational profile, connect with donors.',
     href: '/signup',
     cta: 'Register Your NGO',
-    color: 'text-violet-400',
-    border: 'border-violet-500/25',
-    bg: 'bg-violet-500/10',
-    gradient: 'from-violet-500/15 to-transparent',
-    ctaBg: 'bg-violet-500 hover:bg-violet-600',
+    color: 'text-[#7A4E7A]',
+    border: 'border-[#B97E9C]/25',
+    bg: 'bg-[#B97E9C]/10',
+    gradient: 'from-[#B97E9C]/8 to-transparent',
+    ctaBg: 'bg-[#7A4E7A] hover:bg-[#653965]',
   },
 ];
 
 export default function ForWho() {
   return (
-    <section className="py-28 px-6 bg-[#0A0A12]">
+    <section className="py-28 px-6 bg-white">
       <div className="max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -77,11 +77,11 @@ export default function ForWho() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <p className="text-violet-400 font-semibold text-sm uppercase tracking-widest mb-4">The Changemakers</p>
-          <h2 className="text-4xl md:text-5xl font-bold font-heading text-white leading-tight mb-4">
+          <p className="text-[#7A4E7A] font-semibold text-sm uppercase tracking-widest mb-4">The Changemakers</p>
+          <h2 className="text-4xl md:text-5xl font-bold font-serif text-seva-charcoal leading-tight mb-4">
             Everyone has a role.
           </h2>
-          <p className="text-white/40 text-lg max-w-2xl mx-auto leading-relaxed">
+          <p className="text-seva-charcoal-soft text-lg max-w-2xl mx-auto leading-relaxed">
             SevaPremi&apos;s Changemakers Directory connects people by what they do — organizers,
             volunteers, donors and NGOs — each contributing their unique strength.
           </p>
@@ -95,7 +95,7 @@ export default function ForWho() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
-              className={`relative bg-gradient-to-b ${p.gradient} border ${p.border} rounded-3xl p-8 flex flex-col group hover:border-opacity-50 transition-all duration-300`}
+              className={`relative bg-white bg-gradient-to-b ${p.gradient} border ${p.border} rounded-3xl p-8 flex flex-col group hover:shadow-md transition-all duration-300`}
             >
               <div className="flex items-start gap-5 mb-5">
                 <div className={`w-14 h-14 rounded-2xl ${p.bg} flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}>
@@ -103,21 +103,21 @@ export default function ForWho() {
                 </div>
                 <div>
                   <span className={`text-xs font-bold ${p.color} uppercase tracking-widest`}>{p.role}</span>
-                  <h3 className="text-2xl font-bold font-heading text-white">{p.tagline}</h3>
+                  <h3 className="text-2xl font-bold font-heading text-seva-charcoal">{p.tagline}</h3>
                 </div>
               </div>
 
-              <p className="text-white/45 text-sm leading-relaxed mb-4 flex-1">{p.description}</p>
+              <p className="text-seva-charcoal-soft text-sm leading-relaxed mb-4 flex-1">{p.description}</p>
 
               <div className={`${p.bg} rounded-xl p-3 border ${p.border} mb-6`}>
-                <p className="text-white/60 text-xs leading-relaxed">
+                <p className="text-seva-charcoal text-xs leading-relaxed">
                   <span className={`font-semibold ${p.color}`}>How: </span>{p.how}
                 </p>
               </div>
 
               <Link
                 href={p.href}
-                className={`inline-flex items-center justify-center gap-2 ${p.ctaBg} text-white px-6 py-3 rounded-full font-semibold text-sm transition-all hover:-translate-y-0.5`}
+                className={`inline-flex items-center justify-center gap-2 ${p.ctaBg} text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all hover:-translate-y-0.5`}
               >
                 {p.cta}
                 <ArrowRight className="h-4 w-4" />

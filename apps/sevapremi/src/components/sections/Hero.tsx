@@ -2,151 +2,164 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, MapPin, Globe2, Building2 } from 'lucide-react';
 
-function AnimatedCounter({ target, suffix = '' }: { target: number; suffix?: string }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const started = useRef(false);
+const SCOPE_ITEMS = [
+  { icon: MapPin,    label: 'Local',    desc: 'Your street, your mohalla', color: '#007D4F', bg: 'rgba(0,125,79,0.08)' },
+  { icon: Building2, label: 'National', desc: 'Movements across India',     color: '#0056D6', bg: 'rgba(0,86,214,0.08)' },
+  { icon: Globe2,    label: 'Global',   desc: 'Worldwide causes',           color: '#7B4E8E', bg: 'rgba(123,78,142,0.08)' },
+];
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !started.current) {
-        started.current = true;
-        let start = 0;
-        const duration = 1800;
-        const step = (timestamp: number) => {
-          if (!start) start = timestamp;
-          const progress = Math.min((timestamp - start) / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setCount(Math.floor(eased * target));
-          if (progress < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      }
-    });
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [target]);
+const STATS = [
+  { value: '247',     label: 'Active Circles',   color: '#0056D6' },
+  { value: '12,400+', label: 'Changemakers',     color: '#007D4F' },
+  { value: '6',       label: 'Cause Categories', color: '#C8A020' },
+];
 
-  return <span ref={ref}>{count.toLocaleString()}{suffix}</span>;
+const fadeUp = (delay: number) => ({
+  initial: { opacity: 0, y: 28 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+});
+
+// Decorative 8-leaf mandala — matches the logo's colour palette
+function MandalaSVG() {
+  const leaves = [
+    { color: '#0056D6', rotation: 0 },
+    { color: '#38768B', rotation: 45 },
+    { color: '#007D4F', rotation: 90 },
+    { color: '#C8A020', rotation: 135 },
+    { color: '#D87E8C', rotation: 180 },
+    { color: '#7B4E8E', rotation: 225 },
+    { color: '#38768B', rotation: 270 },
+    { color: '#0056D6', rotation: 315 },
+  ];
+
+  return (
+    <svg viewBox="-130 -130 260 260" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+      {leaves.map(({ color, rotation }) => (
+        <ellipse
+          key={rotation}
+          cx="0" cy="-60" rx="26" ry="54"
+          fill={color}
+          opacity="0.13"
+          transform={`rotate(${rotation})`}
+          style={{ transformOrigin: '0 0' }}
+        />
+      ))}
+      {/* Lotus centre */}
+      <circle cx="0" cy="0" r="22" fill="#D87E8C" opacity="0.18" />
+      <circle cx="0" cy="0" r="13" fill="#D87E8C" opacity="0.12" />
+      <circle cx="0" cy="0" r="6"  fill="#D87E8C" opacity="0.20" />
+    </svg>
+  );
 }
 
 export default function Hero() {
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 bg-[#0A0A12]" />
+    <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-seva-cream">
 
-      {/* Subtle radial glow behind the center */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(232,93,38,0.08) 0%, transparent 70%)' }} />
-      <div className="absolute top-1/3 right-1/4 w-[500px] h-[500px] rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(13,115,119,0.06) 0%, transparent 70%)' }} />
+      {/* Decorative mandala — centred watermark */}
+      <motion.div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] pointer-events-none select-none"
+        animate={{ rotate: 360 }}
+        transition={{ duration: 120, repeat: Infinity, ease: 'linear' }}
+      >
+        <MandalaSVG />
+      </motion.div>
 
-      {/* Concentric rings — visual metaphor for "Circle" */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] border border-white/[0.04] rounded-full" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] border border-white/[0.03] rounded-full" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] border border-white/[0.02] rounded-full" />
+      {/* Radial fade so edges blend into cream */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'radial-gradient(ellipse 75% 65% at 50% 50%, transparent 35%, #FAFAF8 100%)' }}
+      />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-6 text-center pt-32 pb-20">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
+      {/* Ambient leaf-colour blobs */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-16   left-[6%]   w-96 h-96 rounded-full blur-[130px]" style={{ background: 'rgba(0,86,214,0.05)' }} />
+        <div className="absolute top-[25%]  right-[4%]  w-80 h-80 rounded-full blur-[110px]" style={{ background: 'rgba(0,125,79,0.05)' }} />
+        <div className="absolute bottom-[20%] left-[10%] w-72 h-72 rounded-full blur-[100px]" style={{ background: 'rgba(123,78,142,0.05)' }} />
+        <div className="absolute bottom-12  right-[12%] w-80 h-80 rounded-full blur-[90px]"  style={{ background: 'rgba(216,126,140,0.05)' }} />
+      </div>
+
+      <div className="relative z-10 max-w-5xl mx-auto px-6 text-center pt-32 pb-24">
+
+        {/* Scope badges */}
+        <motion.div {...fadeUp(0.05)} className="flex items-center justify-center gap-2 mb-12 flex-wrap">
+          {SCOPE_ITEMS.map(({ icon: Icon, label, desc, color, bg }) => (
+            <span
+              key={label}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border"
+              style={{ backgroundColor: bg, color, borderColor: `${color}30` }}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              {label}
+              <span className="font-normal opacity-70">· {desc}</span>
+            </span>
+          ))}
+        </motion.div>
+
+        {/* Headline */}
+        <motion.h1
+          {...fadeUp(0.2)}
+          className="text-5xl sm:text-6xl md:text-7xl font-bold font-serif text-seva-charcoal leading-[1.08] mb-6"
         >
-          {/* Brand name, split to show meaning */}
-          <div className="mb-10">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="inline-flex items-baseline gap-1 mb-3"
-            >
-              <span className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold font-display tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-seva-primary via-seva-accent to-seva-primary">
-                Seva
-              </span>
-              <span className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold font-display tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-seva-secondary to-teal-400">
-                Premi
-              </span>
-            </motion.div>
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6, duration: 0.5 }}
-              className="text-white/30 text-sm md:text-base tracking-[0.3em] uppercase font-medium"
-            >
-              Seva = Selfless Service &nbsp;&middot;&nbsp; Premi = One who loves
-            </motion.p>
-          </div>
-
-          {/* Core message */}
-          <motion.h1
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 0.5 }}
-            className="text-xl sm:text-2xl md:text-3xl text-white/80 font-heading leading-relaxed mb-4 max-w-3xl mx-auto"
+          Where Community Circles
+          <br />
+          <span
+            style={{
+              background: 'linear-gradient(135deg, #0056D6 0%, #007D4F 45%, #C8A020 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+            }}
           >
-            See the problem. Share the solution.
-            <br />
-            Form the Circle. Become the change.
-          </motion.h1>
+            change our locality and the world
+          </span>
+        </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1, duration: 0.5 }}
-            className="text-base md:text-lg text-white/35 max-w-2xl mx-auto mb-12 leading-relaxed"
-          >
-            A platform connecting those who see problems, those who know solutions,
-            and those willing to act — through Circles of collective action.
-          </motion.p>
+        {/* Sub-headline */}
+        <motion.p
+          {...fadeUp(0.38)}
+          className="text-lg sm:text-xl text-seva-charcoal-soft max-w-2xl mx-auto mb-11 leading-relaxed"
+        >
+          Join or create communities that collectively tackle the issues that matter —
+          from your neighbourhood to national movements to global causes.
+          No problem is too local. No cause too large.
+        </motion.p>
 
-          {/* CTAs */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.1, duration: 0.5 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center mb-20"
+        {/* CTAs */}
+        <motion.div
+          {...fadeUp(0.52)}
+          className="flex flex-col sm:flex-row gap-4 justify-center mb-20"
+        >
+          <Link
+            href="/circles/create"
+            className="inline-flex items-center justify-center gap-2 bg-leaf-blue text-white px-8 py-4 rounded-2xl font-semibold text-base hover:bg-[#0047B8] transition-all duration-200 shadow-lg shadow-leaf-blue/25 hover:shadow-leaf-blue/35 hover:-translate-y-0.5 active:translate-y-0"
           >
-            <Link
-              href="/circles"
-              className="inline-flex items-center justify-center gap-2 bg-seva-primary text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-seva-primary-hover transition-all shadow-2xl shadow-seva-primary/25 hover:shadow-seva-primary/40 hover:-translate-y-0.5"
-            >
-              Explore Circles
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-            <Link
-              href="/circles/create"
-              className="inline-flex items-center justify-center gap-2 bg-white/[0.07] backdrop-blur border border-white/15 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white/[0.12] transition-all"
-            >
-              Start a Circle
-            </Link>
-          </motion.div>
+            Start a Circle
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link
+            href="/circles"
+            className="inline-flex items-center justify-center gap-2 bg-white text-seva-charcoal border border-slate-200 px-8 py-4 rounded-2xl font-semibold text-base hover:border-leaf-blue/50 hover:text-leaf-blue transition-all duration-200 shadow-sm hover:-translate-y-0.5 active:translate-y-0"
+          >
+            Explore Circles
+          </Link>
+        </motion.div>
 
-          {/* Four pillars — first glimpse */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.3, duration: 0.6 }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto"
-          >
-            {[
-              { label: 'Problems', desc: 'Document', color: 'text-rose-400', dot: 'bg-rose-400' },
-              { label: 'Solutions', desc: 'Share', color: 'text-emerald-400', dot: 'bg-emerald-400' },
-              { label: 'Circles', desc: 'Act', color: 'text-seva-primary', dot: 'bg-seva-primary' },
-              { label: 'Changemakers', desc: 'People', color: 'text-violet-400', dot: 'bg-violet-400' },
-            ].map((p) => (
-              <div key={p.label} className="bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-center">
-                <div className="flex items-center justify-center gap-1.5 mb-1">
-                  <div className={`w-1.5 h-1.5 rounded-full ${p.dot}`} />
-                  <span className={`text-xs font-semibold uppercase tracking-wider ${p.color}`}>{p.desc}</span>
-                </div>
-                <span className="text-white/60 text-sm font-medium">{p.label}</span>
-              </div>
-            ))}
-          </motion.div>
+        {/* Stats */}
+        <motion.div
+          {...fadeUp(0.66)}
+          className="flex flex-col sm:flex-row items-center justify-center gap-10 sm:gap-16"
+        >
+          {STATS.map(({ value, label, color }) => (
+            <div key={label} className="flex flex-col items-center">
+              {/* Vertical divider between items on sm+ */}
+              <div className="text-3xl font-bold font-heading leading-none mb-1" style={{ color }}>{value}</div>
+              <div className="text-xs uppercase tracking-[0.18em] text-seva-charcoal/40 font-medium">{label}</div>
+            </div>
+          ))}
         </motion.div>
       </div>
 
@@ -154,10 +167,10 @@ export default function Hero() {
       <motion.div
         className="absolute bottom-8 left-1/2 -translate-x-1/2"
         animate={{ y: [0, 6, 0] }}
-        transition={{ duration: 2, repeat: Infinity }}
+        transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <div className="w-5 h-8 rounded-full border border-white/20 flex items-start justify-center pt-1.5">
-          <div className="w-1 h-2 rounded-full bg-white/40" />
+        <div className="w-5 h-8 rounded-full border border-seva-charcoal/20 flex items-start justify-center pt-1.5">
+          <div className="w-1 h-2 rounded-full bg-seva-charcoal/30" />
         </div>
       </motion.div>
     </section>

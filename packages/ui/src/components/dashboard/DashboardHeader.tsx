@@ -8,6 +8,7 @@ interface DashboardHeaderProps {
   activeProfileTitle?: string;
   description?: string;
   showProfile?: boolean;
+  profileSwitcher?: React.ReactNode;
 }
 
 export function DashboardHeader({
@@ -15,6 +16,7 @@ export function DashboardHeader({
   activeProfileTitle = "Global Profile",
   description = "Manage your profiles, track progress, and configure settings.",
   showProfile = true,
+  profileSwitcher,
 }: DashboardHeaderProps) {
   return (
     <header className={cn("bg-card/80 backdrop-blur-md border-b border-border py-5 px-6 flex items-center justify-between", className)}>
@@ -24,18 +26,20 @@ export function DashboardHeader({
       </div>
 
       {showProfile && (
-        <div className="flex items-center gap-4 bg-muted/50 px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors cursor-pointer group">
-          <div className="p-2 bg-primary/10 rounded-lg text-primary">
-            <User className="w-5 h-5" />
+        profileSwitcher ? profileSwitcher : (
+          <div className="flex items-center gap-4 bg-muted/50 px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors cursor-pointer group">
+            <div className="p-2 bg-primary/10 rounded-lg text-primary">
+              <User className="w-5 h-5" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Active Profile</span>
+              <span className="text-sm font-semibold text-foreground flex items-center group-hover:text-primary transition-colors">
+                {activeProfileTitle}
+              </span>
+            </div>
+            <ChevronDown className="w-4 h-4 text-muted-foreground ml-2" />
           </div>
-          <div className="flex flex-col">
-            <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Active Profile</span>
-            <span className="text-sm font-semibold text-foreground flex items-center group-hover:text-primary transition-colors">
-              {activeProfileTitle}
-            </span>
-          </div>
-          <ChevronDown className="w-4 h-4 text-muted-foreground ml-2" />
-        </div>
+        )
       )}
     </header>
   );

@@ -2,17 +2,16 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, useUserProfiles } from "@platform/auth";
+import { useAuth, ProfileSwitcher } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
-import { useDashboardMenu } from "@/hooks/use-dashboard-menu";
-import { MyPostsContent } from "@/components/dashboard/MyPostsContent";
+import { useDashboardMenu } from "@platform/ui";
+import { Navigation } from "@/components/Navigation";
+import { ActivityContent } from "@/components/dashboard/ActivityContent";
 
-export default function MyPostsWrapper() {
+export default function ActivityWrapper() {
   const router = useRouter();
   const { user, loading } = useAuth();
-  const { profiles } = useUserProfiles();
   const menuItems = useDashboardMenu();
-  const activeProfile = profiles.find((p) => p.isPrimary) ?? profiles[0];
 
   useEffect(() => {
     if (!loading && !user) router.push("/login");
@@ -27,11 +26,15 @@ export default function MyPostsWrapper() {
   }
 
   return (
-    <DashboardLayout
-      menuItems={menuItems}
-      activeProfileTitle={activeProfile?.title ?? "My Dashboard"}
-    >
-      <MyPostsContent />
-    </DashboardLayout>
+    <div className="pt-20">
+      <Navigation />
+      <DashboardLayout
+        menuItems={menuItems}
+        profileSwitcher={<ProfileSwitcher />}
+        headerDescription="Track all your community interactions and contributions."
+      >
+        <ActivityContent className="flex-1" />
+      </DashboardLayout>
+    </div>
   );
 }

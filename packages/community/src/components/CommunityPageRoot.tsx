@@ -7,8 +7,10 @@ export function CommunityPageRoot() {
   const appConfig = useAppConfig();
   const communityConfig = getFeatureConfig(appConfig, 'community');
 
+  const isSevaPremi = appConfig.slug === 'sevapremi';
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className={`min-h-screen ${isSevaPremi ? 'bg-[#080810] text-white' : 'bg-background'}`}>
       <main className="pt-32 pb-20 px-6">
         <div className="max-w-3xl mx-auto">
           <header className="mb-10 text-center">

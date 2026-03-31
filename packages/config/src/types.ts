@@ -27,6 +27,7 @@ export interface BaseFeatureConfig {
 export interface CommunityFeatureConfig extends BaseFeatureConfig {
   allowedPostTypes?: string[];
   allowCrossApp?: boolean;
+  allowMultiImage?: boolean;
   composerTitle?: string;
   composerPlaceholder?: string;
 }
@@ -55,11 +56,10 @@ export interface AppConfig {
   name: string;
   /** Primary domain */
   domain: string;
-  /** Logo image (next/image static import) */
-  logo: StaticImageData | null;
+  /** Logo image — next/image static import or public-folder path string */
+  logo: StaticImageData | string | null;
   /** Contact email */
   email: string;
-  /** Shared platform modules enabled for this app */
   features: AppFeaturesConfig;
   /** Navigation links */
   navLinks: NavLink[];

@@ -1,15 +1,20 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { db, posts } from '@platform/db/server';
+import { db, posts, CreditManager } from '@platform/db/server';
 import { eq } from 'drizzle-orm';
 import type { InsertPost, UpdatePost } from '@platform/db';
 
 export async function createPostAction(postData: InsertPost) {
   try {
+    // 1. Enforce billing/limits
+    const billing = await CreditManager.performAction(postData.userId, 'CREATE_POST');
+    if (!billing.success) return { success: false, error: billing.reason };
+
     const [post] = await db.insert(posts).values(postData).returning();
     revalidatePath('/community');
     return { success: true, data: post };
+
   } catch (error) {
     console.error('Error creating post:', error);
     return { success: false, error: (error as Error).message };

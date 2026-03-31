@@ -7,8 +7,11 @@ import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { Button } from "@platform/ui/components/button";
 import { Menu, X, User, LogOut } from "lucide-react";
-import { UserMenu, useAuth } from "@platform/auth";
+import { UserMenu, useAuth, useWallet } from "@platform/auth";
 import { getVisibleNavLinks, useAppConfig } from "@platform/config";
+import { Zap } from "lucide-react";
+
+import logoImg from "@/assets/logo.png";
 
 const darkHeroPages = [
   "/David-Innovation-Strategy-Leadership",
@@ -20,6 +23,10 @@ const darkHeroPages = [
   "/services/performance-marketing",
 ];
 
+function WalletBalance() {
+  const { wallet } = useWallet();
+  return <span>{wallet?.balance ?? 0}</span>;
+}
 export function Navigation() {
   const appConfig = useAppConfig();
   const navLinks = getVisibleNavLinks(appConfig).map((link) => ({
@@ -52,8 +59,6 @@ export function Navigation() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-
 
   const headerBackground = useTransform(
     scrollY,
@@ -107,28 +112,46 @@ export function Navigation() {
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
-              <button
-                key={link.name}
-                onClick={() => handleNavClick(link.href, link.type)}
-                suppressHydrationWarning
-                className={`relative text-sm font-medium transition-colors group ${pathname === link.href
-                    ? "text-[hsl(var(--blue-tech))]"
-                    : isScrolled || !isDarkHeroPage
-                      ? "text-foreground/80 hover:text-[hsl(var(--blue-tech))]"
-                      : "text-white hover:text-[hsl(var(--blue-tech))]"
-                  }`}
-              >
-                {link.name}
-                <span
-                  className={`absolute -bottom-1 left-0 h-0.5 bg-[hsl(var(--blue-tech))] transition-all ${pathname === link.href ? "w-full" : "w-0 group-hover:w-full"
+            {navLinks.map((link) => {
+              const isActive = link.href === "/" 
+                ? pathname === "/" 
+                : pathname === link.href || pathname?.startsWith(link.href + "/");
+              
+              return (
+                <button
+                  key={link.name}
+                  onClick={() => handleNavClick(link.href, link.type)}
+                  suppressHydrationWarning
+                  className={`relative text-sm font-medium transition-colors group ${isActive
+                      ? "text-[hsl(var(--blue-tech))]"
+                      : isScrolled || !isDarkHeroPage
+                        ? "text-foreground/80 hover:text-[hsl(var(--blue-tech))]"
+                        : "text-white hover:text-[hsl(var(--blue-tech))]"
                     }`}
-                />
-              </button>
-            ))}
+                >
+                  {link.name}
+                  <span
+                    className={`absolute -bottom-1 left-0 h-0.5 bg-[hsl(var(--blue-tech))] transition-all ${isActive ? "w-full" : "w-0 group-hover:w-full"
+                      }`}
+                  />
+                </button>
+              );
+            })}
 
             {user ? (
-              <UserMenu />
+              <div className="flex items-center gap-4">
+                <Link href="/dashboard/billing">
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-xs font-bold border border-primary/20"
+                  >
+                    <Zap size={14} className="fill-primary" />
+                    <WalletBalance />
+                  </motion.div>
+                </Link>
+                <UserMenu />
+              </div>
             ) : (
               <Button
                 onClick={() => router.push("/login")}
@@ -139,15 +162,20 @@ export function Navigation() {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
+          {/* Mobile Controls */}
+          <div className="md:hidden flex items-center gap-3">
             <button
               onClick={() => setIsMobileOpen(!isMobileOpen)}
               suppressHydrationWarning
-              className={`${isScrolled || !isDarkHeroPage ? "text-foreground" : "text-white"} p-2`}
+              className={`${isScrolled || !isDarkHeroPage ? "text-foreground" : "text-white"} p-2 relative z-[60]`}
             >
               {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
+            {user && (
+              <div className="relative z-[60]">
+                <UserMenu />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -162,27 +190,30 @@ export function Navigation() {
             className="md:hidden bg-background border-b border-border absolute w-full"
           >
             <div className="px-4 pt-2 pb-6 space-y-2 shadow-xl">
-              {navLinks.map((link) => (
-                <button
-                  key={link.name}
-                  onClick={() => handleNavClick(link.href, link.type)}
-                  suppressHydrationWarning
-                  className={`block w-full text-left px-3 py-4 text-base font-medium hover:bg-muted rounded-lg ${pathname === link.href ? "text-[hsl(var(--blue-tech))]" : "text-foreground"
-                    }`}
-                >
-                  {link.name}
-                </button>
-              ))}
-              <div className="pt-4">
-                {user ? (
-                  <UserMenu />
-                ) : (
+              {navLinks.map((link) => {
+                const isActive = link.href === "/" 
+                  ? pathname === "/" 
+                  : pathname === link.href || pathname?.startsWith(link.href + "/");
+                return (
+                  <button
+                    key={link.name}
+                    onClick={() => handleNavClick(link.href, link.type)}
+                    suppressHydrationWarning
+                    className={`block w-full text-left px-3 py-4 text-base font-medium hover:bg-muted rounded-lg ${isActive ? "text-[hsl(var(--blue-tech))]" : "text-foreground"
+                      }`}
+                  >
+                    {link.name}
+                  </button>
+                );
+              })}
+              <div className="pt-2">
+                {!user && (
                   <Button
                     onClick={() => {
                       router.push("/login");
                       setIsMobileOpen(false);
                     }}
-                    className="w-full bg-[hsl(var(--orange-action))] text-white rounded-full"
+                    className="w-full bg-[hsl(var(--orange-action))] text-white rounded-full mt-4"
                   >
                     Login
                   </Button>

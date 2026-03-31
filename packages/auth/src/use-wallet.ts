@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "./supabase";
 import { useAuth } from "./use-auth";
 import type { Wallet, WalletTransaction } from "@platform/db";
+import { getBillingRules } from "./constants";
 
 export function useWallet() {
   const { user } = useAuth();
@@ -34,7 +35,7 @@ export function useWallet() {
         .from("wallets")
         .insert({
           user_id: user.id,
-          balance: 7,
+          balance: getBillingRules().initialCredits,
           plan: "free",
         })
         .select()
@@ -43,16 +44,22 @@ export function useWallet() {
       if (!createError) {
         walletData = newWallet;
         // Log initial bonus
+        const rules = getBillingRules();
         await supabase.from("wallet_transactions").insert({
           wallet_id: newWallet.id,
-          amount: 7,
+          amount: rules.initialCredits,
           type: "bonus",
           description: "Welcome credits (Free plan)",
         });
       }
     }
 
-    setWallet(walletData);
+    setWallet(walletData ? {
+      ...walletData,
+      userId: walletData.user_id,
+      createdAt: walletData.created_at,
+      updatedAt: walletData.updated_at
+    } : null);
 
     if (walletData) {
       const { data: txData } = await supabase
@@ -61,7 +68,11 @@ export function useWallet() {
         .eq("wallet_id", walletData.id)
         .order("created_at", { ascending: false });
       
-      setTransactions(txData || []);
+      setTransactions((txData || []).map(tx => ({
+        ...tx,
+        walletId: tx.wallet_id,
+        createdAt: tx.created_at
+      })));
     }
 
     setLoading(false);

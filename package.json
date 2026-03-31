@@ -27,7 +27,10 @@
     "deploy:preview": "bash scripts/deploy.sh all preview",
     "deploy:10x:preview": "bash scripts/deploy.sh 10xgrowth preview",
     "deploy:sasarjan:preview": "bash scripts/deploy.sh sasarjan preview",
-    "deploy:sevapremi:preview": "bash scripts/deploy.sh sevapremi preview"
+    "deploy:sevapremi:preview": "bash scripts/deploy.sh sevapremi preview",
+
+    "dev:devtools": "turbo run dev --filter=devtools-website",
+    "build:devtools": "turbo run build --filter=devtools-website"
   },
 
   "devDependencies": {

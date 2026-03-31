@@ -39,6 +39,7 @@ export function CreateCircle() {
   const [category, setCategory] = useState('');
   const [location, setLocation] = useState('');
   const [targetMembers, setTargetMembers] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
   const [milestones, setMilestones] = useState<MilestoneInput[]>([
     { title: '', description: '' },
   ]);
@@ -120,6 +121,7 @@ export function CreateCircle() {
         status: 'active',
         location: location.trim() || null,
         targetMembers: targetMembers ? parseInt(targetMembers) : null,
+        imageUrl: imageUrl.trim() || null,
       });
 
       if (!result.success || !result.data) {
@@ -227,6 +229,20 @@ export function CreateCircle() {
               );
             })}
           </div>
+        </div>
+
+        <div>
+          <label className="text-sm font-medium text-foreground block mb-1.5">Cover Image URL</label>
+          <input
+            type="url"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            placeholder="https://example.com/image.jpg"
+            className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+          />
+          <p className="text-xs text-muted-foreground mt-1.5">
+            Recommended: 800×450px (16:9 ratio), JPEG or WebP, under 2MB. Displayed as the circle card header.
+          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">

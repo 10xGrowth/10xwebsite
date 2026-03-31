@@ -9,7 +9,7 @@ const quotes = [
     name: 'Meera R.',
     role: 'Circle Organizer — Zero Waste Girivalam',
     initials: 'MR',
-    color: 'from-emerald-500 to-teal-500',
+    color: 'from-[#007D4F] to-[#38768B]',
   },
   {
     quote:
@@ -17,7 +17,7 @@ const quotes = [
     name: 'Ananya S.',
     role: 'Volunteer — Road Safety Circle',
     initials: 'AS',
-    color: 'from-seva-primary to-seva-accent',
+    color: 'from-[#0056D6] to-[#38768B]',
   },
   {
     quote:
@@ -25,13 +25,13 @@ const quotes = [
     name: 'Karthik M.',
     role: 'Donor — Health Circles',
     initials: 'KM',
-    color: 'from-violet-500 to-purple-400',
+    color: 'from-[#7A4E7A] to-[#B97E9C]',
   },
 ];
 
 export default function Testimonials() {
   return (
-    <section className="py-28 px-6 bg-[#0D0D1A]">
+    <section className="py-28 px-6 bg-white">
       <div className="max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -39,8 +39,8 @@ export default function Testimonials() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <p className="text-seva-accent font-semibold text-sm uppercase tracking-widest mb-4">Community Voices</p>
-          <h2 className="text-4xl md:text-5xl font-bold font-heading text-white leading-tight">
+          <p className="text-[#D4A017] font-semibold text-sm uppercase tracking-widest mb-4">Community Voices</p>
+          <h2 className="text-4xl md:text-5xl font-bold font-serif text-seva-charcoal leading-tight">
             From people like you.
           </h2>
         </motion.div>
@@ -53,11 +53,11 @@ export default function Testimonials() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="bg-white/[0.03] border border-white/10 rounded-3xl p-8 flex flex-col"
+              className="bg-seva-cream border border-slate-200 rounded-3xl p-8 flex flex-col hover:-translate-y-1 transition-transform duration-300"
             >
               {/* Quote mark */}
-              <div className="text-5xl font-bold text-white/10 leading-none mb-4 font-heading">&ldquo;</div>
-              <p className="text-white/70 text-sm leading-relaxed flex-1 mb-8 italic">
+              <div className="text-5xl font-bold text-slate-200 leading-none mb-4 font-serif">&ldquo;</div>
+              <p className="text-seva-charcoal-soft text-sm leading-relaxed flex-1 mb-8 italic">
                 {q.quote}
               </p>
               <div className="flex items-center gap-3">
@@ -65,8 +65,8 @@ export default function Testimonials() {
                   {q.initials}
                 </div>
                 <div>
-                  <div className="text-white text-sm font-semibold">{q.name}</div>
-                  <div className="text-white/30 text-xs">{q.role}</div>
+                  <div className="text-seva-charcoal text-sm font-semibold">{q.name}</div>
+                  <div className="text-seva-charcoal/40 text-xs">{q.role}</div>
                 </div>
               </div>
             </motion.div>

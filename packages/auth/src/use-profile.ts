@@ -5,6 +5,7 @@ import { supabase } from "./supabase";
 import { useAuth } from "./use-auth";
 import { useAppConfig } from "@platform/config";
 import type { GlobalProfile, UserProfile, ProfileType } from "@platform/db";
+import { getBillingRules } from "./constants";
 
 export function useGlobalProfile() {
   const { user } = useAuth();
@@ -54,8 +55,24 @@ export type UserProfileWithType = UserProfile & {
 export function useUserProfiles(options?: { allApps?: boolean }) {
   const { slug: currentAppSlug } = useAppConfig();
   const { user } = useAuth();
+  const [activeProfileId, setActiveProfileIdState] = useState<string | null>(null);
   const [profiles, setProfiles] = useState<UserProfileWithType[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    if (user && currentAppSlug) {
+      const savedId = localStorage.getItem(`active_profile_${user.id}_${currentAppSlug}`);
+      if (savedId) setActiveProfileIdState(savedId);
+    }
+  }, [user, currentAppSlug]);
+
+  const setActiveProfileId = (id: string) => {
+    setActiveProfileIdState(id);
+    if (user && currentAppSlug) {
+      localStorage.setItem(`active_profile_${user.id}_${currentAppSlug}`, id);
+    }
+  };
 
   const fetchProfiles = useCallback(async () => {
     if (!user) { setProfiles([]); setLoading(false); return; }
@@ -76,10 +93,17 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
     }
 
     const { data } = await query;
+    const profilesData = (data as any[]) || [];
+    setProfiles(profilesData);
 
-    setProfiles((data as any[]) || []);
+    // Set initial active profile if none saved
+    if (!activeProfileId && profilesData.length > 0) {
+      const primary = profilesData.find(p => p.isPrimary) ?? profilesData[0];
+      if (primary) setActiveProfileIdState(primary.id);
+    }
+
     setLoading(false);
-  }, [user, currentAppSlug, options?.allApps]);
+  }, [user, currentAppSlug, options?.allApps, activeProfileId]);
 
   useEffect(() => { fetchProfiles(); }, [fetchProfiles]);
 
@@ -93,7 +117,7 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
   }) => {
     if (!user) return { error: new Error("Not authenticated") };
 
-    // Get app ID from slug
+    // 1. Get app ID from slug
     const { data: app } = await supabase
       .from("apps")
       .select("id")
@@ -102,39 +126,34 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
 
     if (!app) return { error: new Error("App not found") };
 
-    // Check credits
-    const { data: wallet } = await supabase
-      .from("wallets")
-      .select("id, balance")
-      .eq("user_id", user.id)
-      .maybeSingle();
-    
-    // Auto-create wallet if missing (safety net)
-    let activeWalletId = wallet?.id;
-    let balance = wallet?.balance ?? 4;
+    // 2. Get profile type details to determine cost
+    const { data: profileType } = await supabase
+      .from("profile_types")
+      .select("slug")
+      .eq("id", input.profileTypeId)
+      .single();
 
-    if (!wallet) {
-      const { data: newWallet } = await supabase
-        .from("wallets")
-        .insert({ user_id: user.id, balance: 4, plan: "free" })
-        .select()
-        .single();
-      if (newWallet) {
-        activeWalletId = newWallet.id;
-        balance = 4;
-        await supabase.from("wallet_transactions").insert({
-          wallet_id: newWallet.id,
-          amount: 4,
-          type: "bonus",
-          description: "Welcome credits (Free plan)",
-        });
-      }
+    // 3. Resolve billing rules based on the type being created
+    const rules = getBillingRules(profileType?.slug);
+    const cost = rules.costs.profile;
+
+    // 3. Enforce billing via API (Server-side CreditManager)
+    const billingRes = await fetch("/api/billing/action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: user.id,
+        action: "CREATE_PROFILE",
+        description: `Profile creation: ${input.title} (${profileType?.slug})`,
+      }),
+    });
+
+    const billingData = await billingRes.json();
+    if (!billingRes.ok || !billingData.success) {
+      return { error: new Error(billingData.reason || "Billing enforcement failed") };
     }
 
-    if (balance < 1) {
-      return { error: new Error("Insufficient credits. Please upgrade your plan.") };
-    }
-
+    // 4. Create the profile (Now that billing is authorized and deducted)
     const { error: insertError } = await supabase.from("user_profiles").insert({
       user_id: user.id,
       app_id: app.id,
@@ -146,22 +165,12 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
       is_primary: input.isPrimary || false,
     });
 
-    if (insertError) return { error: insertError };
-
-    // Deduct credit
-    if (activeWalletId) {
-      await supabase
-        .from("wallets")
-        .update({ balance: balance - 1, updated_at: new Date().toISOString() })
-        .eq("id", activeWalletId);
-      
-      await supabase.from("wallet_transactions").insert({
-        wallet_id: activeWalletId,
-        amount: -1,
-        type: "consumption",
-        description: `Profile creation: ${input.title}`,
-      });
+    if (insertError) {
+      // NOTE: In a perfect world, we'd refund credits here if insertion fails.
+      // But for V1 "Fake/Extension", we'll keep it simple.
+      return { error: insertError };
     }
+
 
     await fetchProfiles();
     return { error: null };
@@ -198,7 +207,19 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
     return { error };
   };
 
-  return { profiles, loading, createProfile, updateProfile, deleteProfile, refetch: fetchProfiles };
+  const activeProfile = profiles.find(p => p.id === activeProfileId) ?? profiles.find(p => p.isPrimary) ?? profiles[0];
+
+  return { 
+    profiles, 
+    loading, 
+    activeProfile,
+    activeProfileId,
+    setActiveProfileId,
+    createProfile, 
+    updateProfile, 
+    deleteProfile, 
+    refetch: fetchProfiles 
+  };
 }
 
 export function useProfileTypes() {

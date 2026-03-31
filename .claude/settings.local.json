@@ -60,7 +60,30 @@
       "Bash(where py:*)",
       "Bash(python:*)",
       "Bash(python3 -c \"from pptx import Presentation; print\\(''ok''\\)\")",
-      "Bash(py -3 -c \"from pptx import Presentation; print\\(''ok''\\)\")"
+      "Bash(py -3 -c \"from pptx import Presentation; print\\(''ok''\\)\")",
+      "Bash(cd:*)",
+      "Bash(jq:*)",
+      "Bash(npx -y json5 -v)",
+      "Bash(find developer/ -type f -name *.md)",
+      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/developer -name *.md -path */releases/*)",
+      "Bash(cat /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/developer/releases/*.md)",
+      "Bash(find . -type f \\\\\\(-name *.md -o -name *PROGRESS* -o -name *CHANGELOG* -o -name *RELEASE* \\\\\\))",
+      "Bash(npx dotenv-cli:*)",
+      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/.claude -maxdepth 2 -type f \\\\\\(-name *.json -o -name *.md \\\\\\))"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/doc-reminder.js",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }

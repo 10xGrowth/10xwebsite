@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@platform/ui";
 import { useAppConfig } from "@platform/config";
 import { Loader2, Mail, Lock, User, CheckCircle2 } from "lucide-react";
-import { PROFILE_TYPE_OPTIONS } from "./constants";
+import { PROFILE_TYPE_OPTIONS, getBillingRules } from "./constants";
 
 const signupSchema = z.object({
     fullName: z.string().min(2, "Full name is required"),
@@ -115,13 +115,49 @@ export default function Signup({
 
                     if (profileTypeId) {
                         const typeLabel = PROFILE_TYPE_OPTIONS.find(o => o.value === data.profileType)?.label || data.profileType;
-                        await supabase.from("user_profiles").insert({
+                        
+                        // Create initial profile
+                        const { error: profileError } = await supabase.from("user_profiles").insert({
                             user_id: userId,
                             app_id: app.id,
                             profile_type_id: profileTypeId,
                             title: typeLabel,
                             is_primary: true,
                         });
+
+                        if (!profileError) {
+                            // Get billing rules based on selected profile type
+                            const rules = getBillingRules(data.profileType);
+                            
+                            // Initialize Wallet with the type-specific initial bonus and deduct 1 for this profile
+                            const { data: wallet, error: walletError } = await supabase
+                                .from("wallets")
+                                .insert({
+                                    user_id: userId,
+                                    balance: rules.initialCredits - 1,
+                                    plan: "free",
+                                })
+                                .select()
+                                .single();
+
+                            if (!walletError && wallet) {
+                                // Log transactions: 1. Welcome Bonus (+rules.initialCredits) 2. Profile Creation (-1)
+                                await supabase.from("wallet_transactions").insert([
+                                    {
+                                        wallet_id: wallet.id,
+                                        amount: rules.initialCredits,
+                                        type: "bonus",
+                                        description: `Welcome credits (Free plan: ${data.profileType})`,
+                                    },
+                                    {
+                                        wallet_id: wallet.id,
+                                        amount: -1,
+                                        type: "consumption",
+                                        description: `Initial profile creation: ${typeLabel}`,
+                                    }
+                                ]);
+                            }
+                        }
                     }
                 }
             }

@@ -12,27 +12,28 @@ const WhatIsSaSarjan = () => {
     <section
       id="what-is-sasarjan"
       ref={ref}
-      className={`relative py-24 md:py-32 bg-[#0F172A] overflow-hidden ${inter.className}`}
+      className={`relative py-32 md:py-48 bg-[#0F0A2A] overflow-hidden ${inter.className}`}
     >
-      {/* Background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[50rem] h-[50rem] bg-[#5FA3D0]/5 rounded-full blur-[150px] pointer-events-none" />
+      {/* Background glow - Energetic pulse */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60rem] h-[60rem] bg-[#FF6B6B]/5 rounded-full blur-[180px] pointer-events-none animate-pulse" />
+      <div className="absolute top-0 right-0 w-[30rem] h-[30rem] bg-[#00D4AA]/5 rounded-full blur-[150px] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
         {/* Text Content */}
         <motion.div
           initial={{ opacity: 0, x: -40 }}
           animate={isInView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.7 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
         >
           <h2
-            className={`${playfair.className} text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-8 leading-tight`}
+            className={`${playfair.className} text-3xl md:text-4xl lg:text-5xl font-bold text-[#F5F0FF] mb-10 leading-tight tracking-tight`}
           >
-            What is <span className="text-[#5FA3D0]">SaSarjan</span>?
+            What is <span className="text-[#FF6B6B]">SaSarjan</span>?
           </h2>
 
-          <div className="space-y-6 text-[#F1F5F9]/80 text-lg leading-relaxed">
+          <div className="space-y-8 text-[#B8B0D8] text-lg md:text-xl leading-relaxed font-medium">
             <p>
-              SaSarjan means <strong className="text-[#5FA3D0]">Co-Creation</strong>.
+              SaSarjan means <strong className="text-[#FF6B6B] font-bold">Co-Creation</strong>.
             </p>
             <p>
               It is a collaborative ecosystem where people from diverse backgrounds come
@@ -46,84 +47,92 @@ const WhatIsSaSarjan = () => {
             <p>
               SaSarjan enables this collaboration by connecting people, ideas, projects,
               resources, and emerging technologies like{' '}
-              <strong className="text-[#5FA3D0]">AI &amp; Robotics</strong> to amplify
+              <strong className="text-[#00D4AA] font-bold">AI &amp; Robotics</strong> to amplify
               human potential and drive collective impact.
             </p>
           </div>
         </motion.div>
 
-        {/* Visual — Interconnected Nodes */}
+        {/* Visual — Modern Nexus Core */}
         <motion.div
-          className="relative flex items-center justify-center"
-          initial={{ opacity: 0, x: 40 }}
-          animate={isInView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.2 }}
+          className="relative flex items-center justify-center p-4 md:p-8"
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={isInView ? { opacity: 1, scale: 1 } : {}}
+          transition={{ duration: 1, delay: 0.2 }}
         >
-          <div className="relative w-80 h-80 md:w-96 md:h-96">
-            {/* Center node */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-[#5FA3D0]/20 border border-[#5FA3D0]/40 flex items-center justify-center backdrop-blur-sm">
-              <span className="text-[#5FA3D0] font-bold text-sm">SaSarjan</span>
+          <div className="relative w-full max-w-[280px] md:max-w-[360px] aspect-square mx-auto flex items-center justify-center">
+
+            {/* Spinning decorative rings */}
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+              className="absolute inset-0 rounded-full border border-dashed border-[#FF6B6B]/20"
+            />
+            <motion.div
+              animate={{ rotate: -360 }}
+              transition={{ duration: 50, repeat: Infinity, ease: "linear" }}
+              className="absolute inset-[15%] rounded-full border border-[#00D4AA]/20"
+            />
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+              className="absolute inset-[30%] rounded-full border border-dashed border-[#FFB347]/20"
+            />
+
+            {/* Glowing Center Core */}
+            <div className="relative w-20 h-20 md:w-28 md:h-28 rounded-full bg-gradient-to-br from-[#FF6B6B] to-[#E8507A] flex items-center justify-center z-20 shadow-[0_0_40px_rgba(255,107,107,0.5)] border border-white/20">
+              {/* Pulse effect */}
+              <div className="absolute inset-0 rounded-full animate-ping bg-[#FF6B6B] opacity-20" />
+              <span className={`text-[#0F0A2A] font-extrabold text-base md:text-xl tracking-tighter ${playfair.className}`}>SaSarjan</span>
             </div>
 
-            {/* Orbiting nodes */}
+            {/* Orbiting Glass Pills */}
             {[
-              { label: 'People', top: '2%', left: '50%', color: '#7AC19E', delay: 0 },
-              { label: 'Ideas', top: '25%', left: '93%', color: '#D4A373', delay: 0.4 },
-              { label: 'AI & Robotics', top: '70%', left: '93%', color: '#38BDF8', delay: 0.8 },
-              { label: 'Projects', top: '95%', left: '50%', color: '#5FA3D0', delay: 1.2 },
-              { label: 'Resources', top: '70%', left: '7%', color: '#E879A8', delay: 1.6 },
-              { label: 'Impact', top: '25%', left: '7%', color: '#A78BFA', delay: 2.0 },
-            ].map((node) => (
-              <motion.div
+              { label: 'People', color: '#FF6B6B', angle: 0 },
+              { label: 'Ideas', color: '#FFB347', angle: 60 },
+              { label: 'AI & Robotics', color: '#00D4AA', angle: 120 },
+              { label: 'Projects', color: '#38BDF8', angle: 180 },
+              { label: 'Resources', color: '#A78BFA', angle: 240 },
+              { label: 'Impact', color: '#E879A8', angle: 300 },
+            ].map((node, i) => (
+              <div
                 key={node.label}
-                className="absolute -translate-x-1/2 -translate-y-1/2"
-                style={{ top: node.top, left: node.left }}
-                animate={{ y: [0, -6, 0] }}
-                transition={{
-                  repeat: Infinity,
-                  duration: 3,
-                  delay: node.delay,
-                  ease: 'easeInOut',
-                }}
+                className="absolute inset-0 pointer-events-none"
+                style={{ transform: `rotate(${node.angle}deg)` }}
               >
-                <div
-                  className="w-16 h-16 rounded-full flex items-center justify-center backdrop-blur-sm border text-xs font-semibold text-white"
+                {/* Connecting Beam */}
+                <motion.div
+                  className="absolute left-1/2 top-[30px] md:top-[35px] w-[1px] md:w-[2px] origin-top"
                   style={{
-                    backgroundColor: `${node.color}15`,
-                    borderColor: `${node.color}40`,
+                    height: 'calc(50% - 70px)', // dynamically avoids center core
+                    backgroundImage: `linear-gradient(to bottom, ${node.color}80, transparent)`
                   }}
-                >
-                  {node.label}
-                </div>
-              </motion.div>
-            ))}
-
-            {/* Connecting lines (SVG) */}
-            <svg
-              className="absolute inset-0 w-full h-full pointer-events-none"
-              viewBox="0 0 384 384"
-            >
-              {[
-                { x: 192, y: 8 },
-                { x: 357, y: 96 },
-                { x: 357, y: 269 },
-                { x: 192, y: 365 },
-                { x: 27, y: 269 },
-                { x: 27, y: 96 },
-              ].map((point, i) => (
-                <line
-                  key={i}
-                  x1="192"
-                  y1="192"
-                  x2={point.x}
-                  y2={point.y}
-                  stroke="#5FA3D0"
-                  strokeOpacity="0.15"
-                  strokeWidth="1"
-                  strokeDasharray="4 4"
+                  initial={{ scaleY: 0, opacity: 0 }}
+                  whileInView={{ scaleY: 1, opacity: 1 }}
+                  transition={{ delay: 0.3 + i * 0.1, duration: 0.8 }}
                 />
-              ))}
-            </svg>
+
+                {/* Node Pill */}
+                <motion.div
+                  className="absolute top-0 left-1/2 pointer-events-auto origin-center mt-[-2px]"
+                  style={{ x: "-50%", y: "-50%", rotate: -node.angle }}
+                  initial={{ opacity: 0, scale: 0 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  whileHover={{ scale: 1.05 }}
+                  transition={{ delay: i * 0.1, type: "spring", stiffness: 300 }}
+                >
+                  <div className="relative px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-[#1A1040]/80 backdrop-blur-md border border-white/10 flex items-center gap-2 md:gap-3 transition-all hover:border-white/30 hover:bg-white/5 shadow-xl group cursor-default">
+                    <span
+                      className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full shadow-[0_0_8px_currentColor] group-hover:animate-pulse"
+                      style={{ backgroundColor: node.color, color: node.color }}
+                    />
+                    <span className="text-[#F5F0FF] text-[11px] md:text-sm font-semibold tracking-wide whitespace-nowrap leading-none">
+                      {node.label}
+                    </span>
+                  </div>
+                </motion.div>
+              </div>
+            ))}
           </div>
         </motion.div>
       </div>

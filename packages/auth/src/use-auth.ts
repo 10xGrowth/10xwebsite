@@ -21,5 +21,10 @@ export function useAuth() {
     return () => subscription.unsubscribe();
   }, []);
 
-  return { user, loading };
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    window.location.href = '/';
+  };
+
+  return { user, loading, signOut };
 }

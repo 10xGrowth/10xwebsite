@@ -6,7 +6,7 @@ import { chatConfig } from "@/chat-config";
 import { appConfig } from "@/config";
 
 export default function ChatPage() {
-  if (!appConfig.features.chat?.enabled) notFound();
+  if (!appConfig.features?.chat?.enabled) notFound();
 
   return (
     <ChatPageRoot

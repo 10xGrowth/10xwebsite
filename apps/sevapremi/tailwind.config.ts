@@ -9,13 +9,14 @@ export default {
     "../../packages/auth/src/**/*.{js,jsx,ts,tsx}",
     "../../packages/circles/src/**/*.{js,jsx,ts,tsx}",
     "../../packages/community/src/**/*.{js,jsx,ts,tsx}",
+    "../../packages/llm/src/**/*.{js,jsx,ts,tsx}",
   ],
   theme: {
     extend: {
       ...baseConfig.theme?.extend,
       colors: {
         ...(baseConfig.theme?.extend as any)?.colors,
-        // SevaPremi-specific colors
+        // SevaPremi-specific colors (legacy, kept for compat)
         "seva-primary": "#E85D26",
         "seva-primary-hover": "#D14E1C",
         "seva-secondary": "#0D7377",
@@ -28,9 +29,22 @@ export default {
         "text-on-light": "#1A1A2E",
         "heading-on-dark": "#FFFFFF",
         "heading-on-light": "#0D7377",
+        // New design system — logo-derived
+        "seva-cream": "#FAFAF8",
+        "seva-charcoal": "#2F3136",
+        "seva-charcoal-soft": "#4F545C",
+        "seva-mandala": "#D87E8C",
+        // 6 Leaf colors (one per cause category)
+        "leaf-blue": "#0056D6",     // Governance & Trust → rural_development
+        "leaf-green": "#007D4F",    // Environment & Sustainability → environment
+        "leaf-crimson": "#D87E8C",  // Health & Compassion → health
+        "leaf-yellow": "#C8A020",   // Education & Enlightenment → education (warm amber-gold)
+        "leaf-purple": "#7B4E8E",   // Human Dignity & Spirituality → womens_empowerment (richer purple)
+        "leaf-teal": "#38768B",     // Livelihood & Economy → sanitation
       },
       fontFamily: {
         ...(baseConfig.theme?.extend as any)?.fontFamily,
+        serif: ["'Playfair Display'", "serif"],
         heading: ["'Poppins'", "sans-serif"],
         display: ["'Outfit'", "sans-serif"],
         body: ["'Inter'", "sans-serif"],

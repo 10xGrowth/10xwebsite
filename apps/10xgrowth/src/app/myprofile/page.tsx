@@ -27,7 +27,7 @@ export default function MyProfilePage() {
   }
 
   return (
-    <div className="pt-20">
+    <>
       <Navigation />
       <DashboardLayout
         menuItems={menuItems}
@@ -39,6 +39,7 @@ export default function MyProfilePage() {
           </div>
         </div>
       </DashboardLayout>
-    </div>
+    </>
   );
 }
+
