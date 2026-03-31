@@ -13,7 +13,7 @@ const steps = [
     title: 'Discover Opportunities',
     description:
       'Explore ideas, challenges, and initiatives across different domains.',
-    color: '#5FA3D0',
+    color: '#FF6B6B',
   },
   {
     number: '02',
@@ -21,7 +21,7 @@ const steps = [
     title: 'Connect with People',
     description:
       'Meet entrepreneurs, experts, volunteers, mentors, students, and organizations.',
-    color: '#7AC19E',
+    color: '#00D4AA',
   },
   {
     number: '03',
@@ -37,7 +37,7 @@ const steps = [
     title: 'Grow Impact',
     description:
       'Access learning, partnerships, and resources to scale meaningful initiatives.',
-    color: '#D4A373',
+    color: '#FFB347',
   },
 ];
 
@@ -48,67 +48,103 @@ const HowItWorks = () => {
     <section
       id="how-it-works"
       ref={ref}
-      className={`relative py-24 md:py-32 bg-gradient-to-b from-[#134E4A] to-[#1A4D6F] overflow-hidden ${inter.className}`}
+      className={`relative py-32 md:py-48 bg-[#0F0A2A] overflow-hidden ${inter.className}`}
     >
-      <div className="max-w-7xl mx-auto px-6">
+      {/* Background glow elements */}
+      <div className="absolute top-1/2 left-0 w-[40rem] h-[40rem] bg-[#00D4AA]/5 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute bottom-1/2 right-0 w-[40rem] h-[40rem] bg-[#FF6B6B]/5 rounded-full blur-[140px] pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-6 relative z-10">
         <motion.div
-          className="text-center mb-16"
+          className="text-center mb-24"
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
+          transition={{ duration: 0.8 }}
         >
           <h2
-            className={`${playfair.className} text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6`}
+            className={`${playfair.className} text-3xl md:text-4xl lg:text-5xl font-bold text-[#F5F0FF] mb-8 tracking-tight`}
           >
             How SaSarjan Works
           </h2>
-          <p className="text-lg text-[#F1F5F9]/70 max-w-2xl mx-auto">
-            SaSarjan is designed to make collaboration simple and meaningful.
+          <p className="text-xl text-[#B8B0D8] max-w-2xl mx-auto font-medium">
+            Our ecosystem follows a fluid, collaborative process designed to turn collective energy into tangible impact.
           </p>
         </motion.div>
 
-        {/* Steps — Horizontal on desktop, vertical on mobile */}
-        <div className="relative">
-          {/* Connecting line — desktop */}
-          <div className="hidden md:block absolute top-[3.5rem] left-[12%] right-[12%] h-px bg-gradient-to-r from-[#5FA3D0]/30 via-[#A78BFA]/30 to-[#D4A373]/30" />
+        {/* Steps — Horizontal timeline */}
+        <div className="relative mt-20">
+          {/* Connecting line — desktop with flowing effect */}
+          <div className="hidden md:block absolute top-[4rem] left-[10%] right-[10%] h-[2px] bg-white/10 overflow-hidden">
+            <motion.div 
+              className="w-full h-full bg-gradient-to-r from-[#FF6B6B] via-[#00D4AA] to-[#FFB347]"
+              initial={{ x: '-100%' }}
+              animate={isInView ? { x: '100%' } : {}}
+              transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+            />
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8">
             {steps.map((step, index) => (
               <motion.div
                 key={step.number}
-                className="relative text-center"
-                initial={{ opacity: 0, y: 30 }}
+                className="relative flex flex-col items-center text-center group"
+                initial={{ opacity: 0, y: 40 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6, delay: 0.15 * index }}
+                transition={{ duration: 0.7, delay: 0.2 * index }}
               >
-                {/* Step circle */}
-                <motion.div
-                  className="relative z-10 w-[4.5rem] h-[4.5rem] rounded-full mx-auto mb-6 flex items-center justify-center border-2 bg-[#0F172A]/80 backdrop-blur-sm"
-                  style={{ borderColor: `${step.color}60` }}
-                  whileHover={{ scale: 1.1 }}
-                >
-                  <step.icon
-                    className="w-6 h-6"
-                    style={{ color: step.color }}
+                {/* Step Circle with Glow */}
+                <div className="relative mb-10">
+                  <motion.div
+                    className="relative z-10 w-32 h-32 rounded-full flex items-center justify-center p-1"
+                    style={{ 
+                      background: `linear-gradient(135deg, ${step.color}40, transparent)`,
+                      border: `2px solid ${step.color}60`
+                    }}
+                    whileHover={{ scale: 1.1, rotate: 5 }}
+                  >
+                    <div className="w-full h-full rounded-full bg-[#1A1040] flex items-center justify-center shadow-2xl">
+                      <step.icon
+                        className="w-12 h-12"
+                        style={{ color: step.color }}
+                      />
+                    </div>
+                  </motion.div>
+                  
+                  {/* Glowing step number */}
+                  <div 
+                    className="absolute -top-4 -right-4 w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg text-white shadow-lg"
+                    style={{ backgroundColor: step.color }}
+                  >
+                    {step.number}
+                  </div>
+                  
+                  {/* Outer Pulsing Glow */}
+                  <div 
+                    className={`absolute inset-0 rounded-full blur-2xl opacity-0 group-hover:opacity-30 transition-opacity duration-500`}
+                    style={{ backgroundColor: step.color }}
                   />
+                </div>
+
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={isInView ? { opacity: 1 } : {}}
+                  transition={{ duration: 0.5, delay: 0.4 + 0.2 * index }}
+                >
+                  <h3
+                    className={`${playfair.className} text-2xl font-bold text-[#F5F0FF] mb-5 tracking-tight`}
+                  >
+                    {step.title}
+                  </h3>
+
+                  <p className="text-[#B8B0D8] text-lg leading-relaxed font-medium">
+                    {step.description}
+                  </p>
                 </motion.div>
 
-                <span
-                  className="text-xs font-bold tracking-widest uppercase mb-2 block"
-                  style={{ color: step.color }}
-                >
-                  Step {step.number}
-                </span>
-
-                <h3
-                  className={`${playfair.className} text-lg font-bold text-white mb-3`}
-                >
-                  {step.title}
-                </h3>
-
-                <p className="text-[#F1F5F9]/60 text-sm leading-relaxed max-w-[14rem] mx-auto">
-                  {step.description}
-                </p>
+                {/* Mobile connecting line icon */}
+                <div className="md:hidden mt-8 text-white/20">
+                  <div className="w-px h-12 bg-gradient-to-b from-white/20 to-transparent mx-auto" />
+                </div>
               </motion.div>
             ))}
           </div>

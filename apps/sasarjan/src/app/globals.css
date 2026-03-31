@@ -3,61 +3,50 @@
 @tailwind utilities;
 
 :root {
-  /* SaSarjan Brand Colors */
-  --color-background: #FAFBFC;
-  --color-foreground: #2D3748;
+  /* SaSarjan Brand Colors - NEW WARM ENERGETIC PALETTE */
+  --color-primary-bg: #0F0A2A;
+  --color-surface: #1A1040;
+  --color-surface-alt: #1C1545;
+  
+  --color-accent-coral: #FF6B6B;
+  --color-accent-pink: #E8507A;
+  --color-accent-teal: #00D4AA;
+  --color-accent-mint: #2DDAB4;
+  --color-accent-amber: #FFB347;
+  --color-accent-gold: #F5A623;
 
-  /* Journey Design System Colors */
-  --color-journey-1: #0F172A;
-  --color-journey-1-alt: #1E293B;
-  --color-journey-2: #F8FAFC;
-  --color-journey-3: #FFFBEB;
-  --color-journey-teal: #134E4A;
-  --color-journey-accent: #5FA3D0;
-
-  /* Text Contrast Helpers */
-  --color-text-on-dark: #F1F5F9;
-  --color-text-on-light: #2D3748;
-  --color-heading-on-dark: #FFFFFF;
-  --color-heading-on-light: #1A4D6F;
-
-  /* Primary Colors */
-  --color-primary: #1A4D6F;
-  --color-primary-hover: #153E5A;
-  --color-secondary: #4B5563;
-  --color-muted: #9CA3AF;
-
+  --color-text-primary: #F5F0FF;
+  --color-text-secondary: #B8B0D8;
+  
   /* Fonts */
   --font-heading: 'Merriweather', serif;
   --font-body: 'Inter', sans-serif;
 
   /* Glassmorphism */
-  --color-glass-bg: rgba(255, 255, 255, 0.05);
-  --color-glass-border: rgba(255, 255, 255, 0.1);
+  --color-glass-bg: rgba(26, 16, 64, 0.4);
+  --color-glass-border: rgba(255, 107, 107, 0.1);
 
-  /* shadcn/ui system colors - UPDATED FOR SASARJAN DARK THEME */
-  --background: 222 47% 11%;     /* #0F172A - Journey 1 */
-  --foreground: 210 40% 98%;     /* Light text */
-  --card: 222 47% 11%;
-  --card-foreground: 210 40% 98%;
-  --card-border: 217 33% 25%;
-  --popover: 222 47% 11%;
-  --popover-foreground: 210 40% 98%;
-  --popover-border: 217 33% 25%;
-  --primary: 204 56% 59%;        /* #5FA3D0 - Journey Accent */
-  --primary-foreground: 222 47% 11%;
-  --secondary: 217 33% 17%;      /* #1E293B - Journey 1 Alt */
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217 33% 17%;
-  --muted-foreground: 215 20% 65%;
-  --accent: 217 33% 17%;
-  --accent-foreground: 210 40% 98%;
+  /* shadcn/ui system colors - UPDATED FOR NEW THEME */
+  --background: 247 61% 10%;     /* #0F0A2A */
+  --foreground: 260 100% 97%;    /* #F5F0FF */
+  --card: 251 58% 16%;           /* #1A1040 */
+  --card-foreground: 260 100% 97%;
+  --border: 251 58% 25%;
+  --popover: 251 58% 16%;
+  --popover-foreground: 260 100% 97%;
+  --primary: 355 100% 71%;       /* #FF6B6B - Coral */
+  --primary-foreground: 247 61% 10%;
+  --secondary: 251 58% 22%;      /* Slightly lighter than card */
+  --secondary-foreground: 260 100% 97%;
+  --muted: 251 58% 22%;
+  --muted-foreground: 252 28% 77%; /* #B8B0D8 - Lavender */
+  --accent: 355 100% 71%;
+  --accent-foreground: 247 61% 10%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
-  --border: 217 33% 25%;
-  --input: 217 33% 17%;
-  --ring: 204 56% 59%;
-  --radius: 0.75rem;
+  --input: 251 58% 22%;
+  --ring: 355 100% 71%;
+  --radius: 1rem;
 }
 
 @keyframes slow-glow {

@@ -52,30 +52,27 @@ const Navbar = () => {
         ref={navRef}
         onMouseMove={handleMouseMove}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out
-          ${scrolled ? 'py-4 bg-[#0F172A]/70 backdrop-blur-lg shadow-lg' : 'py-6 bg-[#0F172A]/30 backdrop-blur-sm'}
+          ${scrolled 
+            ? 'py-4 bg-[#0F0A2A]/40 backdrop-blur-[20px] shadow-2xl border-b border-white/5' 
+            : 'py-6 bg-transparent'}
           text-white ${inter.className}
         `}
       >
-        {/* Background gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-purple-500/15 via-transparent to-pink-500/15 pointer-events-none" />
+        {/* Background gradient overlay - subtle energetic pulse */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#FF6B6B]/5 via-transparent to-[#00D4AA]/5 pointer-events-none" />
 
-        {/* Mouse glow */}
+        {/* Mouse glow - using brand coral/teal */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-300 hover:opacity-100"
+          className="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-500 hover:opacity-100"
           style={{
-            background: `radial-gradient(600px circle at ${mousePos.x}px ${mousePos.y}px, rgba(168, 85, 247, 0.15), rgba(236, 72, 153, 0.15), transparent 40%)`,
+            background: `radial-gradient(600px circle at ${mousePos.x}px ${mousePos.y}px, rgba(255, 107, 107, 0.08), rgba(0, 212, 170, 0.08), transparent 40%)`,
           }}
-        />
-
-        {/* Scroll border */}
-        <div
-          className={`absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#1A4D6F]/20 to-transparent transition-opacity duration-500 ${scrolled ? 'opacity-100' : 'opacity-0'}`}
         />
 
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between relative z-10">
           {/* Logo */}
           <Link href="/" className="flex flex-col group cursor-pointer">
-            <div className="relative w-52 h-16">
+            <div className="relative w-52 h-16 transition-transform duration-300 group-hover:scale-105">
               <Image
                 src="/logo.png"
                 alt="SaSarjan Logo"
@@ -87,7 +84,7 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Links */}
-          <div className="hidden md:flex items-center gap-8 md:gap-12">
+          <div className="hidden md:flex items-center gap-6 md:gap-10">
             {navLinks.filter(link => !user || link.name !== 'Join').map((link) => {
               const isActive = link.href === '/' 
                 ? pathname === '/' 
@@ -97,21 +94,31 @@ const Navbar = () => {
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`relative text-sm font-medium transition-colors duration-300 group py-2 
-                    ${isActive ? 'text-white' : 'text-white/80 hover:text-white'}`}
+                  className={`relative text-sm font-semibold tracking-wide transition-colors duration-300 group py-2 
+                    ${isActive ? 'text-[#FF6B6B]' : 'text-white/80 hover:text-white'}`}
                 >
                   {link.name}
-                  <span className={`absolute inset-0 blur-md bg-white/10 rounded-full transition-all duration-300 -z-10 scale-150 ${isActive ? 'opacity-100' : 'opacity-0 scale-0 group-hover:scale-150 group-hover:opacity-100'}`} />
+                  {/* Subtle background glow on hover */}
+                  <span className={`absolute inset-0 blur-xl bg-[#FF6B6B]/10 rounded-full transition-all duration-500 -z-10 scale-150 ${isActive ? 'opacity-100' : 'opacity-0 scale-0 group-hover:scale-150 group-hover:opacity-100'}`} />
+                  
                   {isActive && (
                     <motion.div 
                       layoutId="activeNavSasarjan"
-                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full shadow-[0_0_8px_rgba(168,85,247,0.5)]"
+                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#FF6B6B] rounded-full shadow-[0_0_12px_rgba(255,107,107,0.6)]"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
                 </Link>
               );
             })}
-            {user && <UserMenu />}
+            {user && (
+              <div className="relative group">
+                <div className="absolute -inset-1 bg-gradient-to-r from-[#FF6B6B] to-[#E8507A] rounded-full opacity-0 group-hover:opacity-50 blur transition duration-300"></div>
+                <div className="relative border-2 border-[#FF6B6B]/30 rounded-full p-0.5 transition-all duration-300 group-hover:border-[#FF6B6B]">
+                  <UserMenu />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Mobile Hamburger */}

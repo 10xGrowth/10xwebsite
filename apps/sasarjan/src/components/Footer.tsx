@@ -1,3 +1,9 @@
 'use client';
 
-export { Footer as default } from "@platform/ui";
+import { Footer as SharedFooter } from '@platform/ui';
+
+const Footer = () => {
+  return <SharedFooter />;
+};
+
+export default Footer;
