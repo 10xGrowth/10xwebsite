@@ -44,11 +44,19 @@ Located in `packages/ui/src/components/dashboard/`:
 - `useIsMobile()` — Responsive breakpoint detection
 - `useDashboardMenu()` — Dashboard navigation configuration
 
-## shadcn/ui Components (49+)
+## Footer
+
+`Footer` is a shared, per-app-aware component that reads `useAppConfig()` and `usePathname()`:
+- Renders per-app gradient background + orb colours (keyed by slug)
+- Logo: static imports rendered white (`brightness-0 invert`); public-path string logos (e.g. `/sevapremi-logo.jpg`) rendered as a branded chip with the app name
+- Social icons: Twitter, LinkedIn, Instagram + **WhatsApp** (`wa.me/919820020753`) with a dynamically-generated, page-aware message
+- WhatsApp message is personalised per app and per page (e.g. "I'm setting up a Circle on SevaPremi…")
+
+## shadcn/ui Components (53)
 
 Located in `packages/ui/src/components/`. **Do NOT manually edit** — regenerate via shadcn CLI.
 
-accordion, alert-dialog, avatar, badge, button, card, checkbox, collapsible, command, dialog, drawer, dropdown-menu, form, hover-card, input, label, menubar, navigation-menu, popover, progress, radio-group, scroll-area, select, separator, sidebar, skeleton, slider, switch, table, tabs, textarea, toast, toggle, toggle-group, tooltip, breadcrumb, calendar, chart, date-picker, pagination, resizable, sonner, and more.
+accordion, alert-dialog, avatar, badge, button, card, checkbox, collapsible, command, dialog, drawer, dropdown-menu, form, hover-card, input, input-otp, label, menubar, navigation-menu, popover, progress, radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, switch, table, tabs, textarea, toast, toaster, toggle, toggle-group, tooltip, breadcrumb, calendar, chart, carousel, and more.
 
 ## Adding a New shadcn Component
 
