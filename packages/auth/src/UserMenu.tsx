@@ -41,12 +41,12 @@ export function UserMenu({ className }: UserMenuProps) {
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            className="relative h-10 w-10 rounded-full bg-slate-50 border border-slate-200 p-0 overflow-hidden hover:bg-slate-100"
+            className="relative h-10 w-10 rounded-full bg-muted border border-border p-0 overflow-hidden hover:bg-muted/80"
           >
             {(profile as any)?.avatar_url || (profile as any)?.avatarUrl ? (
               <img src={(profile as any)?.avatar_url || (profile as any)?.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
             ) : (
-              <User size={20} className="text-slate-600" />
+              <User size={20} className="text-muted-foreground" />
             )}
           </Button>
         </DropdownMenuTrigger>
