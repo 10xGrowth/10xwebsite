@@ -11,9 +11,10 @@ import { notFound } from 'next/navigation';
 export default function InitiativePage({
     params,
 }: {
-    params: { slug: string };
+    params: Promise<{ slug: string }>;
 }) {
-    const initiative = initiatives.find((i) => i.slug === params.slug);
+    const { slug } = React.use(params);
+    const initiative = initiatives.find((i) => i.slug === slug);
 
     if (!initiative) {
         notFound();
