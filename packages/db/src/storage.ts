@@ -53,6 +53,7 @@ export class MemStorage implements IStorage {
       id,
       createdAt: new Date(),
       phone: inquiry.phone ?? null,
+      subject: inquiry.subject ?? null,
       message: inquiry.message ?? null,
     };
     this.inquiries.set(id, newInquiry);

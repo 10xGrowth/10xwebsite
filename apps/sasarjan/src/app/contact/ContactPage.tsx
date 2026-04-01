@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Merriweather, Inter } from 'next/font/google';
-import { supabase } from '@platform/auth';
+import { useContact } from '@/hooks/use-contact';
 
 const merriweather = Merriweather({
   subsets: ['latin'],
@@ -25,8 +25,7 @@ export default function ContactPage() {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<{ type: 'success' | 'error' | ''; message: string }>({ type: '', message: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { mutate: submitContact, isPending: isSubmitting } = useContact();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -74,36 +73,19 @@ export default function ContactPage() {
     if (formData.honeypot) return; // Silent fail for bots
 
     if (validateForm()) {
-      setIsSubmitting(true);
-      setStatus({ type: '', message: '' });
-
-      try {
-        const { error } = await supabase
-          .from('contact_messages')
-          .insert([
-            {
-              name: formData.name,
-              email: formData.email,
-              subject: formData.subject,
-              message: formData.message,
-            },
-          ]);
-
-        if (error) throw error;
-
-        setStatus({ type: 'success', message: 'Thank you for reaching out. We will get back to you shortly.' });
-        setFormData({ name: '', email: '', subject: '', message: '', honeypot: '' });
-      } catch (err: any) {
-        console.error('Error submitting form:', err);
-        setStatus({ type: 'error', message: 'Something went wrong. Please try again later.' });
-      } finally {
-        setIsSubmitting(false);
-      }
-
-      // Clear status message after 5 seconds
-      setTimeout(() => {
-        setStatus({ type: '', message: '' });
-      }, 5000);
+      submitContact(
+        {
+          name: formData.name,
+          email: formData.email,
+          subject: formData.subject || undefined,
+          message: formData.message,
+        },
+        {
+          onSuccess: () => {
+            setFormData({ name: '', email: '', subject: '', message: '', honeypot: '' });
+          },
+        }
+      );
     }
   };
 
@@ -222,13 +204,6 @@ export default function ContactPage() {
                 </div>
 
 
-
-                <div
-                  className={`form-status w-full text-center mt-4 font-medium text-primary transition-opacity duration-1000 ${status.message ? 'opacity-100' : 'opacity-0'}`}
-                  aria-live="polite"
-                >
-                  {status.message}
-                </div>
               </form>
             </div>
           </div>
