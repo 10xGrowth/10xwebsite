@@ -1,19 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Merriweather, Inter } from 'next/font/google';
+import { motion } from 'framer-motion';
+import { Mail, MessageSquare, Send, Sparkles, MapPin } from 'lucide-react';
 import { useContact } from '@/hooks/use-contact';
-
-const merriweather = Merriweather({
-  subsets: ['latin'],
-  weight: ['300', '400', '700'],
-  variable: '--font-heading',
-});
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-body',
-});
+import { playfair, inter } from '@/data/fonts';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -89,164 +80,237 @@ export default function ContactPage() {
     }
   };
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { 
+      opacity: 1,
+      transition: { staggerChildren: 0.15, delayChildren: 0.2 }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } }
+  };
+
   return (
-    <div className={`${inter.variable} ${merriweather.variable} font-body bg-transparent text-gray-800 antialiased`}>
-      <main>
-        <section className="hero-section pt-44 pb-20 text-center bg-gradient-to-b from-[#000000] via-[#0F172A] to-[#1E293B] relative overflow-hidden" id="connect-section">
-          {/* Subtle Glow */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#5FA3D0]/5 rounded-full blur-[100px] pointer-events-none" />
+    <div className={`min-h-screen bg-[#0F0A2A] text-[#F5F0FF] ${inter.className} selection:bg-[#FF6B6B]/30`}>
+      {/* ── Ethereal Background Glows ── */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[#FF6B6B]/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#00D4AA]/5 rounded-full blur-[150px]" />
+        <div className="absolute top-[20%] right-[10%] w-[30%] h-[30%] bg-[#A78BFA]/10 rounded-full blur-[100px]" />
+      </div>
 
-          <div className="container mx-auto px-6 relative z-10">
-            <h1 className="hero-title font-heading font-light text-5xl md:text-6xl text-white mb-6 tracking-tight">
-              Let's Build Together
-            </h1>
-            <p className="hero-subtitle text-lg text-[#F1F5F9] max-w-xl mx-auto leading-relaxed opacity-90">
-              We believe in the power of collective prosperity. Whether you have a question,
-              a partnership idea, or simply want to say hello, we are here to listen and collaborate.
-            </p>
-          </div>
-        </section>
+      <main className="relative z-10 pt-32 pb-24 overflow-hidden">
+        <div className="container mx-auto px-6">
+          <motion.div 
+            className="max-w-6xl mx-auto"
+            initial="hidden"
+            animate="visible"
+            variants={containerVariants}
+          >
+            {/* ── Header Section ── */}
+            <div className="text-center mb-20">
+              <motion.div
+                 variants={itemVariants}
+                 className="mb-8 inline-flex items-center gap-3 px-6 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-xl group hover:border-[#FF6B6B]/40 transition-colors shadow-2xl"
+              >
+                 <Sparkles className="w-4 h-4 text-[#FF6B6B]" />
+                 <span className="text-xs font-semibold tracking-[0.2em] uppercase opacity-80">
+                   Get in Touch
+                 </span>
+              </motion.div>
 
-        <section className="contact-section pb-24 bg-gradient-to-b from-[#1E293B] via-[#F8FAFC] to-[#F1F5F9]">
-          <div className="container mx-auto px-6">
-            <div className="contact-card bg-white max-w-3xl mx-auto p-8 md:p-10 rounded-3xl shadow-[0_10px_40px_rgba(0,0,0,0.03)]">
-              <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-                {/* Honeypot */}
-                <div style={{ display: 'none' }}>
-                  <label htmlFor="honeypot">Leave this field empty</label>
-                  <input
-                    type="text"
-                    id="honeypot"
-                    name="honeypot"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={formData.honeypot}
-                    onChange={handleChange}
-                  />
-                </div>
+              <motion.h1 
+                variants={itemVariants}
+                className={`${playfair.className} text-5xl md:text-7xl font-bold mb-8 leading-tight tracking-tight`}
+              >
+                Let&apos;s Build <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B6B] to-[#FFB347]">Collective Prosperity</span>
+              </motion.h1>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className={`form-group flex flex-col gap-2 ${errors.name ? 'error' : ''}`}>
-                    <label htmlFor="name" className="text-sm font-medium text-secondary">Name</label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      placeholder="How should we address you?"
-                      required
-                      value={formData.name}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-800 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all"
-                    />
-                    <span className={`error-message text-xs text-red-600 min-h-[1.25em] transition-opacity ${errors.name ? 'opacity-100' : 'opacity-0'}`}>
-                      {errors.name}
-                    </span>
-                  </div>
-
-                  <div className={`form-group flex flex-col gap-2 ${errors.email ? 'error' : ''}`}>
-                    <label htmlFor="email" className="text-sm font-medium text-secondary">Email</label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      placeholder="you@example.com"
-                      required
-                      value={formData.email}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-800 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all"
-                    />
-                    <span className={`error-message text-xs text-red-600 min-h-[1.25em] transition-opacity ${errors.email ? 'opacity-100' : 'opacity-0'}`}>
-                      {errors.email}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="form-group flex flex-col gap-2">
-                  <label htmlFor="subject" className="text-sm font-medium text-secondary">
-                    Subject <span className="text-muted font-normal ml-1">(Optional)</span>
-                  </label>
-                  <input
-                    type="text"
-                    id="subject"
-                    name="subject"
-                    placeholder="What is this regarding?"
-                    value={formData.subject}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-800 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all"
-                  />
-                </div>
-
-                <div className={`form-group flex flex-col gap-2 ${errors.message ? 'error' : ''}`}>
-                  <label htmlFor="message" className="text-sm font-medium text-secondary">Message</label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={5}
-                    placeholder="Share your thoughts with us..."
-                    required
-                    value={formData.message}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-800 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all resize-y"
-                  ></textarea>
-                  <span className={`error-message text-xs text-red-600 min-h-[1.25em] transition-opacity ${errors.message ? 'opacity-100' : 'opacity-0'}`}>
-                    {errors.message}
-                  </span>
-                </div>
-
-                <div className="form-actions pt-2">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="submit-btn w-full bg-primary hover:bg-primary-hover text-white font-semibold py-4 rounded-full transition-all active:scale-[0.99] shadow-lg shadow-primary/20 disabled:opacity-70 disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? 'Sending...' : 'Send Message'}
-                  </button>
-                </div>
-
-
-              </form>
+              <motion.p 
+                variants={itemVariants}
+                className="text-lg md:text-xl text-[#B8B0D8] max-w-2xl mx-auto leading-relaxed font-light opacity-90"
+              >
+                Whether you have a question, a partnership idea, or simply want to say hello, 
+                our ecosystem is open to pioneers of growth.
+              </motion.p>
             </div>
-          </div>
-        </section>
 
-        <section className="location-section py-24 bg-gradient-to-b from-[#F1F5F9] to-[#FFFBEB] border-t border-gray-100">
-          <div className="container mx-auto px-6">
-            <div className="max-w-6xl mx-auto">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-                {/* Map Container */}
-                <div className="map-container w-full h-[400px] lg:h-[450px] rounded-3xl overflow-hidden shadow-[0_10px_40px_rgba(0,0,0,0.03)] border border-gray-100 relative z-10">
-                  <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3767.131150000608!2d72.8629423!3d19.233115200000004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7b0d000add9f5%3A0x9f66cbe430782b98!2sShree%20Krishna%20Complex%20(Borivali%20East)!5e0!3m2!1sen!2sin!4v1769505988659!5m2!1sen!2sin"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    allowFullScreen={true}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="w-full h-full grayscale-[0.1] hover:grayscale-0 transition-all duration-500"
-                  ></iframe>
-                </div>
-
-                {/* Content Container */}
-                <div className="content-container">
-                  <h2 className="section-heading font-heading text-3xl md:text-4xl text-gray-900 mb-8 font-light">
-                    Our Location
-                  </h2>
-
-                  <div className="address-group mb-10">
-                    <h3 className="text-xs font-bold text-primary uppercase tracking-widest mb-4">Address</h3>
-                    <address className="not-italic text-lg text-secondary leading-relaxed font-light">
-                      <p className="mb-1">D1101, Shree Krishna Complex,</p>
-                      <p className="mb-1">Western Express Highway,</p>
-                      <p>Borivali East, Mumbai – 400 066.</p>
-                    </address>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
+              {/* ── Contact Info Cards ── */}
+              <motion.div variants={itemVariants} className="lg:col-span-5 space-y-6">
+                <div className="p-8 rounded-[2rem] bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 backdrop-blur-3xl hover:bg-white/[0.07] transition-all duration-500 group shadow-2xl">
+                  <div className="flex gap-6 items-start">
+                    <div className="p-4 rounded-2xl bg-[#FF6B6B]/10 border border-[#FF6B6B]/20 group-hover:bg-[#FF6B6B]/20 transition-colors">
+                      <Mail className="w-6 h-6 text-[#FF6B6B]" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold mb-2">Email Us</h3>
+                      <p className="text-[#B8B0D8] text-base leading-relaxed mb-4">Our dedicated team is ready to assist your journey.</p>
+                      <a href="mailto:connect@sasarjan.com" className="text-[#FF6B6B] font-medium hover:underline tracking-wide">connect@sasarjan.com</a>
+                    </div>
                   </div>
                 </div>
-              </div>
+
+                <div className="p-8 rounded-[2rem] bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 backdrop-blur-3xl hover:bg-white/[0.07] transition-all duration-500 group shadow-2xl">
+                  <div className="flex gap-6 items-start">
+                    <div className="p-4 rounded-2xl bg-[#00D4AA]/10 border border-[#00D4AA]/20 group-hover:bg-[#00D4AA]/20 transition-colors">
+                      <MapPin className="w-6 h-6 text-[#00D4AA]" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold mb-2">Visit Our Center</h3>
+                      <address className="not-italic text-[#B8B0D8] text-base leading-relaxed">
+                        D1101, Shree Krishna Complex,<br />
+                        Western Express Highway,<br />
+                        Borivali East, Mumbai – 066.
+                      </address>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Subtle Visual Element */}
+                <div className="hidden lg:block pt-12 relative overflow-hidden">
+                   <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#FF6B6B]/20 to-transparent blur-3xl -z-10 rounded-full" />
+                   <p className="text-sm font-medium text-white/40 tracking-[0.3em] uppercase rotate-90 origin-left mt-24 translate-x-4">
+                     Co-Creating Together
+                   </p>
+                </div>
+              </motion.div>
+
+              {/* ── Contact Form ── */}
+              <motion.div variants={itemVariants} className="lg:col-span-7">
+                <div className="p-8 md:p-12 rounded-[2.5rem] bg-[#1A1040]/40 border border-white/10 backdrop-blur-3xl relative overflow-hidden shadow-2xl shadow-black/40">
+                  {/* Form Glow */}
+                  <div className="absolute top-0 right-0 w-64 h-64 bg-[#FF6B6B]/5 blur-[100px] -z-10" />
+
+                  <form onSubmit={handleSubmit} className="space-y-8" noValidate>
+                    {/* Honeypot */}
+                    <div style={{ display: 'none' }}>
+                      <input
+                        type="text"
+                        name="honeypot"
+                        value={formData.honeypot}
+                        onChange={handleChange}
+                        autoComplete="off"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <div className="space-y-3">
+                        <label htmlFor="name" className="text-xs font-bold text-white/50 uppercase tracking-widest pl-1">Name</label>
+                        <input
+                          type="text"
+                          id="name"
+                          name="name"
+                          required
+                          value={formData.name}
+                          onChange={handleChange}
+                          placeholder="Your Name"
+                          className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-[#FF6B6B]/40 focus:border-[#FF6B6B]/50 transition-all placeholder:text-white/20"
+                        />
+                        {errors.name && <span className="text-xs text-[#FF6B6B] block pl-1">{errors.name}</span>}
+                      </div>
+
+                      <div className="space-y-3">
+                        <label htmlFor="email" className="text-xs font-bold text-white/50 uppercase tracking-widest pl-1">Email</label>
+                        <input
+                          type="email"
+                          id="email"
+                          name="email"
+                          required
+                          value={formData.email}
+                          onChange={handleChange}
+                          placeholder="you@example.com"
+                          className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-[#FF6B6B]/40 focus:border-[#FF6B6B]/50 transition-all placeholder:text-white/20"
+                        />
+                        {errors.email && <span className="text-xs text-[#FF6B6B] block pl-1">{errors.email}</span>}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <label htmlFor="subject" className="text-xs font-bold text-white/50 uppercase tracking-widest pl-1">Subject</label>
+                      <input
+                        type="text"
+                        id="subject"
+                        name="subject"
+                        value={formData.subject}
+                        onChange={handleChange}
+                        placeholder="What is this regarding?"
+                        className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-[#FF6B6B]/40 focus:border-[#FF6B6B]/50 transition-all placeholder:text-white/20"
+                      />
+                    </div>
+
+                    <div className="space-y-3">
+                      <label htmlFor="message" className="text-xs font-bold text-white/50 uppercase tracking-widest pl-1">Message</label>
+                      <textarea
+                        id="message"
+                        name="message"
+                        rows={6}
+                        required
+                        value={formData.message}
+                        onChange={handleChange}
+                        placeholder="Share your thoughts with us..."
+                        className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-[#FF6B6B]/40 focus:border-[#FF6B6B]/50 transition-all placeholder:text-white/20 resize-none"
+                      ></textarea>
+                      {errors.message && <span className="text-xs text-[#FF6B6B] block pl-1">{errors.message}</span>}
+                    </div>
+
+                    <div className="pt-4">
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="w-full group relative px-8 py-5 rounded-2xl font-bold flex items-center justify-center gap-3 overflow-hidden transition-all active:scale-[0.98] disabled:opacity-70"
+                      >
+                         <div className="absolute inset-0 bg-gradient-to-r from-[#FF6B6B] to-[#E8507A] transition-transform duration-500 scale-105 group-hover:scale-100" />
+                         <div className="relative z-10 flex items-center gap-2">
+                           {isSubmitting ? (
+                             <>
+                               <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                               <span>Sending...</span>
+                             </>
+                           ) : (
+                             <>
+                               <span>Send Message</span>
+                               <Send className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                             </>
+                           )}
+                         </div>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </motion.div>
             </div>
-          </div>
-        </section>
+          </motion.div>
+        </div>
       </main>
+
+      {/* ── Map Section ── */}
+      <section className="relative py-24 bg-[#0F0A2A] border-t border-white/5">
+        <div className="container mx-auto px-6">
+          <motion.div 
+             initial={{ opacity: 0, y: 50 }}
+             whileInView={{ opacity: 1, y: 0 }}
+             viewport={{ once: true }}
+             transition={{ duration: 1 }}
+             className="max-w-6xl mx-auto rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl h-[450px] relative"
+          >
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3767.131150000608!2d72.8629423!3d19.233115200000004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7b0d000add9f5%3A0x9f66cbe430782b98!2sShree%20Krishna%20Complex%20(Borivali%20East)!5e0!3m2!1sen!2sin!4v1769505988659!5m2!1sen!2sin"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              allowFullScreen={true}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="w-full h-full transition-opacity duration-1000"
+            ></iframe>
+          </motion.div>
+        </div>
+      </section>
     </div>
   );
 }
