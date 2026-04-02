@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { db, CreditManager } from '@platform/db/server';
 import { comments, posts, globalProfiles } from '@platform/db';
-import { eq, desc, sql } from 'drizzle-orm';
+import { eq, desc, sql, and } from 'drizzle-orm';
 import type { InsertComment } from '@platform/db';
 
 export async function addCommentAction(commentData: InsertComment) {
