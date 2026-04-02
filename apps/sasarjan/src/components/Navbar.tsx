@@ -121,16 +121,23 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile Hamburger */}
-          <button
-            className="md:hidden text-white/90 p-2"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open menu"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16m-7 6h7" />
-            </svg>
-          </button>
+          {/* Mobile Controls */}
+          <div className="md:hidden flex items-center gap-3">
+            {user && (
+              <div className="relative z-[60]">
+                <UserMenu />
+              </div>
+            )}
+            <button
+              className="text-white/90 p-2 relative z-[60]"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16m-7 6h7" />
+              </svg>
+            </button>
+          </div>
         </div>
       </nav>
 
@@ -183,11 +190,7 @@ const Navbar = () => {
                     </Link>
                   );
                 })}
-                {user && (
-                  <div className="mt-4 flex pb-4">
-                    <UserMenu />
-                  </div>
-                )}
+
               </div>
             </motion.div>
           </>

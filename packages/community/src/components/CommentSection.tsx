@@ -6,6 +6,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { addCommentAction } from '../actions/comment-actions';
 import { useAuth } from '@platform/auth';
 import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@platform/ui';
 
 
 interface Comment {
@@ -26,6 +27,7 @@ interface CommentSectionProps {
 export function CommentSection({ postId, comments: initialComments }: CommentSectionProps) {
   const { user } = useAuth();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [newComment, setNewComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [localComments, setLocalComments] = useState<Comment[]>(initialComments);
@@ -66,7 +68,12 @@ export function CommentSection({ postId, comments: initialComments }: CommentSec
       });
       
       if (result.success) {
-        // Tell Next.js to re-fetch data for the current page
+        // Clear optimistic state and refresh queries
+        queryClient.invalidateQueries({ queryKey: ['posts'] });
+        queryClient.invalidateQueries({ queryKey: ['my-posts'] });
+        queryClient.invalidateQueries({ queryKey: ['my-commented-posts'] });
+        
+        // Also tell Next.js to re-fetch data for the current page
         router.refresh();
       } else {
         console.error('Failed to add comment:', result.error);

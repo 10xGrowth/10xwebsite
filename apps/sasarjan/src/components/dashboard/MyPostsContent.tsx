@@ -78,14 +78,14 @@ export function MyPostsContent() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">My Posts</h1>
           <p className="text-sm text-muted-foreground mt-1">
             {posts?.length ?? 0} post{(posts?.length ?? 0) !== 1 ? 's' : ''} published
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 self-start md:self-auto flex-wrap sm:flex-nowrap">
           <Link href="/community">
             <Button size="sm" className="gap-2">
               <PenSquare className="h-4 w-4" />

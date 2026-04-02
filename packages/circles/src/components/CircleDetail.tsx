@@ -1,8 +1,9 @@
 'use client';
 
 import { useAuth } from '@platform/auth';
-import { cn } from '@platform/ui';
-import { MapPin, Users, Calendar } from 'lucide-react';
+import { cn, useToast } from '@platform/ui';
+import { Button } from '@platform/ui/components/button';
+import { MapPin, Users, Calendar, Share2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useCircleDetail } from '../hooks/use-circle-detail';
 import { getCategoryConfig } from '../lib/categories';
@@ -64,8 +65,39 @@ interface CircleDetailProps {
 
 export function CircleDetail({ circleId }: CircleDetailProps) {
   const { user } = useAuth();
+  const { toast } = useToast();
   const { data, isLoading } = useCircleDetail(circleId);
   const circle = data as CircleData | null | undefined;
+
+  const handleInvite = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: circle?.title || 'Join this Circle',
+          text: `Check out and join this community circle: ${circle?.title}`,
+          url: url,
+        });
+      } catch (err) {
+        console.error('Error sharing:', err);
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(url);
+        toast({
+          title: 'Link Copied',
+          description: 'The invite link has been copied to your clipboard.',
+        });
+      } catch (err) {
+        console.error('Error copying to clipboard:', err);
+        toast({
+          variant: 'destructive',
+          title: 'Copy Failed',
+          description: 'Could not copy link to clipboard.',
+        });
+      }
+    }
+  };
 
   if (isLoading) {
     return (
@@ -131,8 +163,12 @@ export function CircleDetail({ circleId }: CircleDetailProps) {
       </div>
 
       {/* Action bar */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 subscribe-button-container">
         <JoinCircleButton circleId={circleId} isMember={isMember} />
+        <Button variant="outline" onClick={handleInvite} className="gap-2 group">
+          <Share2 className="h-4 w-4 transition-transform group-hover:scale-110" />
+          Invite others
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

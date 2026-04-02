@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Bookmark } from 'lucide-react';
 import { toggleBookmarkAction } from '../actions/bookmark-actions';
 import { useAuth } from '@platform/auth';
+import { useQueryClient } from '@platform/ui';
 
 interface BookmarkButtonProps {
   postId: string;
@@ -12,6 +13,7 @@ interface BookmarkButtonProps {
 
 export function BookmarkButton({ postId, initialBookmarked = false }: BookmarkButtonProps) {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [bookmarked, setBookmarked] = useState(initialBookmarked);
   const [loading, setLoading] = useState(false);
 
@@ -23,9 +25,14 @@ export function BookmarkButton({ postId, initialBookmarked = false }: BookmarkBu
     if (!user) return;
     setBookmarked((prev: boolean) => !prev);
     setLoading(true);
-    const result = await toggleBookmarkAction(postId, user.id);
+    const result = await toggleBookmarkAction(postId, user.id, {
+      fullName: user.user_metadata?.full_name || 'Anonymous',
+      email: user.email || ''
+    });
     if (!result.success) {
       setBookmarked((prev: boolean) => !prev); // revert
+    } else {
+      queryClient.invalidateQueries({ queryKey: ['my-bookmarks', user?.id] });
     }
     setLoading(false);
   };

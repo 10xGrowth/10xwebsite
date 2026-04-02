@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@platform/ui/components/button";
@@ -201,9 +202,12 @@ export default function ZohoBusinessOperatingSystem() {
                     </p>
                     <div className="flex flex-col sm:flex-row gap-6 justify-center">
                         <Button
+                            asChild
                             className="h-16 px-10 rounded-full text-lg bg-white text-orange-600 hover:bg-gray-100 shadow-xl hover:scale-105 transition-all"
                         >
-                            Schedule a Call Now
+                            <Link href="/#contact">
+                                Schedule a Call Now
+                            </Link>
                         </Button>
                     </div>
                     <p className="mt-8 opacity-70">Email: hello@10xgrowth.com | WhatsApp: +91 98200 20753</p>

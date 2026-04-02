@@ -45,19 +45,19 @@ export function ActivityContent() {
   return (
     <div className="p-6 space-y-8 min-h-screen">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="flex-1 min-w-0">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
             <Clock className="w-3.5 h-3.5" />
             Recent Activity
           </div>
           <h1 className="text-3xl font-bold text-foreground">My Activity</h1>
-          <p className="text-muted-foreground mt-2 max-w-2xl">
+          <p className="text-muted-foreground mt-2 max-w-2xl text-sm md:text-base leading-relaxed">
             Track all your interactions in the community, including posts you&apos;ve shared, liked, commented on, or saved for later.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 self-start md:self-auto bg-muted/30 p-1.5 rounded-xl border border-border/50">
           <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">Sort by:</label>
           <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
             <SelectTrigger className="w-[130px] h-9 text-xs">
@@ -72,7 +72,8 @@ export function ActivityContent() {
       </div>
 
       <Tabs defaultValue="posts" className="w-full">
-        <TabsList className="bg-muted/50 p-1 mb-8">
+        <div className="overflow-x-auto pb-4 -mx-6 px-6 md:mx-0 md:px-0 scrollbar-hide">
+          <TabsList className="bg-muted/40 p-1 mb-8 w-fit justify-start border border-border/50">
           <TabsTrigger value="posts" className="gap-2">
             <FileText className="w-4 h-4" />
             Posts ({posts?.length ?? 0})
@@ -94,6 +95,7 @@ export function ActivityContent() {
             Drafts ({draftedPosts?.length ?? 0})
           </TabsTrigger>
         </TabsList>
+      </div>
 
         {isLoading ? (
           <div className="flex items-center justify-center py-24">

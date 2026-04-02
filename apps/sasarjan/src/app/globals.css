@@ -57,12 +57,12 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--color-journey-1);
+    background-color: hsl(var(--background));
   }
 
   body {
-    background-color: transparent;
-    color: var(--color-foreground);
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
     margin: 0;
     padding: 0;
     overflow-x: hidden;

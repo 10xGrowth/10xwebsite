@@ -44,14 +44,24 @@ export function Navigation() {
 
   const isDarkHeroPage = darkHeroPages.includes(pathname ?? "");
 
-  // Scroll to a pending hash after route change settles
+  // Scroll to a hash after route change settles
   useEffect(() => {
-    if (pendingHashRef.current) {
-      const id = pendingHashRef.current;
-      pendingHashRef.current = null;
-      const element = document.querySelector(id);
-      element?.scrollIntoView({ behavior: "smooth" });
-    }
+    const handleHashScroll = () => {
+      const hash = pendingHashRef.current || window.location.hash;
+      if (hash) {
+        const id = hash.replace("#", "");
+        const element = document.getElementById(id);
+        if (element) {
+          // Delay slightly to ensure layout has settled (especially for motion components)
+          setTimeout(() => {
+            element.scrollIntoView({ behavior: "smooth" });
+            pendingHashRef.current = null;
+          }, 100);
+        }
+      }
+    };
+
+    handleHashScroll();
   }, [pathname]);
 
   useEffect(() => {

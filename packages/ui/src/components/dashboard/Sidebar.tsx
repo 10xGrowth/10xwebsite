@@ -54,14 +54,15 @@ export function Sidebar({ className, menuItems }: SidebarProps) {
         <NavContent />
       </aside>
 
-      {/* Mobile Sidebar Toggle */}
-      <div className="md:hidden fixed bottom-4 right-4 z-[60]">
+      {/* Mobile Sidebar Toggle (Top Dashboard Navigation Bar) */}
+      <div className="md:hidden w-full sticky top-[80px] sm:top-[90px] z-[55] bg-background/95 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-start gap-4 shadow-sm">
         <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-4 bg-primary text-primary-foreground rounded-full shadow-lg"
+          onClick={() => setMobileOpen(true)}
+          className="p-2 border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors flex items-center justify-center relative z-[60]"
         >
-          {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+          <Menu size={20} />
         </button>
+        <span className="font-semibold text-sm text-foreground">Dashboard Menu</span>
       </div>
 
       {/* Mobile Drawer */}
@@ -80,7 +81,7 @@ export function Sidebar({ className, menuItems }: SidebarProps) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 250 }}
-              className="fixed top-0 left-0 z-[60] h-full w-64 bg-card border-r border-border pt-20 flex flex-col md:hidden"
+              className="fixed top-0 left-0 z-[60] h-full w-64 bg-background border-r border-border pt-20 flex flex-col md:hidden shadow-2xl"
             >
               <NavContent />
             </motion.aside>

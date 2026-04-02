@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@platform/ui/components/button";
@@ -68,8 +69,13 @@ export default function WhatsappGrowthEngine() {
                     <p className="mb-8 text-lg">
                         From abandoned cart recovery to automated customer support, we build the flows that drive revenue.
                     </p>
-                    <Button className="bg-[#25D366] hover:bg-[#128C7E] text-white rounded-full h-14 px-8 text-lg">
-                        Start Your Campaign
+                    <Button
+                        asChild
+                        className="bg-[#25D366] hover:bg-[#128C7E] text-white rounded-full h-14 px-8 text-lg"
+                    >
+                        <Link href="/#contact">
+                            Start Your Campaign
+                        </Link>
                     </Button>
                 </div>
             </section>
