@@ -49,14 +49,14 @@ export function BookmarksContent() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">My Bookmarks</h1>
           <p className="text-sm text-muted-foreground mt-1">
             {bookmarks.length} post{bookmarks.length !== 1 ? 's' : ''} saved for later
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 self-start md:self-auto bg-muted/30 p-1.5 rounded-xl border border-border/50">
           <label className="text-xs font-medium text-muted-foreground whitespace-nowrap">Sort by:</label>
           <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
             <SelectTrigger className="w-[130px] h-9 text-xs">

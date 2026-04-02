@@ -45,6 +45,7 @@ export default function AuthLayout({
                             <Image 
                                 src={logo} 
                                 alt={name} 
+                                width={200}
                                 height={48} 
                                 className="h-12 w-auto mx-auto mb-6 cursor-pointer hover:opacity-80 transition-opacity" 
                             />

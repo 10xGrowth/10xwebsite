@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@platform/ui/components/button";
@@ -117,10 +118,12 @@ export default function GrowthStudio() {
                     </p>
                     <div className="flex flex-col sm:flex-row gap-6 justify-center">
                         <Button
-                            onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                            asChild
                             className="bg-[#FF5722] hover:bg-[#F4511E] h-16 px-10 rounded-full text-lg shadow-xl"
                         >
-                            Book a Discovery Meeting
+                            <Link href="/#contact">
+                                Book a Discovery Meeting
+                            </Link>
                         </Button>
                     </div>
                 </div>

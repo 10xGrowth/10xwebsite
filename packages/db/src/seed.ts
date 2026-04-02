@@ -3,14 +3,30 @@ import {
   apps, profileTypes, postTypePermissions,
   circles, circleMemberships, circleMilestones,
   circleFunds, globalProfiles, userProfiles,
-  userAppMemberships, posts,
+  userAppMemberships, posts, comments, likes,
+  bookmarks, postResponses, wallets,
 } from "./schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 
 async function seed() {
-  console.log("🌱 Seeding database...");
+  console.log("🌱 Starting Comprehensive Seed Process...");
 
-  // ── Seed Apps ──
+  // 1. Truncate existing data (Clean slate)
+  console.log("🧹 Truncating existing data...");
+  const tables = [
+    "comments", "likes", "bookmarks", "post_responses", "posts",
+    "circle_milestones", "circle_funds", "circle_memberships", "circles",
+    "user_app_memberships", "user_profiles", "global_profiles", "wallets", "wallet_transactions", "notifications", "chat_messages", "chat_sessions", "journey_updates", "post_journeys", "donations", "user_points"
+  ];
+  for (const table of tables) {
+    try {
+      await db.execute(sql.raw(`TRUNCATE TABLE "${table}" RESTART IDENTITY CASCADE`));
+    } catch (e) {
+      console.warn(`  ⚠️ Could not truncate table ${table}:`, (e as any).message);
+    }
+  }
+
+  // 2. Ensure Apps Exist
   const appsToSeed = [
     { slug: "10xgrowth", name: "10xGrowth", domain: "10xgrowth.com" },
     { slug: "sasarjan", name: "SaSarjan", domain: "sasarjan.com" },
@@ -18,19 +34,17 @@ async function seed() {
     { slug: "sevapremi", name: "SevaPremi", domain: "sevapremi.com" },
   ];
 
+  const appMap: Record<string, string> = {};
   for (const app of appsToSeed) {
-    const existing = await db.query.apps.findFirst({
-      where: eq(apps.slug, app.slug),
-    });
+    let existing = await db.query.apps.findFirst({ where: eq(apps.slug, app.slug) });
     if (!existing) {
-      console.log(`  Creating app: ${app.name}`);
-      await db.insert(apps).values(app);
-    } else {
-      console.log(`  App already exists: ${app.name}`);
+      [existing] = await db.insert(apps).values(app).returning();
+      console.log(`  Created app: ${app.name}`);
     }
+    appMap[app.slug] = existing!.id;
   }
 
-  // ── Seed Profile Types ──
+  // 3. Ensure Profile Types Exist
   const typesToSeed = [
     { slug: "entrepreneur", label: "Entrepreneur" },
     { slug: "investor", label: "Investor" },
@@ -42,314 +56,200 @@ async function seed() {
     { slug: "ngo", label: "NGO" },
   ];
 
+  const typeMap: Record<string, string> = {};
   for (const type of typesToSeed) {
-    const existing = await db.query.profileTypes.findFirst({
-      where: eq(profileTypes.slug, type.slug),
-    });
+    let existing = await db.query.profileTypes.findFirst({ where: eq(profileTypes.slug, type.slug) });
     if (!existing) {
-      console.log(`  Creating profile type: ${type.label}`);
-      await db.insert(profileTypes).values(type);
-    } else {
-      console.log(`  Profile type already exists: ${type.label}`);
+      [existing] = await db.insert(profileTypes).values(type).returning();
+      console.log(`  Created profile type: ${type.label}`);
     }
+    typeMap[type.slug] = existing!.id;
   }
 
-  // ── Seed Post Type Permissions ──
-  const allProfileTypes = await db.query.profileTypes.findMany();
-  const profileTypeMap = Object.fromEntries(allProfileTypes.map((pt) => [pt.slug, pt.id]));
-
-  const permissionsToSeed: { profileTypeSlug: string; postTypes: string[] }[] = [
-    {
-      profileTypeSlug: "entrepreneur",
-      postTypes: ["knowledge", "story", "idea", "event", "job", "internship", "solution"],
-    },
-    {
-      profileTypeSlug: "investor",
-      postTypes: ["knowledge", "story", "idea", "event", "fellowship", "investment"],
-    },
-    {
-      profileTypeSlug: "student",
-      postTypes: ["knowledge", "story", "idea", "event", "internship", "learning"],
-    },
-    {
-      profileTypeSlug: "professional",
-      postTypes: ["knowledge", "story", "idea", "event", "job", "problem"],
-    },
-    // SevaPremi profile types
-    {
-      profileTypeSlug: "volunteer",
-      postTypes: ["knowledge", "story", "idea", "event", "circle_update"],
-    },
-    {
-      profileTypeSlug: "organizer",
-      postTypes: ["knowledge", "story", "idea", "event", "circle_update", "job", "solution"],
-    },
-    {
-      profileTypeSlug: "donor",
-      postTypes: ["knowledge", "story", "idea", "event"],
-    },
-    {
-      profileTypeSlug: "ngo",
-      postTypes: ["knowledge", "story", "idea", "event", "circle_update", "job", "internship", "solution", "problem"],
-    },
+  // 4. Seed 20 User Personas
+  const personas = [
+    { id: "00000000-0000-0000-0000-000000000001", name: "Aarav Mehta", email: "aarav@demo.com", city: "Mumbai", types: ["entrepreneur"], apps: ["10xgrowth", "talentexcel"] },
+    { id: "00000000-0000-0000-0000-000000000002", name: "Ishani Nair", email: "ishani@demo.com", city: "Bangalore", types: ["ngo", "organizer"], apps: ["sasarjan", "sevapremi"] },
+    { id: "00000000-0000-0000-0000-000000000003", name: "Karthik Raman", email: "karthik@demo.com", city: "Chennai", types: ["professional"], apps: ["talentexcel", "10xgrowth"] },
+    { id: "00000000-0000-0000-0000-000000000004", name: "Ananya Iyer", email: "ananya@demo.com", city: "Pune", types: ["student"], apps: ["talentexcel", "sasarjan"] },
+    { id: "00000000-0000-0000-0000-000000000005", name: "Vikram Singh", email: "vikram@demo.com", city: "Delhi", types: ["investor"], apps: ["10xgrowth"] },
+    { id: "00000000-0000-0000-0000-000000000006", name: "Sanya Kapoor", email: "sanya@demo.com", city: "Hyderabad", types: ["organizer", "volunteer"], apps: ["sevapremi", "sasarjan"] },
+    { id: "00000000-0000-0000-0000-000000000007", name: "Rahul Deshmukh", email: "rahul@demo.com", city: "Mumbai", types: ["professional", "entrepreneur"], apps: ["10xgrowth", "talentexcel"] },
+    { id: "00000000-0000-0000-0000-000000000008", name: "Priyanka Das", email: "priyanka@demo.com", city: "Kolkata", types: ["volunteer", "donor"], apps: ["sevapremi", "sasarjan"] },
+    { id: "00000000-0000-0000-0000-000000000009", name: "Siddharth Sharma", email: "siddharth@demo.com", city: "Ahmedabad", types: ["entrepreneur"], apps: ["10xgrowth", "sasarjan"] },
+    { id: "00000000-0000-0000-0000-000000000010", name: "Meera Venkatesh", email: "meera@demo.com", city: "Chennai", types: ["ngo"], apps: ["sevapremi", "talentexcel"] },
+    { id: "00000000-0000-0000-0000-000000000011", name: "Aditya Verma", email: "aditya@demo.com", city: "Indore", types: ["professional"], apps: ["talentexcel", "10xgrowth"] },
+    { id: "00000000-0000-0000-0000-000000000012", name: "Sneha Reddy", email: "sneha@demo.com", city: "Hyderabad", types: ["student"], apps: ["talentexcel", "sevapremi"] },
+    { id: "00000000-0000-0000-0000-000000000013", name: "Rohan Gupta", email: "rohan@demo.com", city: "Chandigarh", types: ["investor"], apps: ["10xgrowth", "sasarjan"] },
+    { id: "00000000-0000-0000-0000-000000000014", name: "Tanvi Shah", email: "tanvi@demo.com", city: "Mumbai", types: ["volunteer"], apps: ["sevapremi", "sasarjan"] },
+    { id: "00000000-0000-0000-0000-000000000015", name: "Arjun Malhotra", email: "arjun@demo.com", city: "Gurgaon", types: ["entrepreneur"], apps: ["10xgrowth", "talentexcel"] },
+    { id: "00000000-0000-0000-0000-000000000016", name: "Divya Chauhan", email: "divya@demo.com", city: "Jaipur", types: ["ngo"], apps: ["sasarjan", "sevapremi"] },
+    { id: "00000000-0000-0000-0000-000000000017", name: "Manish Pandey", email: "manish@demo.com", city: "Lucknow", types: ["professional"], apps: ["talentexcel"] },
+    { id: "00000000-0000-0000-0000-000000000018", name: "Kavita Rao", email: "kavita@demo.com", city: "Bangalore", types: ["student"], apps: ["talentexcel", "10xgrowth"] },
+    { id: "00000000-0000-0000-0000-000000000019", name: "Sameer Joshi", email: "sameer@demo.com", city: "Pune", types: ["organizer"], apps: ["sevapremi", "sasarjan"] },
+    { id: "00000000-0000-0000-0000-000000000020", name: "Latika Murthy", email: "latika@demo.com", city: "Kochi", types: ["donor", "volunteer"], apps: ["sevapremi", "10xgrowth"] },
   ];
 
-  for (const { profileTypeSlug, postTypes } of permissionsToSeed) {
-    const profileTypeId = profileTypeMap[profileTypeSlug];
-    if (!profileTypeId) {
-      console.log(`  ⚠️  Profile type not found: ${profileTypeSlug}`);
-      continue;
-    }
-    for (const postType of postTypes) {
-      const existing = await db.query.postTypePermissions.findFirst({
-        where: and(
-          eq(postTypePermissions.profileTypeId, profileTypeId),
-          eq(postTypePermissions.postType, postType)
-        ),
-      });
-      if (!existing) {
-        console.log(`  Creating permission: ${profileTypeSlug} → ${postType}`);
-        await db.insert(postTypePermissions).values({ profileTypeId, postType });
-      } else {
-        console.log(`  Permission already exists: ${profileTypeSlug} → ${postType}`);
-      }
-    }
-  }
-
-  // ── SevaPremi Demo Data ──
-  const sevapremiApp = await db.query.apps.findFirst({
-    where: eq(apps.slug, "sevapremi"),
-  });
-  if (!sevapremiApp) {
-    console.log("  ⚠️  SevaPremi app not found, skipping demo data");
-    console.log("✅ Seeding complete!");
-    process.exit(0);
-  }
-
-  console.log("\n🌱 Seeding SevaPremi demo data...");
-
-  // ── Demo Users ──
-  const demoUsers = [
-    { id: "00000000-0000-0000-0000-000000000001", fullName: "Priya Sharma", email: "priya@demo.sevapremi.com", profileTypes: ["organizer", "entrepreneur"] },
-    { id: "00000000-0000-0000-0000-000000000002", fullName: "Dr. Karthik Rajan", email: "karthik@demo.sevapremi.com", profileTypes: ["professional", "volunteer"] },
-    { id: "00000000-0000-0000-0000-000000000003", fullName: "Ananya Iyer", email: "ananya@demo.sevapremi.com", profileTypes: ["ngo"] },
-    { id: "00000000-0000-0000-0000-000000000004", fullName: "Meera Venkatesh", email: "meera@demo.sevapremi.com", profileTypes: ["volunteer", "organizer"] },
-  ];
-
-  for (const user of demoUsers) {
-    const existing = await db.query.globalProfiles.findFirst({
-      where: eq(globalProfiles.id, user.id),
+  const userIds: string[] = [];
+  for (const p of personas) {
+    userIds.push(p.id);
+    console.log(`  Seeding user: ${p.name}`);
+    await db.insert(globalProfiles).values({
+      id: p.id,
+      fullName: p.name,
+      email: p.email,
+      location: p.city,
+      avatarUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.name}`,
     });
-    if (!existing) {
-      console.log(`  Creating demo user: ${user.fullName}`);
-      await db.insert(globalProfiles).values({
-        id: user.id,
-        fullName: user.fullName,
-        email: user.email,
-      });
-    }
 
-    // App membership
-    const existingMembership = await db.query.userAppMemberships.findFirst({
-      where: and(
-        eq(userAppMemberships.userId, user.id),
-        eq(userAppMemberships.appId, sevapremiApp.id),
-      ),
-    });
-    if (!existingMembership) {
-      await db.insert(userAppMemberships).values({
-        userId: user.id,
-        appId: sevapremiApp.id,
-        role: "member",
-      });
-    }
-
-    // User profiles
-    for (const ptSlug of user.profileTypes) {
-      const ptId = profileTypeMap[ptSlug];
-      if (!ptId) continue;
-      const existingProfile = await db.query.userProfiles.findFirst({
-        where: and(
-          eq(userProfiles.userId, user.id),
-          eq(userProfiles.appId, sevapremiApp.id),
-          eq(userProfiles.profileTypeId, ptId),
-        ),
-      });
-      if (!existingProfile) {
+    // Membership and Profiles
+    for (const appSlug of p.apps) {
+      const appId = appMap[appSlug];
+      await db.insert(userAppMemberships).values({ userId: p.id, appId });
+      
+      for (const typeSlug of p.types) {
+        const ptId = typeMap[typeSlug];
         await db.insert(userProfiles).values({
-          userId: user.id,
-          appId: sevapremiApp.id,
+          userId: p.id,
+          appId,
           profileTypeId: ptId,
-          title: `${user.fullName} - ${ptSlug}`,
-          isPrimary: user.profileTypes.indexOf(ptSlug) === 0,
+          title: `${p.name} - ${typeSlug.charAt(0).toUpperCase() + typeSlug.slice(1)}`,
+          bio: `Passionate ${typeSlug} from ${p.city} working on impactful projects.`,
+          isPrimary: p.types.indexOf(typeSlug) === 0,
         });
       }
     }
+
+    // Wallets for 10xGrowth users
+    if (p.apps.includes("10xgrowth")) {
+      await db.insert(wallets).values({
+        userId: p.id,
+        balance: 10,
+        plan: p.types.includes("investor") ? "tier2" : "free",
+      });
+    }
   }
 
-  // ── Demo Circles ──
-  const circleData = [
-    {
-      title: "Vegan Auroville",
-      description: "Promoting plant-based living in Auroville. Weekly vegan cooking sessions, awareness camps, and restaurant partnerships.",
-      category: "health",
-      creatorId: demoUsers[0].id, // Priya
-      location: "Auroville, Tamil Nadu",
-      state: "Tamil Nadu",
-      city: "Auroville",
-      targetMembers: 200,
-      members: [demoUsers[0].id, demoUsers[1].id, demoUsers[2].id], // Priya (creator), Karthik, Ananya
-      milestones: [
-        { title: "Launch awareness campaign", status: "completed", sortOrder: 1 },
-        { title: "Partner with 5 local restaurants for vegan menu", status: "in_progress", sortOrder: 2 },
-        { title: "Host monthly vegan food festival", status: "pending", sortOrder: 3 },
-        { title: "200 pledges for plant-based living", status: "pending", sortOrder: 4 },
-      ],
-    },
-    {
-      title: "100 Smoke-Free Lives",
-      description: "Helping 100 people quit smoking through peer support, de-addiction counseling, and daily accountability check-ins.",
-      category: "health",
-      creatorId: demoUsers[1].id, // Karthik
-      location: "Chennai, Tamil Nadu",
-      state: "Tamil Nadu",
-      city: "Chennai",
-      targetMembers: 100,
-      members: [demoUsers[1].id, demoUsers[0].id, demoUsers[3].id], // Karthik (creator), Priya, Meera (admin)
-      memberRoles: { [demoUsers[3].id]: "admin" },
-      milestones: [
-        { title: "Recruit 20 initial participants", status: "completed", sortOrder: 1 },
-        { title: "Set up daily accountability WhatsApp group", status: "completed", sortOrder: 2 },
-        { title: "First 30-day milestone — 50% still smoke-free", status: "in_progress", sortOrder: 3 },
-        { title: "60-day follow-up and celebration", status: "pending", sortOrder: 4 },
-      ],
-      updates: [
-        { title: "Day 15 update", description: "Day 15: 18 out of 20 still going strong! The peer support is making a huge difference.", postType: "circle_update" },
-        { title: "Craving support session", description: "Craving support session tomorrow at 6pm — all participants welcome. Location: Community Hall, T. Nagar.", postType: "circle_update" },
-      ],
-    },
-    {
-      title: "Accident-Free Auroville",
-      description: "Making Auroville roads safer — speed breakers, signage, awareness drives, and volunteer traffic marshals at key junctions.",
-      category: "rural_development",
-      creatorId: demoUsers[2].id, // Ananya
-      location: "Auroville, Tamil Nadu",
-      state: "Tamil Nadu",
-      city: "Auroville",
-      targetMembers: 50,
-      members: [demoUsers[2].id, demoUsers[1].id], // Ananya (creator), Karthik
-      milestones: [
-        { title: "Map all accident-prone spots", status: "completed", sortOrder: 1 },
-        { title: "Install reflective signage at 10 junctions", status: "in_progress", sortOrder: 2 },
-        { title: "Launch volunteer traffic marshal program", status: "pending", sortOrder: 3 },
-        { title: "Zero accidents for 30 consecutive days", status: "pending", sortOrder: 4 },
-      ],
-      fund: { targetAmount: 5000000, raisedAmount: 1250000 }, // ₹50,000 target, ₹12,500 raised (in paise)
-    },
-    {
-      title: "Zero Waste Girivalam",
-      description: "Making the sacred Girivalam route in Tiruvannamalai completely waste-free. Weekly cleanups, waste segregation stations, and plastic-free pledge from shops.",
-      category: "environment",
-      creatorId: demoUsers[3].id, // Meera
-      location: "Tiruvannamalai, Tamil Nadu",
-      state: "Tamil Nadu",
-      city: "Tiruvannamalai",
-      targetMembers: 300,
-      members: [demoUsers[3].id, demoUsers[0].id, demoUsers[2].id, demoUsers[1].id], // Meera (creator), Priya, Ananya, Karthik
-      milestones: [
-        { title: "Baseline waste audit of the 14km route", status: "completed", sortOrder: 1 },
-        { title: "Set up 20 waste segregation stations", status: "in_progress", sortOrder: 2 },
-        { title: "Get 50 shops to take plastic-free pledge", status: "pending", sortOrder: 3 },
-        { title: "Achieve zero visible waste on full moon Girivalam day", status: "pending", sortOrder: 4 },
-      ],
-      fund: { targetAmount: 10000000, raisedAmount: 3500000 }, // ₹1,00,000 target, ₹35,000 raised (in paise)
-      updates: [
-        { title: "Route audit complete", description: "We've completed the baseline waste audit! Identified 47 hotspots across the 14km route. Full report available soon.", postType: "circle_update" },
-        { title: "First 5 stations installed", description: "5 waste segregation stations are now live near the main temple area. Volunteers are manning them during peak hours.", postType: "circle_update" },
-        { title: "Shop pledge drive kickoff", description: "Starting our plastic-free pledge drive this weekend. Need 10 volunteers to cover the market area. Sign up in the comments!", postType: "circle_update" },
-      ],
-    },
+  // 5. Seed ~150 Realistic Posts
+  console.log("📝 Generating 150+ realistic posts...");
+
+  const growthPosts = [
+    { type: "story", title: "Scaling from 1 to 100 Customers", desc: "Our journey of finding product-market fit in the crowded CRM space." },
+    { type: "idea", title: "AI-Powered Recycling Rewards", desc: "A concept for incentivizing home waste separation using computer vision." },
+    { type: "fellowship", title: "Tech-for-Good Fellowship 2026", desc: "Seeking 10 founders building solutions for climate adaptation.", metadata: { fundName: "EcoVentures", amount: "₹50,00,000", applicationDeadline: "2026-06-01" } },
+    { type: "investment", title: "Angel Round: CleanEnergy India", desc: "Raising $200k to expand our portable solar kits for rural schools.", metadata: { sector: "Energy", stage: "Seed", amountRange: "₹1Cr - ₹2Cr" } },
+    { type: "knowledge", title: "The Zero-CAC Playbook", desc: "How we leveraged community-led growth to scale without paid ads.", metadata: { tags: ["Growth", "Marketing", "SaaS"] } },
   ];
 
-  for (const cd of circleData) {
-    // Check if circle already exists by title + app
-    const existingCircle = await db.query.circles.findFirst({
-      where: and(
-        eq(circles.title, cd.title),
-        eq(circles.appId, sevapremiApp.id),
-      ),
-    });
+  const innovationPosts = [
+    { type: "solution", title: "Vertical Hydroponics in Slums", desc: "Providing fresh greens to urban poor using vertical pipes and solar pumps.", metadata: { category: "Urban Farming", problemStatement: "Food desert in high-density urban areas." } },
+    { type: "problem", title: "Lack of E-Waste Collection in Tier 2 Cities", desc: "Toxic materials from electronics are ending up in local landfills.", metadata: { domain: "Environment", severity: "High" } },
+    { type: "learning", title: "Circular Economy 101", desc: "A free course for small business owners to transition to circular models.", metadata: { resourceUrl: "https://example.com/circular", difficulty: "Beginner" } },
+    { type: "story", title: "Turning Cigarette Butts into Toys", desc: "How our social enterprise repurposed 5 tons of plastic waste last year." },
+  ];
 
-    if (existingCircle) {
-      console.log(`  Circle already exists: ${cd.title}`);
-      continue;
-    }
+  const talentPosts = [
+    { type: "job", title: "FullStack Engineer (Next.js)", desc: "Help us build the next generation of social networking for good.", metadata: { company: "ImpactHub", role: "Dev", location: "Remote", salaryRange: "₹18L - ₹25L" } },
+    { type: "internship", title: "Product Design Intern", desc: "3-month internship focused on user research for rural demographics.", metadata: { company: "Design4All", duration: "3 months", stipend: "₹25,000/mo" } },
+    { type: "event", title: "Career Fair: Social Impact", desc: "Meet 50 companies looking for talent in the NGO and Social Enterprise sector.", metadata: { eventDate: "2026-05-15", eventLocation: "NESCO, Mumbai", registrationUrl: "https://fair.example.com" } },
+    { type: "learning", title: "Webinar: High-Output Management", desc: "Transform your team's productivity with these battle-tested strategies.", metadata: { resourceType: "Webinar", difficulty: "Advanced" } },
+  ];
 
-    console.log(`  Creating circle: ${cd.title}`);
-    const [circle] = await db.insert(circles).values({
-      appId: sevapremiApp.id,
-      creatorId: cd.creatorId,
-      title: cd.title,
-      description: cd.description,
-      category: cd.category,
-      status: "active",
-      location: cd.location,
-      state: cd.state,
-      city: cd.city,
-      targetMembers: cd.targetMembers,
+  const sevaPosts = [
+    { type: "circle_update", title: "1000 Liters of Water Saved", desc: "Our water conservation circle just hit its first major milestone!", metadata: { updateType: "announcement" } },
+    { type: "event", title: "Weekend Literacy Workshop", desc: "Volunteers needed to teach basic numeracy to kids in OMR.", metadata: { eventDate: "2026-04-10", eventLocation: "Community Hall, Perungudi" } },
+    { type: "idea", title: "Neighborhood Tool Library", desc: "Why buy when you can borrow? Let's start sharing drills, ladders, and saws." },
+  ];
+
+  const allPostTemplates = [
+    ...growthPosts.map(p => ({ ...p, apps: ["10xgrowth"] })),
+    ...innovationPosts.map(p => ({ ...p, apps: ["sasarjan"] })),
+    ...talentPosts.map(p => ({ ...p, apps: ["talentexcel"] })),
+    ...sevaPosts.map(p => ({ ...p, apps: ["sevapremi"] })),
+  ];
+
+  const postIds: string[] = [];
+  for (let i = 0; i < 150; i++) {
+    const template = allPostTemplates[i % allPostTemplates.length];
+    const userIndex = (i * 7) % userIds.length;
+    const userId = userIds[userIndex];
+    const appSlug = template.apps[Math.floor(Math.random() * template.apps.length)];
+    const appId = appMap[appSlug];
+
+    const [post] = await db.insert(posts).values({
+      userId,
+      appId,
+      title: `${template.title} #${i + 1}`,
+      description: template.desc,
+      postType: template.type as any,
+      metadata: template.metadata || {},
+      likesCount: Math.floor(Math.random() * 50),
+      commentsCount: Math.floor(Math.random() * 10),
+      visibility: "public",
+      slug: `${template.title.toLowerCase().replace(/ /g, "-")}-${i}`,
     }).returning();
+    
+    postIds.push(post.id);
+  }
 
-    // Members
-    for (const memberId of cd.members) {
-      const role = memberId === cd.creatorId
-        ? "creator"
-        : (cd as any).memberRoles?.[memberId] ?? "member";
-      await db.insert(circleMemberships).values({
-        circleId: circle.id,
-        userId: memberId,
-        role,
+  // 6. Interactions (Likes, Comments, Responses)
+  console.log("💬 Adding social interactions...");
+  for (let i = 0; i < 200; i++) {
+    const userId = userIds[Math.floor(Math.random() * userIds.length)];
+    const postId = postIds[Math.floor(Math.random() * postIds.length)];
+    
+    try {
+      await db.insert(likes).values({ userId, postId });
+    } catch {} // Ignore duplicate likes
+  }
+
+  for (let i = 0; i < 80; i++) {
+    const userId = userIds[Math.floor(Math.random() * userIds.length)];
+    const postId = postIds[Math.floor(Math.random() * postIds.length)];
+    const comments_list = [
+      "Great initiative! How can I help?",
+      "Would love to know more about the timeline.",
+      "This is exactly what the community needs right now.",
+      "Interesting approach, have you considered the logistics of scaling this?",
+      "Shared this with my network!",
+      "I have some experience in this field, happy to mentor.",
+      "Looking forward to the update!",
+      "Does this require any prior experience?",
+    ];
+    
+    await db.insert(comments).values({ 
+      userId, 
+      postId, 
+      commentText: comments_list[i % comments_list.length] 
+    });
+  }
+
+  // Job/Event Responses
+  console.log("📩 Seeding application responses...");
+  const actionablePosts = await db.query.posts.findMany({
+    where: sql`post_type IN ('job', 'internship', 'event')`
+  });
+
+  for (const post of actionablePosts) {
+    const responderUsers = userIds.sort(() => 0.5 - Math.random()).slice(0, 3);
+    for (const responderId of responderUsers) {
+      if (responderId === post.userId) continue;
+      
+      const user = personas.find(p => p.id === responderId);
+      await db.insert(postResponses).values({
+        postId: post.id,
+        userId: responderId,
+        appId: post.appId,
+        name: user!.name,
+        email: user!.email,
+        phone: "+91 98765 43210",
+        message: post.postType === 'event' ? "Registering for the event! Will be there with 2 friends." : "I am very interested in this opportunity. Please see my attached profile.",
+        status: "pending",
       });
-    }
-
-    // Milestones
-    for (const ms of cd.milestones) {
-      await db.insert(circleMilestones).values({
-        circleId: circle.id,
-        title: ms.title,
-        status: ms.status,
-        sortOrder: ms.sortOrder,
-      });
-    }
-
-    // Fund
-    if ((cd as any).fund) {
-      const fund = (cd as any).fund;
-      await db.insert(circleFunds).values({
-        circleId: circle.id,
-        targetAmount: fund.targetAmount,
-        raisedAmount: fund.raisedAmount,
-        currency: "INR",
-        isActive: true,
-      });
-    }
-
-    // Circle update posts
-    if ((cd as any).updates) {
-      for (const update of (cd as any).updates) {
-        await db.insert(posts).values({
-          userId: cd.creatorId,
-          appId: sevapremiApp.id,
-          title: update.title,
-          description: update.description,
-          postType: "circle_update",
-          visibility: "public",
-          metadata: { circleId: circle.id, updateType: "progress" },
-        });
-      }
     }
   }
 
-  console.log("✅ Seeding complete!");
+  console.log("✅ Comprehensive Seeding Complete!");
   process.exit(0);
 }
 

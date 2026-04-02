@@ -6,6 +6,7 @@ import { usePosts } from '../hooks/use-posts';
 import { PostCard } from './PostCard';
 import { PostTypeFilter } from './PostTypeFilter';
 import { CreatePost } from './CreatePost';
+import { PostSkeleton } from './PostSkeleton';
 import type { PostType } from '@platform/db';
 
 interface PostFeedProps {
@@ -35,8 +36,10 @@ export function PostFeed({ showCreate = true, initialPostType = 'all' }: PostFee
       />
 
       {isLoading && (
-        <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary" />
+        <div className="space-y-6">
+          {[1, 2, 3].map((i) => (
+            <PostSkeleton key={i} />
+          ))}
         </div>
       )}
 

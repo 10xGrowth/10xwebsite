@@ -1,22 +1,17 @@
 @echo off
 setlocal
 
-:: Prompt for commit message
-set /p COMMIT_MSG="Enter commit message: "
-
-if "%COMMIT_MSG%"=="" (
-    echo Commit message cannot be empty!
-    exit /b 1
+echo.
+echo Switching to main and merging pre-main...
+git checkout main
+if %errorlevel% neq 0 (
+    echo Failed to checkout main!
+    exit /b %errorlevel%
 )
 
-echo.
-echo Staging all changes...
-git add .
-
-echo Committing...
-git commit -m "%COMMIT_MSG%"
+git merge pre-main --no-ff -m "Merge pre-main into main"
 if %errorlevel% neq 0 (
-    echo Commit failed! Nothing to commit or an error occurred.
+    echo Merge failed!
     exit /b %errorlevel%
 )
 
@@ -37,5 +32,9 @@ if %errorlevel% neq 0 (
 )
 
 echo.
-echo All done! Changes committed and both repos synced.
+echo Switching back to pre-main...
+git checkout pre-main
+
+echo.
+echo All done! pre-main merged into main and both repos synced.
 endlocal

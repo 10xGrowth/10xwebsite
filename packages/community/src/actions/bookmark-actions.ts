@@ -1,10 +1,14 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { db, bookmarks, posts, globalProfiles } from '@platform/db/server';
-import { eq, and, desc } from 'drizzle-orm';
+import { db, bookmarks, posts, globalProfiles, likes, comments } from '@platform/db/server';
+import { eq, and, desc, sql } from 'drizzle-orm';
 
-export async function toggleBookmarkAction(postId: string, userId: string) {
+export async function toggleBookmarkAction(
+  postId: string, 
+  userId: string, 
+  userData?: { fullName: string; email: string }
+) {
   try {
     const existing = await db.select()
       .from(bookmarks)
@@ -14,6 +18,25 @@ export async function toggleBookmarkAction(postId: string, userId: string) {
     if (existing.length > 0) {
       await db.delete(bookmarks).where(eq(bookmarks.id, existing[0].id));
     } else {
+      // Ensure global profile exists (self-healing for missed syncs)
+      const profile = await db.select()
+        .from(globalProfiles)
+        .where(eq(globalProfiles.id, userId))
+        .limit(1);
+
+      if (profile.length === 0) {
+        if (!userData) {
+          throw new Error('User profile not found. Please complete your profile setup.');
+        }
+
+        // Auto-create minimal global profile to resolve foreign key constraint
+        await db.insert(globalProfiles).values({
+          id: userId,
+          fullName: userData.fullName,
+          email: userData.email,
+        });
+      }
+
       await db.insert(bookmarks).values({ postId, userId });
     }
 
@@ -25,7 +48,7 @@ export async function toggleBookmarkAction(postId: string, userId: string) {
   }
 }
 
-export async function getUserBookmarksAction(userId: string) {
+export async function getUserBookmarksAction(userId: string, appId?: string) {
   try {
     const results = await db.select({
       post: posts,
@@ -34,14 +57,28 @@ export async function getUserBookmarksAction(userId: string) {
       .from(bookmarks)
       .innerJoin(posts, eq(bookmarks.postId, posts.id))
       .innerJoin(globalProfiles, eq(posts.userId, globalProfiles.id))
-      .where(eq(bookmarks.userId, userId))
+      .where(
+        appId 
+          ? and(eq(bookmarks.userId, userId), eq(posts.appId, appId))
+          : eq(bookmarks.userId, userId)
+      )
       .orderBy(desc(bookmarks.createdAt));
 
     const bookmarkResults = results as any[];
 
-    return {
-      success: true,
-      data: bookmarkResults.map(r => ({
+    // Fetch counts for each post to ensure they are "genuine"
+    const data = await Promise.all(bookmarkResults.map(async (r) => {
+      const [{ count: likesCount }] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(likes)
+        .where(eq(likes.postId, r.post.id));
+      
+      const [{ count: commentsCount }] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(comments)
+        .where(eq(comments.postId, r.post.id));
+
+      return {
         ...r.post,
         imageUrl: r.post.imageUrl,
         imageUrls: r.post.imageUrls,
@@ -50,9 +87,16 @@ export async function getUserBookmarksAction(userId: string) {
           fullName: r.author.fullName,
           avatarUrl: r.author.avatarUrl,
         },
+        likesCount: Number(likesCount),
+        commentsCount: Number(commentsCount),
         likes: [], // PostCard handles empty arrays
         comments: [],
-      }))
+      };
+    }));
+
+    return {
+      success: true,
+      data
     };
   } catch (error) {
     console.error('Error fetching user bookmarks:', error);

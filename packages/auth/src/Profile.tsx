@@ -178,7 +178,7 @@ export default function Profile({
   if (!user) return null;
 
   return (
-    <div className={cn("min-h-screen bg-background/50 pt-24", containerClassName)}>
+    <div className={cn("min-h-screen bg-background/30 pt-24", containerClassName)}>
       {navigation}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <motion.div
@@ -202,18 +202,18 @@ export default function Profile({
           </p>
 
           {editingGlobal ? (
-            <div className="space-y-4 max-w-lg">
+            <div className="space-y-5 max-w-lg">
               <div>
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input id="fullName" value={fullName} onChange={e => setFullName(e.target.value)} />
+                <Label htmlFor="fullName" className="text-foreground/80 mb-2 block">Full Name</Label>
+                <Input id="fullName" value={fullName} onChange={e => setFullName(e.target.value)} className="bg-background/80 border-border/60 focus:border-primary" />
               </div>
               <div>
-                <Label htmlFor="phone">Phone</Label>
-                <Input id="phone" value={phone} onChange={e => setPhone(e.target.value)} />
+                <Label htmlFor="phone" className="text-foreground/80 mb-2 block">Phone</Label>
+                <Input id="phone" value={phone} onChange={e => setPhone(e.target.value)} className="bg-background/80 border-border/60 focus:border-primary" />
               </div>
               <div>
-                <Label htmlFor="location">Location</Label>
-                <Input id="location" value={location} onChange={e => setLocation(e.target.value)} placeholder="City, Country" />
+                <Label htmlFor="location" className="text-foreground/80 mb-2 block">Location</Label>
+                <Input id="location" value={location} onChange={e => setLocation(e.target.value)} placeholder="City, Country" className="bg-background/80 border-border/60 focus:border-primary" />
               </div>
               <div className="flex gap-3 pt-2">
                 <Button onClick={handleSaveGlobal} disabled={savingGlobal} className="bg-primary text-primary-foreground">
@@ -266,34 +266,34 @@ export default function Profile({
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
-              className="bg-muted/50 rounded-2xl p-6 mb-6 border border-border"
+              className="bg-muted/30 rounded-2xl p-6 mb-6 border border-border"
             >
               <h3 className="font-semibold text-foreground mb-4">Create New Profile</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label>Profile Type</Label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-2">
+                  <Label className="text-foreground/80">Profile Type</Label>
                   <Select value={newProfileTypeId} onValueChange={setNewProfileTypeId}>
-                    <SelectTrigger className="border-input focus:border-primary">
+                    <SelectTrigger className="bg-background/80 border-border/60 focus:ring-primary focus:border-primary">
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-popover border-border/20">
                       {PROFILE_TYPE_OPTIONS.map(opt => (
                         <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div>
-                  <Label>Title</Label>
-                  <Input value={newTitle} onChange={e => setNewTitle(e.target.value)} placeholder="e.g. Student of AI & ML" />
+                <div className="space-y-2">
+                  <Label className="text-foreground/80">Title</Label>
+                  <Input value={newTitle} onChange={e => setNewTitle(e.target.value)} placeholder="e.g. Student of AI & ML" className="bg-background/80 border-border/60" />
                 </div>
-                <div>
-                  <Label>Organization</Label>
-                  <Input value={newOrg} onChange={e => setNewOrg(e.target.value)} placeholder="Company, school, fund..." />
+                <div className="space-y-2">
+                  <Label className="text-foreground/80">Organization</Label>
+                  <Input value={newOrg} onChange={e => setNewOrg(e.target.value)} placeholder="Company, school, fund..." className="bg-background/80 border-border/60" />
                 </div>
-                <div className="md:col-span-2">
-                  <Label>Bio</Label>
-                  <Textarea value={newBio} onChange={e => setNewBio(e.target.value)} placeholder="Tell us about this role..." rows={3} />
+                <div className="md:col-span-2 space-y-2">
+                  <Label className="text-foreground/80">Bio</Label>
+                  <Textarea value={newBio} onChange={e => setNewBio(e.target.value)} placeholder="Tell us about this role..." rows={3} className="bg-background/80 border-border/60" />
                 </div>
               </div>
               <div className="flex gap-3 mt-4">
@@ -350,12 +350,12 @@ export default function Profile({
                             <div className="flex items-center gap-2">
                               <h3 className="font-semibold text-foreground">{p.title}</h3>
                               {p.isPrimary && (
-                                <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">Primary</span>
+                                <span className="text-xs bg-primary/20 text-primary border border-primary/20 px-2.5 py-0.5 rounded-full font-medium">Primary</span>
                               )}
                             </div>
-                            <p className="text-sm text-slate-500 capitalize">{(p as any).profile_type?.label || "Unknown type"}</p>
-                            {p.organization && <p className="text-sm text-slate-600 mt-1">{p.organization}</p>}
-                            {p.bio && <p className="text-sm text-slate-500 mt-2">{p.bio}</p>}
+                            <p className="text-sm text-muted-foreground/80 capitalize">{(p as any).profile_type?.label || "Unknown type"}</p>
+                            {p.organization && <p className="text-sm text-foreground/70 mt-1">{p.organization}</p>}
+                            {p.bio && <p className="text-sm text-muted-foreground mt-2 italic leading-relaxed">{p.bio}</p>}
                           </div>
                         </div>
                         <div className="flex gap-1">
@@ -408,12 +408,12 @@ export default function Profile({
                         <div>
                           <div className="flex items-center gap-2">
                             <h3 className="font-semibold text-foreground">{p.title}</h3>
-                            <span className="text-[10px] bg-primary/20 text-primary-foreground font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                            <span className="text-[10px] bg-primary/20 text-primary-foreground border border-primary/20 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                               {p.app?.name || p.app?.slug || "Other App"}
                             </span>
                           </div>
-                          <p className="text-sm text-slate-500 capitalize">{(p as any).profile_type?.label || "Unknown type"}</p>
-                          {p.organization && <p className="text-sm text-slate-600 mt-1">{p.organization}</p>}
+                          <p className="text-sm text-muted-foreground/80 capitalize">{(p as any).profile_type?.label || "Unknown type"}</p>
+                          {p.organization && <p className="text-sm text-foreground/70 mt-1">{p.organization}</p>}
                         </div>
                       </div>
                     </div>

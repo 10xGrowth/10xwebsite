@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@platform/ui/components/button";
@@ -115,9 +116,9 @@ export default function GrowthOperatingSystem() {
                         className="flex flex-col md:flex-row gap-12 items-center"
                     >
                         <div className="flex-1">
-                            <div className="flex items-center gap-4 mb-6">
-                                <span className="text-6xl font-bold text-gray-100">01</span>
-                                <Leaf className="w-12 h-12 text-[hsl(var(--green-growth))]" />
+                            <div className="flex items-center gap-6 mb-6">
+                                <span className="text-8xl font-display font-black text-slate-200/60 select-none">01</span>
+                                <Leaf className="w-12 h-12 text-[hsl(var(--green-growth))] shrink-0" />
                             </div>
                             <h3 className="text-2xl font-bold mb-4">Growth on Existing Challenges</h3>
                             <p className="text-muted-foreground mb-6">When operations, cash flow, people, or alignment are under strain.</p>
@@ -146,9 +147,9 @@ export default function GrowthOperatingSystem() {
                         className="flex flex-col md:flex-row-reverse gap-12 items-center"
                     >
                         <div className="flex-1">
-                            <div className="flex items-center gap-4 mb-6">
-                                <span className="text-6xl font-bold text-gray-100">02</span>
-                                <Target className="w-12 h-12 text-blue-500" />
+                            <div className="flex items-center gap-6 mb-6">
+                                <span className="text-8xl font-display font-black text-slate-200/60 select-none">02</span>
+                                <Target className="w-12 h-12 text-blue-500 shrink-0" />
                             </div>
                             <h3 className="text-2xl font-bold mb-4">Growth on Anticipated Failures</h3>
                             {/* Content */}
@@ -178,9 +179,9 @@ export default function GrowthOperatingSystem() {
                         className="flex flex-col md:flex-row gap-12 items-center"
                     >
                         <div className="flex-1">
-                            <div className="flex items-center gap-4 mb-6">
-                                <span className="text-6xl font-bold text-gray-100">03</span>
-                                <Layers className="w-12 h-12 text-red-500" />
+                            <div className="flex items-center gap-6 mb-6">
+                                <span className="text-8xl font-display font-black text-slate-200/60 select-none">03</span>
+                                <Layers className="w-12 h-12 text-red-500 shrink-0" />
                             </div>
                             <h3 className="text-2xl font-bold mb-4">Growth Through Backlog Clearance</h3>
                             <p className="text-muted-foreground mb-6">Many organizations are stuck not because of lack of ideas—but unresolved backlogs.</p>
@@ -209,9 +210,9 @@ export default function GrowthOperatingSystem() {
                         className="flex flex-col md:flex-row-reverse gap-12 items-center"
                     >
                         <div className="flex-1">
-                            <div className="flex items-center gap-4 mb-6">
-                                <span className="text-6xl font-bold text-gray-100">04</span>
-                                <Lightbulb className="w-12 h-12 text-yellow-500" />
+                            <div className="flex items-center gap-6 mb-6">
+                                <span className="text-8xl font-display font-black text-slate-200/60 select-none">04</span>
+                                <Lightbulb className="w-12 h-12 text-yellow-500 shrink-0" />
                             </div>
                             <h3 className="text-2xl font-bold mb-4">Growth Through Future Innovations</h3>
                             <p className="text-muted-foreground mb-6">Innovation is not a department—it is a rhythm.</p>
@@ -240,9 +241,9 @@ export default function GrowthOperatingSystem() {
                         className="flex flex-col md:flex-row gap-12 items-center"
                     >
                         <div className="flex-1">
-                            <div className="flex items-center gap-4 mb-6">
-                                <span className="text-6xl font-bold text-gray-100">05</span>
-                                <Network className="w-12 h-12 text-blue-600" />
+                            <div className="flex items-center gap-6 mb-6">
+                                <span className="text-8xl font-display font-black text-slate-200/60 select-none">05</span>
+                                <Network className="w-12 h-12 text-blue-600 shrink-0" />
                             </div>
                             <h3 className="text-2xl font-bold mb-4">Growth Across New Geographies & Integration</h3>
                             <p className="text-muted-foreground mb-6">Expansion fails when it's rushed—or isolated.</p>
@@ -284,10 +285,12 @@ export default function GrowthOperatingSystem() {
                     </p>
                     <div className="flex flex-col sm:flex-row gap-6 justify-center">
                         <Button
-                            onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                            asChild
                             className="h-16 px-10 rounded-full text-lg bg-[#FF6B35] hover:bg-[#FF5722] shadow-xl hover:scale-105 transition-all"
                         >
-                            Schedule a Consultation
+                            <Link href="/#contact">
+                                Schedule a Consultation
+                            </Link>
                         </Button>
                     </div>
                     <p className="mt-8 opacity-70">Response within 24 hours | +91 98200 20753</p>

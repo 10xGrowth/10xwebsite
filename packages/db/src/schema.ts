@@ -15,6 +15,7 @@ export const inquiries = pgTable("inquiries", {
   name: text("name").notNull(),
   email: text("email").notNull(),
   phone: text("phone"),
+  subject: text("subject"),
   message: text("message"),
   createdAt: timestamp("created_at").defaultNow(),
 });
