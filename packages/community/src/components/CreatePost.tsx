@@ -317,7 +317,7 @@ export function CreatePost() {
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 pt-1">
+              <div className="flex flex-wrap justify-end gap-3 pt-1">
                 <Button
                   type="button"
                   variant="ghost"

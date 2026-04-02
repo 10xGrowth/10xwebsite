@@ -50,7 +50,7 @@ export function UserMenu({ className }: UserMenuProps) {
             )}
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56 z-[100]" align="end">
+        <DropdownMenuContent className="w-56 z-[100] bg-background border border-border shadow-xl" align="end">
           <DropdownMenuLabel className="font-normal border-b pb-2">
             <div className="flex flex-col space-y-1">
               <p className="text-sm font-medium leading-none">

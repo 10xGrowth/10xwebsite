@@ -21,6 +21,7 @@ export const appConfig: AppConfig = {
       title: "Community Feed",
       description: "Connect with changemakers, share your stories, ideas, and opportunities with the SevaPremi community.",
       allowCrossApp: false,
+      allowMultiImage: true,
       allowedPostTypes: ["story", "idea", "event", "problem", "solution", "circle_update", "learning"],
       composerTitle: "Share with the SevaPremi Community",
       composerPlaceholder: "Share a field update, opportunity, or cause you care about...",

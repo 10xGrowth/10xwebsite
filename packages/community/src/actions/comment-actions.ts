@@ -51,7 +51,7 @@ export async function deleteCommentAction(commentId: string) {
   }
 }
 
-export async function getUserCommentsAction(userId: string) {
+export async function getUserCommentsAction(userId: string, appId?: string) {
   try {
     const results = await db.select({
       post: posts,
@@ -61,7 +61,11 @@ export async function getUserCommentsAction(userId: string) {
       .from(comments)
       .innerJoin(posts, eq(comments.postId, posts.id))
       .innerJoin(globalProfiles, eq(posts.userId, globalProfiles.id))
-      .where(eq(comments.userId, userId))
+      .where(
+        appId 
+          ? and(eq(comments.userId, userId), eq(posts.appId, appId))
+          : eq(comments.userId, userId)
+      )
       .orderBy(desc(comments.createdAt));
 
     const commentResults = results as any[];

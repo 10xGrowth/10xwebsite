@@ -77,7 +77,8 @@ export function ActivityContent({ className }: { className?: string }) {
       </div>
 
       <Tabs defaultValue="posts" className="w-full">
-        <TabsList className="bg-muted/50 p-1 mb-8 rounded-2xl h-auto flex-wrap">
+        <div className="overflow-x-auto pb-4 -mx-6 px-6 md:mx-0 md:px-0 scrollbar-hide">
+          <TabsList className="bg-muted/50 p-1 mb-8 rounded-2xl h-auto flex-nowrap w-fit justify-start border border-border/50">
           <TabsTrigger value="posts" className="gap-2 px-6 py-2.5 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <FileText className="w-4 h-4" />
             Posts ({posts?.length ?? 0})
@@ -99,6 +100,7 @@ export function ActivityContent({ className }: { className?: string }) {
             Drafts ({draftedPosts?.length ?? 0})
           </TabsTrigger>
         </TabsList>
+      </div>
 
         {isLoading ? (
           <div className="flex items-center justify-center py-24">
