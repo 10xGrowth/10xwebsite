@@ -3,12 +3,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase, useAuth } from '@platform/auth';
 import { useAppConfig } from '@platform/config';
+import { mapCircle, type MappedCircle } from './use-circles';
+
+export interface MyCircle extends MappedCircle {
+  myRole: string;
+}
 
 export function useMyCircles() {
   const { user } = useAuth();
   const { slug } = useAppConfig();
 
-  return useQuery({
+  return useQuery<MyCircle[]>({
     queryKey: ['my-circles', slug, user?.id],
     enabled: !!user,
     queryFn: async () => {
@@ -37,9 +42,10 @@ export function useMyCircles() {
         .from('circles')
         .select(`
           *,
-          memberships:circle_memberships (id),
-          milestones:circle_milestones (id, status),
-          funds:circle_funds (target_amount, raised_amount)
+          creator:global_profiles!creator_id (full_name, avatar_url),
+          memberships:circle_memberships (id, user_id, role),
+          milestones:circle_milestones (id, title, status, sort_order),
+          funds:circle_funds (id, target_amount, raised_amount, currency, is_active)
         `)
         .in('id', circleIds)
         .eq('app_id', appData.id)
@@ -51,19 +57,8 @@ export function useMyCircles() {
       }
 
       return (data ?? []).map((row: any) => ({
-        id: row.id,
-        title: row.title,
-        description: row.description,
-        category: row.category,
-        status: row.status,
-        location: row.location,
-        memberCount: row.memberships?.length ?? 0,
+        ...mapCircle(row),
         myRole: roleMap[row.id] ?? 'member',
-        completedMilestones: (row.milestones ?? []).filter((m: any) => m.status === 'completed').length,
-        totalMilestones: row.milestones?.length ?? 0,
-        fund: row.funds?.[0]
-          ? { targetAmount: row.funds[0].target_amount, raisedAmount: row.funds[0].raised_amount }
-          : null,
       }));
     },
   });

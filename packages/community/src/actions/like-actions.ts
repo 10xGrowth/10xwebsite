@@ -1,10 +1,14 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { db, likes, posts, globalProfiles } from '@platform/db/server';
-import { eq, and, desc } from 'drizzle-orm';
+import { db, likes, posts, globalProfiles, comments } from '@platform/db/server';
+import { eq, and, desc, sql } from 'drizzle-orm';
 
-export async function toggleLikeAction(postId: string, userId: string) {
+export async function toggleLikeAction(
+  postId: string, 
+  userId: string, 
+  userData?: { fullName: string; email: string }
+) {
   try {
     const existing = await db.select()
       .from(likes)
@@ -14,6 +18,25 @@ export async function toggleLikeAction(postId: string, userId: string) {
     if (existing.length > 0) {
       await db.delete(likes).where(eq(likes.id, existing[0].id));
     } else {
+      // Ensure global profile exists (self-healing for missed syncs)
+      const profile = await db.select()
+        .from(globalProfiles)
+        .where(eq(globalProfiles.id, userId))
+        .limit(1);
+
+      if (profile.length === 0) {
+        if (!userData) {
+          throw new Error('User profile not found. Please complete your profile setup.');
+        }
+
+        // Auto-create minimal global profile to resolve foreign key constraint
+        await db.insert(globalProfiles).values({
+          id: userId,
+          fullName: userData.fullName,
+          email: userData.email,
+        });
+      }
+
       await db.insert(likes).values({ postId, userId });
     }
 
@@ -25,7 +48,7 @@ export async function toggleLikeAction(postId: string, userId: string) {
   }
 }
 
-export async function getUserLikedPostsAction(userId: string) {
+export async function getUserLikedPostsAction(userId: string, appId?: string) {
   try {
     const results = await db.select({
       post: posts,
@@ -34,14 +57,28 @@ export async function getUserLikedPostsAction(userId: string) {
       .from(likes)
       .innerJoin(posts, eq(likes.postId, posts.id))
       .innerJoin(globalProfiles, eq(posts.userId, globalProfiles.id))
-      .where(eq(likes.userId, userId))
+      .where(
+        appId 
+          ? and(eq(likes.userId, userId), eq(posts.appId, appId))
+          : eq(likes.userId, userId)
+      )
       .orderBy(desc(likes.createdAt));
 
     const likeResults = results as any[];
 
-    return {
-      success: true,
-      data: likeResults.map(r => ({
+    // Fetch counts for each post to ensure they are "genuine"
+    const data = await Promise.all(likeResults.map(async (r) => {
+      const [{ count: likesCount }] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(likes)
+        .where(eq(likes.postId, r.post.id));
+      
+      const [{ count: commentsCount }] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(comments)
+        .where(eq(comments.postId, r.post.id));
+
+      return {
         ...r.post,
         imageUrl: r.post.imageUrl,
         imageUrls: r.post.imageUrls,
@@ -49,9 +86,16 @@ export async function getUserLikedPostsAction(userId: string) {
           fullName: r.author.fullName,
           avatarUrl: r.author.avatarUrl,
         },
-        likes: [], // PostCard handles empty arrays
-        comments: [],
-      }))
+        likesCount: Number(likesCount),
+        commentsCount: Number(commentsCount),
+        likes: [{ user_id: userId }], // Populate with current user to show filled icon in activity section
+        comments: [], // Comments are handled separately in UI
+      };
+    }));
+
+    return {
+      success: true,
+      data
     };
   } catch (error) {
     console.error('Error fetching user liked posts:', error);

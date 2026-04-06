@@ -35,7 +35,7 @@ Home, Community, About (#what-is-sasarjan), Areas (#areas), Ecosystem (#ecosyste
 - `/initiatives/accident-free-auroville` — Full page
 - `/initiatives/child-friendly-village` — Full page
 - `/initiatives/collective-path-of-humanity` — Full page with book checkout
-- `/initiatives/[slug]` — Generic page for remaining initiatives (5 show "Coming Soon")
+- `/initiatives/[slug]` — Generic page for remaining initiatives (coming soon)
 
 ### Features
 - `/community` — Community feed
@@ -60,11 +60,13 @@ Home, Community, About (#what-is-sasarjan), Areas (#areas), Ecosystem (#ecosyste
 - `/login`, `/signup`, `/forgot-password`, `/reset-password`
 - `/profile`, `/myprofile`
 
-## API Routes (6+)
+## API Routes (8+)
 
 | Method | Route | Purpose |
 |--------|-------|---------|
 | POST | `/api/chat` | LLM chat (SaSarjan Guide) |
+| GET | `/api/chat/history` | Chat conversation history |
+| POST | `/api/contact` | Contact form submission |
 | POST | `/api/book-interest` | Book interest registration |
 | POST | `/api/admin/check` | Admin auth verification |
 | POST | `/api/admin/stats` | Admin statistics |
@@ -83,4 +85,4 @@ Home, Community, About (#what-is-sasarjan), Areas (#areas), Ecosystem (#ecosyste
 
 - Has **admin panel** with user management (superadmin bootstrap)
 - The `book_interest` table exists in Supabase but is NOT in the Drizzle schema (backlog item)
-- 6 of 8 initiative pages are "Coming Soon" (backlog item)
+- 3 of 8 initiative pages are fully built; remaining 5 show "Coming Soon"

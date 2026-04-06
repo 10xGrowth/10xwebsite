@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@platform/ui/components/button";
@@ -122,10 +123,12 @@ export default function PerformanceMarketing() {
                         Get a free audit of your current ad account and finding wasted spend.
                     </p>
                     <Button
-                        onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                        asChild
                         className="bg-[#E91E63] hover:bg-[#D81B60] h-14 px-10 text-lg rounded-full shadow-lg hover:shadow-xl transition-all"
                     >
-                        Get My Free Audit <ArrowUpRight className="ml-2" />
+                        <Link href="/#contact">
+                            Get My Free Audit <ArrowUpRight className="ml-2" />
+                        </Link>
                     </Button>
                 </div>
             </section>

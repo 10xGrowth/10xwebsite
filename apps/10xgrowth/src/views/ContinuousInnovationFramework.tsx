@@ -434,17 +434,21 @@ export default function ContinuousInnovationFramework() {
                             </p>
                             <div className="flex flex-col sm:flex-row gap-4 justify-center">
                                 <Button
-                                    onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                                    asChild
                                     className="bg-[hsl(var(--orange-action))] hover:bg-[hsl(var(--orange-action))/90] text-white h-12 px-8 rounded-full shadow-lg"
                                 >
-                                    Book a Strategic Conversation
+                                    <Link href="/#contact">
+                                        Book a Strategic Conversation
+                                    </Link>
                                 </Button>
                                 <Button
+                                    asChild
                                     variant="outline"
-                                    onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
                                     className="h-12 px-8 rounded-full"
                                 >
-                                    Discuss a Specific Challenge
+                                    <Link href="/#contact">
+                                        Discuss a Specific Challenge
+                                    </Link>
                                 </Button>
                             </div>
                         </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@platform/ui/components/avatar';
 import { Badge } from '@platform/ui/components/badge';
 import {
@@ -77,6 +77,12 @@ export function PostCard({ post }: PostCardProps) {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
 
+  // Sync state with props when data changes (e.g. from react-query cache update)
+  useEffect(() => {
+    setIsLiked(user ? post.likes?.some((l: any) => l.user_id === user.id) : false);
+    setOptimisticLikes(post.likesCount);
+  }, [post.likes, post.likesCount, user]);
+
   const typeConfig = getPostTypeConfig(post.postType);
 
   const handlePublishDraft = async () => {
@@ -101,10 +107,16 @@ export function PostCard({ post }: PostCardProps) {
     setIsLiked(newLiked);
     setOptimisticLikes((prev: number) => (newLiked ? prev + 1 : prev - 1));
 
-    const result = await toggleLikeAction(post.id, user.id);
+    const result = await toggleLikeAction(post.id, user.id, {
+      fullName: user.user_metadata?.full_name || 'Anonymous',
+      email: user.email || ''
+    });
     if (!result.success) {
       setIsLiked(!newLiked);
       setOptimisticLikes((prev: number) => (!newLiked ? prev + 1 : prev - 1));
+    } else {
+      queryClient.invalidateQueries({ queryKey: ['my-liked-posts', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['posts'] });
     }
   };
 

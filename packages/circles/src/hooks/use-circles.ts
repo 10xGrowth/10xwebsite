@@ -62,7 +62,7 @@ export function useCircles(filter: CircleFilter = {}) {
   });
 }
 
-function mapCircle(row: any) {
+export function mapCircle(row: any) {
   return {
     id: row.id,
     title: row.title,

@@ -22,7 +22,7 @@ export const appConfig: AppConfig = {
       title: "Community Feed",
       description: "Share stories, ideas, opportunities and insights with the 10xGrowth community.",
       allowCrossApp: false,
-      allowMultiImage: false,
+      allowMultiImage: true,
       allowedPostTypes: ["story", "idea", "knowledge", "job", "problem", "solution", "investment"],
       composerTitle: "Share with the 10xGrowth Community",
       composerPlaceholder: "What's on your mind? Share an idea, story, or opportunity...",

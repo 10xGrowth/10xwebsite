@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@platform/ui/components/button";
@@ -45,11 +46,16 @@ export default function InstagramBrandStory() {
                             I help founders and personal brands tell better stories on Instagram.
                             If you're looking for someone to manage your account or help you build a high-performance content strategy, let's talk.
                         </p>
-                        <div className="flex gap-4">
-                            <Button className="bg-[#E1306C] hover:bg-[#C13584] rounded-full h-12 px-8">
+                    <div className="flex gap-4">
+                        <Button
+                            asChild
+                            className="bg-[#E1306C] hover:bg-[#C13584] rounded-full h-12 px-8"
+                        >
+                            <Link href="/#contact">
                                 Contact Spandana
-                            </Button>
-                        </div>
+                            </Link>
+                        </Button>
+                    </div>
                     </div>
                     <div className="relative">
                         <div className="aspect-square rounded-2xl overflow-hidden shadow-2xl">
@@ -108,8 +114,13 @@ export default function InstagramBrandStory() {
                         Get a consultation and start building your Instagram presence today.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-6 justify-center">
-                        <Button className="bg-[#E1306C] hover:bg-[#C13584] h-16 px-10 rounded-full text-lg shadow-xl">
-                            Request a Consultation
+                        <Button
+                            asChild
+                            className="bg-[#E1306C] hover:bg-[#C13584] h-16 px-10 rounded-full text-lg shadow-xl"
+                        >
+                            <Link href="/#contact">
+                                Request a Consultation
+                            </Link>
                         </Button>
                     </div>
                 </div>
