@@ -110,28 +110,10 @@ export function CreatePost() {
       }
       const primaryImageUrl = imageUrls.length > 0 ? imageUrls[0] : null;
 
-      const { data: appData, error: appError } = await supabase
-        .from('apps')
-        .select('id')
-        .eq('slug', appConfig.slug)
-        .single();
-
-      if (appError || !appData) {
-        toast({ variant: 'destructive', title: 'Setup required', description: 'App not found in database. Run pnpm db:seed first.' });
-        return;
-      }
-
-      // Ensure global_profiles row exists (handles users created directly in Supabase Auth)
-      await supabase.from('global_profiles').upsert({
-        id: user.id,
-        full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Anonymous',
-        email: user.email!,
-      }, { onConflict: 'id', ignoreDuplicates: true });
-
-      // Convert string metadata to the correct shape, split tags if needed
+      // Convert string metadata to the correct shape
       const finalMetadata: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(metadata)) {
-        if (k === 'tags') {
+        if (k === 'tags' && typeof v === 'string') {
           finalMetadata[k] = v.split(',').map((t: string) => t.trim()).filter(Boolean);
         } else {
           finalMetadata[k] = v;
@@ -140,7 +122,7 @@ export function CreatePost() {
 
       const result = await createPostAction({
         userId: user.id,
-        appId: appData.id,
+        appSlug: appConfig.slug, // Pass slug to robustly resolve appId
         title: title || null,
         description,
         postType,
@@ -164,7 +146,11 @@ export function CreatePost() {
           description: submitTypeRef.current === 'draft' ? 'Your post was saved to drafts.' : 'Your post was shared with the community.' 
         });
       } else {
-        toast({ variant: 'destructive', title: 'Error', description: result.error || 'Failed to create post.' });
+        toast({ 
+          variant: 'destructive', 
+          title: 'Action Failed', 
+          description: result.error || 'Failed to create post.' 
+        });
       }
     } catch (err: any) {
       console.error(err);
