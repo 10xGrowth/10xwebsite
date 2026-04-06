@@ -1,180 +1,128 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@platform/ui/components/card";
-import { Label } from "@platform/ui/components/label";
-import { Switch } from "@platform/ui/components/switch";
 import { Button } from "@platform/ui/components/button";
 import { useToast } from "@platform/ui";
-import { useAuth, supabase } from "@platform/auth";
-import { useAppConfig } from "@platform/config";
-import { useEffect } from "react";
+import { Bell, ShieldCheck, BellOff, Loader2 } from "lucide-react";
 
 export function NotificationsSection() {
   const { toast } = useToast();
-  const { user } = useAuth();
-  const appConfig = useAppConfig();
-
-  const [notifications, setNotifications] = useState({
-    likes: true,
-    comments: true,
-    messages: true,
-    mentions: true,
-    channelEmail: true,
-    channelInApp: true,
-  });
+  const [permission, setPermission] = useState<NotificationPermission>("default");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const loadSettings = async () => {
-      if (!user) return;
-      
-      const { data: appData } = await supabase.from('apps').select('id').eq('slug', appConfig.slug).single();
-      if (!appData) return;
-      
-      const { data: userProfile } = await supabase
-        .from('user_profiles')
-        .select('metadata')
-        .eq('user_id', user.id)
-        .eq('app_id', appData.id)
-        .single();
-        
-      if (userProfile?.metadata?.notifications) {
-        setNotifications((prev) => ({ ...prev, ...userProfile.metadata.notifications }));
-      }
-    };
-    loadSettings();
-  }, [user, appConfig.slug]);
+    if (typeof window !== "undefined" && "Notification" in window) {
+      setPermission(Notification.permission);
+    }
+  }, []);
 
-  const handleToggle = (key: keyof typeof notifications) => {
-    setNotifications((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
-
-  const handleSave = async () => {
-    if (!user) return;
-    try {
-      const { data: appData } = await supabase.from('apps').select('id').eq('slug', appConfig.slug).single();
-      if (!appData) throw new Error("App not found");
-      
-      const { data: currentProfile } = await supabase
-        .from('user_profiles')
-        .select('metadata')
-        .eq('user_id', user.id)
-        .eq('app_id', appData.id)
-        .single();
-        
-      const existingMetadata = currentProfile?.metadata || {};
-      const newMetadata = { ...existingMetadata, notifications };
-      
-      const { error } = await supabase
-        .from('user_profiles')
-        .update({ metadata: newMetadata })
-        .eq('user_id', user.id)
-        .eq('app_id', appData.id);
-        
-      if (error) throw error;
-      
+  const requestPermission = async () => {
+    if (!("Notification" in window)) {
       toast({
-        title: "Settings saved",
-        description: "Your notification preferences have been updated.",
+        variant: "destructive",
+        title: "Not Supported",
+        description: "This browser does not support desktop notifications.",
       });
-    } catch (err: any) {
-      toast({ variant: "destructive", title: "Error", description: err.message });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const result = await Notification.requestPermission();
+      setPermission(result);
+      if (result === "granted") {
+        toast({
+          title: "Permission Granted",
+          description: "You will now receive desktop notifications.",
+        });
+      } else if (result === "denied") {
+        toast({
+          variant: "destructive",
+          title: "Permission Denied",
+          description: "You have blocked notifications. Please enable them in your browser settings.",
+        });
+      }
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to request notification permission.",
+      });
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Activity Notifications</CardTitle>
-          <CardDescription>Choose what interactions you want to be notified about.</CardDescription>
+      <Card className="border-none shadow-none bg-transparent">
+        <CardHeader className="px-0 pt-0">
+          <CardTitle className="text-2xl">Browser Notifications</CardTitle>
+          <CardDescription>
+            Enable desktop notifications to stay updated even when you're not looking at the app.
+          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between space-x-2">
-              <div className="flex flex-col space-y-1">
-                <Label htmlFor="notify-likes">Likes</Label>
-                <span className="text-sm text-muted-foreground">Get notified when someone likes your post.</span>
+        <CardContent className="px-0">
+          <div className="bg-muted/50 rounded-3xl p-8 border border-border">
+            <div className="flex flex-col items-center text-center space-y-4 max-w-md mx-auto">
+              <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-2">
+                {permission === "granted" ? (
+                  <ShieldCheck size={40} />
+                ) : permission === "denied" ? (
+                  <BellOff size={40} />
+                ) : (
+                  <Bell size={40} />
+                )}
               </div>
-              <Switch 
-                id="notify-likes" 
-                checked={notifications.likes} 
-                onCheckedChange={() => handleToggle('likes')}
-              />
-            </div>
-            
-            <div className="flex items-center justify-between space-x-2">
-              <div className="flex flex-col space-y-1">
-                <Label htmlFor="notify-comments">Comments</Label>
-                <span className="text-sm text-muted-foreground">Get notified when someone comments on your post.</span>
-              </div>
-              <Switch 
-                id="notify-comments" 
-                checked={notifications.comments} 
-                onCheckedChange={() => handleToggle('comments')}
-              />
-            </div>
-            
-            <div className="flex items-center justify-between space-x-2">
-              <div className="flex flex-col space-y-1">
-                <Label htmlFor="notify-messages">Messages</Label>
-                <span className="text-sm text-muted-foreground">Get notified when you receive a message.</span>
-              </div>
-              <Switch 
-                id="notify-messages" 
-                checked={notifications.messages} 
-                onCheckedChange={() => handleToggle('messages')}
-              />
-            </div>
+              
+              <h3 className="text-xl font-bold">
+                {permission === "granted" 
+                  ? "Notifications Enabled" 
+                  : permission === "denied" 
+                  ? "Notifications Blocked" 
+                  : "Stay Connected"}
+              </h3>
+              
+              <p className="text-muted-foreground">
+                {permission === "granted"
+                  ? "You have already granted permission for desktop notifications. You'll receive alerts for important activities."
+                  : permission === "denied"
+                  ? "You've denied notification access. To receive updates, you'll need to reset permissions in your browser's site settings."
+                  : "Get real-time updates about likes, comments, and messages delivered straight to your desktop."}
+              </p>
 
-            <div className="flex items-center justify-between space-x-2">
-              <div className="flex flex-col space-y-1">
-                <Label htmlFor="notify-mentions">Mentions</Label>
-                <span className="text-sm text-muted-foreground">Get notified when you are mentioned.</span>
-              </div>
-              <Switch 
-                id="notify-mentions" 
-                checked={notifications.mentions} 
-                onCheckedChange={() => handleToggle('mentions')}
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+              {permission === "default" && (
+                <Button 
+                  size="lg" 
+                  className="rounded-xl px-8 h-12 text-base font-semibold transition-all hover:scale-105 active:scale-95"
+                  onClick={requestPermission}
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  ) : (
+                    <Bell className="mr-2 h-5 w-5" />
+                  )}
+                  Enable Desktop Notifications
+                </Button>
+              )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Notification Channels</CardTitle>
-          <CardDescription>Manage how you receive your notifications.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between space-x-2">
-            <div className="flex flex-col space-y-1">
-              <Label htmlFor="channel-email">Email Notifications</Label>
-              <span className="text-sm text-muted-foreground">Receive a daily summary of notifications via email.</span>
-            </div>
-            <Switch 
-              id="channel-email" 
-              checked={notifications.channelEmail} 
-              onCheckedChange={() => handleToggle('channelEmail')}
-            />
-          </div>
-          
-          <div className="flex items-center justify-between space-x-2">
-            <div className="flex flex-col space-y-1">
-              <Label htmlFor="channel-inapp">In-App Notifications</Label>
-              <span className="text-sm text-muted-foreground">Receive real-time notifications within the app.</span>
-            </div>
-            <Switch 
-              id="channel-inapp" 
-              checked={notifications.channelInApp} 
-              onCheckedChange={() => handleToggle('channelInApp')}
-            />
-          </div>
+              {permission === "granted" && (
+                <div className="flex items-center gap-2 text-green-600 font-medium bg-green-50 px-4 py-2 rounded-full border border-green-100">
+                  <ShieldCheck size={18} />
+                  Active on this browser
+                </div>
+              )}
 
-          <div className="pt-2">
-            <Button onClick={handleSave}>Save Changes</Button>
+              {permission === "denied" && (
+                <div className="text-sm p-4 bg-destructive/10 border border-destructive/20 rounded-2xl text-destructive-foreground font-medium">
+                  Please click the lock icon in your browser address bar to reset notification permissions.
+                </div>
+              )}
+            </div>
           </div>
         </CardContent>
       </Card>
     </div>
   );
 }
+

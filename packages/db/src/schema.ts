@@ -436,7 +436,7 @@ export const notificationTypeEnum = z.enum(["new_response", "response_confirmed"
 export const insertPostResponseSchema = createInsertSchema(postResponses).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertPostJourneySchema = createInsertSchema(postJourneys).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertJourneyUpdateSchema = createInsertSchema(journeyUpdates).omit({ id: true, createdAt: true });
-export const insertNotificationSchema = createInsertSchema(notifications).omit({ id: true, createdAt: true });
+
 
 export const circleCategoryEnum = z.enum([
   "environment", "education", "health", "sanitation", "womens_empowerment", "rural_development",
@@ -516,12 +516,12 @@ export type InsertWalletTransaction = z.infer<typeof insertWalletTransactionSche
 export type PostResponse = typeof postResponses.$inferSelect;
 export type PostJourney = typeof postJourneys.$inferSelect;
 export type JourneyUpdate = typeof journeyUpdates.$inferSelect;
-export type Notification = typeof notifications.$inferSelect;
+
 
 export type InsertPostResponse = z.infer<typeof insertPostResponseSchema>;
 export type InsertPostJourney = z.infer<typeof insertPostJourneySchema>;
 export type InsertJourneyUpdate = z.infer<typeof insertJourneyUpdateSchema>;
-export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+
 
 // ── Relations ──
 import { relations } from "drizzle-orm";
