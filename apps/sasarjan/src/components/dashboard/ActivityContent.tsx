@@ -14,8 +14,8 @@ import {
   SelectValue,
 } from "@platform/ui/components/select";
 import { Loader2, FileText, Heart, MessageSquare, Bookmark, Clock, ArrowUpDown, Save } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
+import { TimeAgo } from "@platform/ui";
 
 export function ActivityContent() {
   const { data: posts, isLoading: loadingPosts } = useMyPosts();
@@ -131,7 +131,7 @@ export function ActivityContent() {
                         <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/20" />
                         <div className="flex justify-between mb-1.5 font-medium text-[10px] uppercase tracking-wider text-primary">
                           <span>Your Comment</span>
-                          <span>{formatDistanceToNow(new Date(post.userComment.createdAt), { addSuffix: true })}</span>
+                          <span><TimeAgo date={post.userComment.createdAt} /></span>
                         </div>
                         <p className="italic underline-offset-2">&ldquo;{post.userComment.text}&rdquo;</p>
                       </div>

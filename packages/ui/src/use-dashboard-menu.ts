@@ -11,10 +11,12 @@ export function useDashboardMenu() {
     ...(slug === 'sasarjan' || slug === '10xgrowth' || slug === 'sevapremi' ? [
       { name: 'My Activity', href: '/dashboard/activity', icon: Clock },
     ] : []),
-    ...(slug === 'sasarjan' ? [
+    ...(slug === 'sasarjan' || slug === '10xgrowth' ? [
       { name: 'My Posts', href: '/dashboard/my-posts', icon: FileText },
-      { name: 'My Journeys', href: '/dashboard/my-journeys', icon: Route },
-      { name: 'Bookmarks', href: '/dashboard/bookmarks', icon: Bookmark },
+    ] : []),
+    ...(slug === 'sasarjan' ? [
+      // { name: 'My Journeys', href: '/dashboard/my-journeys', icon: Route },
+      // { name: 'Bookmarks', href: '/dashboard/bookmarks', icon: Bookmark },
     ] : []),
     { name: 'Profile', href: '/myprofile', icon: UserCircle },
     { name: 'Billing', href: '/dashboard/billing', icon: CreditCard },

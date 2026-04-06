@@ -19,6 +19,7 @@ import { ShareButton } from './ShareButton';
 import { ResponseFormDialog } from './ResponseFormDialog';
 import { ResponsesList } from './ResponsesList';
 import { JourneyTimeline } from './JourneyTimeline';
+import { useAppConfig } from '@platform/config';
 import type { PostType } from '@platform/db';
 
 interface PostDetailProps {
@@ -29,6 +30,7 @@ interface PostDetailProps {
 export function PostDetail({ postId, onBack }: PostDetailProps) {
   const { data: post, isLoading } = usePostDetail(postId);
   const { user } = useAuth();
+  const appConfig = useAppConfig();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [responseDialogOpen, setResponseDialogOpen] = useState(false);
@@ -241,8 +243,8 @@ export function PostDetail({ postId, onBack }: PostDetailProps) {
         </div>
       )}
 
-      {/* Journey timeline — visible when post is a journey */}
-      {post.isJourney && (
+      {/* Journey timeline — visible when post is a journey (not for SaSarjan) */}
+      {post.isJourney && appConfig.slug !== 'sasarjan' && (
         <div className="rounded-2xl border border-border bg-card p-5">
           <JourneyTimeline postId={post.id} isOwner={isCreator} />
         </div>
