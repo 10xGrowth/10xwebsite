@@ -201,7 +201,8 @@ export function MyPostsContent() {
                       <Users className="h-3 w-3" /> {post.responsesCount}
                     </span>
                   )}
-                  {!post.isJourney && (
+                  {/* Journey functionality removed for SaSarjan as per user request */}
+                  {/* {!post.isJourney && (
                     <button
                       onClick={() => handleConvertToJourney(post.id, post.userId)}
                       disabled={convertingId === post.id}
@@ -214,7 +215,7 @@ export function MyPostsContent() {
                     <Link href="/dashboard/my-journeys" className="flex items-center gap-1 text-xs text-green-600 hover:underline">
                       <Route className="h-3 w-3" /> Journey
                     </Link>
-                  )}
+                  )} */}
                   <Link href={`/community/${post.id}`} className="flex items-center gap-1 text-xs text-primary hover:underline ml-auto">
                     <ExternalLink className="h-3 w-3" /> View details
                   </Link>
