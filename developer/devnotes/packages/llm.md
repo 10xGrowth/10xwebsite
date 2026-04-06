@@ -41,7 +41,7 @@ Full-page chat wrapper that renders ChatWidget in a centered layout.
 
 Options: `{ userName?, aiProvider?, aiApiKey? }`
 
-## Server: Route Handler Factory
+## Server: Route Handler Factories
 
 ```typescript
 // In apps/<app>/src/app/api/chat/route.ts:
@@ -50,13 +50,20 @@ import { createChatRouteHandler } from "@platform/llm/server";
 export const POST = createChatRouteHandler({
   systemPrompt: "You are the 10xGrowth AI Advisor..."
 });
+
+// In apps/<app>/src/app/api/chat/history/route.ts:
+import { createHistoryRouteHandler } from "@platform/llm/server";
+
+export const GET = createHistoryRouteHandler();
 ```
 
-The factory:
+`createChatRouteHandler`:
 1. Validates provider and API key
 2. Selects the correct model for the provider
 3. Personalizes system prompt with user name
 4. Returns cleaned markdown response
+
+`createHistoryRouteHandler`: Returns the saved conversation history for the current user from the database.
 
 ## Types
 
