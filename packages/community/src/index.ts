@@ -39,3 +39,10 @@ export { useMyJourneys, useJourneyDetail } from './hooks/use-journeys';
 export { getAllowedPostTypes, canCreatePostType } from './lib/permissions';
 export { getPostTypeConfig, getResponseConfig, POST_TYPE_CONFIGS } from './lib/post-types';
 export type { PostTypeConfig, ResponseConfig } from './lib/post-types';
+
+// Actions
+export { 
+  getUnreadNotificationsCountAction, 
+  getNotificationsAction, 
+  markNotificationsAsReadAction 
+} from './actions/notification-actions';

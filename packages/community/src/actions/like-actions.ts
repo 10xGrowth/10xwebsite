@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { db, likes, posts, globalProfiles, comments } from '@platform/db/server';
+import { db, likes, posts, globalProfiles, comments, apps, notifications } from '@platform/db/server';
 import { eq, and, desc, sql } from 'drizzle-orm';
 
 export async function toggleLikeAction(
@@ -38,6 +38,35 @@ export async function toggleLikeAction(
       }
 
       await db.insert(likes).values({ postId, userId });
+
+      // Trigger notification for SaSarjan ONLY
+      const postWithApp = await db.select({
+        postUserId: posts.userId,
+        appSlug: apps.slug,
+        appId: apps.id,
+      })
+      .from(posts)
+      .innerJoin(apps, eq(posts.appId, apps.id))
+      .where(eq(posts.id, postId))
+      .limit(1);
+
+      if (postWithApp.length > 0) {
+        const { postUserId, appSlug, appId } = postWithApp[0];
+        
+        // Check if it's SaSarjan and not a self-like
+        if (appSlug === 'sasarjan' && postUserId !== userId) {
+          const likerName = profile.length > 0 ? profile[0].fullName : (userData?.fullName ?? 'Someone');
+          
+          await db.insert(notifications).values({
+            userId: postUserId,
+            appId: appId,
+            type: "like",
+            title: "New Like",
+            body: `${likerName} liked your post.`,
+            link: `/community`,
+          });
+        }
+      }
     }
 
     revalidatePath('/community');

@@ -6,6 +6,8 @@ import { useAuth, useUserProfiles } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
 import { useDashboardMenu } from "@platform/ui";
 import { MyJourneysContent } from "@/components/dashboard/MyJourneysContent";
+import { NotificationBell } from "@platform/community";
+
 
 export default function MyJourneysWrapper() {
   const router = useRouter();
@@ -30,6 +32,8 @@ export default function MyJourneysWrapper() {
     <DashboardLayout
       menuItems={menuItems}
       activeProfileTitle={activeProfile?.title ?? "My Dashboard"}
+    
+      headerActions={<NotificationBell />}
     >
       <MyJourneysContent />
     </DashboardLayout>

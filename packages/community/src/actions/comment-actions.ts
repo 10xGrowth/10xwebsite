@@ -2,8 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { db, CreditManager } from '@platform/db/server';
-import { comments, posts, globalProfiles } from '@platform/db';
-import { eq, desc, sql } from 'drizzle-orm';
+import { comments, posts, globalProfiles, apps, notifications } from '@platform/db';
+import { eq, desc, sql, and } from 'drizzle-orm';
 import type { InsertComment } from '@platform/db';
 
 export async function addCommentAction(commentData: InsertComment) {
@@ -20,6 +20,40 @@ export async function addCommentAction(commentData: InsertComment) {
     await db.update(posts)
       .set({ commentsCount: sql`${posts.commentsCount} + 1` })
       .where(eq(posts.id, commentData.postId));
+
+    // Trigger notification for SaSarjan ONLY
+    const postWithApp = await db.select({
+      postUserId: posts.userId,
+      appSlug: apps.slug,
+      appId: apps.id,
+    })
+    .from(posts)
+    .innerJoin(apps, eq(posts.appId, apps.id))
+    .where(eq(posts.id, commentData.postId))
+    .limit(1);
+
+    if (postWithApp.length > 0) {
+      const { postUserId, appSlug, appId } = postWithApp[0];
+      
+      // Check if it's SaSarjan and not a self-comment
+      if (appSlug === 'sasarjan' && postUserId !== commentData.userId) {
+        const profile = await db.select({ fullName: globalProfiles.fullName })
+          .from(globalProfiles)
+          .where(eq(globalProfiles.id, commentData.userId))
+          .limit(1);
+          
+        const commenterName = profile.length > 0 ? profile[0].fullName : 'Someone';
+        
+        await db.insert(notifications).values({
+          userId: postUserId,
+          appId: appId,
+          type: "comment",
+          title: "New Comment",
+          body: `${commenterName} commented on your post.`,
+          link: `/community`,
+        });
+      }
+    }
 
     revalidatePath('/community');
     return { success: true };

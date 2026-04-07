@@ -2,6 +2,7 @@
 
 import { User, ChevronDown } from "lucide-react";
 import { cn } from "../../index";
+import { useAppConfig } from "@platform/config";
 
 interface DashboardHeaderProps {
   className?: string;
@@ -9,6 +10,7 @@ interface DashboardHeaderProps {
   description?: string;
   showProfile?: boolean;
   profileSwitcher?: React.ReactNode;
+  headerActions?: React.ReactNode;
 }
 
 export function DashboardHeader({
@@ -17,15 +19,21 @@ export function DashboardHeader({
   description = "Manage your profiles, track progress, and configure settings.",
   showProfile = true,
   profileSwitcher,
+  headerActions,
 }: DashboardHeaderProps) {
+  const config = useAppConfig();
+
   return (
-    <header className={cn("bg-card/80 backdrop-blur-md border-b border-border py-5 px-6 flex items-center justify-between", className)}>
+    <header className={cn("relative z-[100] bg-card/80 backdrop-blur-md border-b border-border py-5 px-6 flex items-center justify-between", className)}>
       <div>
         <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
         <p className="text-sm text-muted-foreground mt-1">{description}</p>
       </div>
 
-      {showProfile && (
+      <div className="flex items-center gap-4">
+        {headerActions}
+        
+        {showProfile && (
         profileSwitcher ? profileSwitcher : (
           <div className="flex items-center gap-4 bg-muted/50 px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors cursor-pointer group">
             <div className="p-2 bg-primary/10 rounded-lg text-primary">
@@ -41,6 +49,7 @@ export function DashboardHeader({
           </div>
         )
       )}
+      </div>
     </header>
   );
 }
