@@ -31,7 +31,7 @@ Each feature has an `enabled` boolean + type-specific config:
 
 | Feature | Config Type | Key Fields |
 |---------|------------|------------|
-| `community` | `CommunityFeatureConfig` | route, allowedPostTypes, allowCrossApp, composerTitle, composerPlaceholder |
+| `community` | `CommunityFeatureConfig` | route, allowedPostTypes, allowCrossApp, allowMultiImage, composerTitle, composerPlaceholder |
 | `circles` | `CirclesFeatureConfig` | route, allowedCategories |
 | `chat` | `ChatFeatureConfig` | route |
 | `stories` | `StoriesFeatureConfig` | route |

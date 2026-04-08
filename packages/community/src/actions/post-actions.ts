@@ -1,17 +1,48 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { db, posts, CreditManager } from '@platform/db/server';
+import { db, posts, CreditManager, globalProfiles, apps as appsTable } from '@platform/db/server';
 import { eq } from 'drizzle-orm';
 import type { InsertPost, UpdatePost } from '@platform/db';
 
-export async function createPostAction(postData: InsertPost) {
+export async function createPostAction(postData: InsertPost & { appSlug?: string }) {
   try {
-    // 1. Enforce billing/limits
-    const billing = await CreditManager.performAction(postData.userId, 'CREATE_POST');
+    let { appId, userId, appSlug } = postData;
+
+    // 1. Resolve appId if missing (robustness)
+    if (!appId && appSlug) {
+      const app = await db.query.apps.findFirst({
+        where: eq(appsTable.slug, appSlug),
+      });
+      if (app) appId = app.id;
+    }
+
+    if (!appId) return { success: false, error: 'App context not found.' };
+
+    // 2. Ensure user exists in global_profiles (handles sync issues)
+    const profile = await db.query.globalProfiles.findFirst({
+      where: eq(globalProfiles.id, userId),
+    });
+
+    if (!profile) {
+      // If profile is missing, we could try to create a stub, 
+      // but usually the client should have synced it.
+      // However, to be safe, we'll return a clearer error.
+      return { success: false, error: 'User profile not found. Please try logging out and in again.' };
+    }
+
+    // 3. Enforce billing/limits
+    const billing = await CreditManager.performAction(userId, 'CREATE_POST');
     if (!billing.success) return { success: false, error: billing.reason };
 
-    const [post] = await db.insert(posts).values(postData).returning();
+    // 4. Create the post
+    // Remove appSlug from postData before passing to Drizzle
+    const { appSlug: _, ...rawPostData } = postData;
+    const [post] = await db.insert(posts).values({
+      ...rawPostData,
+      appId, // Use the resolved appId
+    }).returning();
+
     revalidatePath('/community');
     return { success: true, data: post };
 

@@ -12,13 +12,12 @@ export class CreditManager {
    * Checks if a user can perform a specific action based on their plan limits and credit balance.
    */
   static async canPerformAction(userId: string, action: ActionType) {
-    const wallet = await db.query.wallets.findFirst({
+    let wallet = await db.query.wallets.findFirst({
       where: eq(schema.wallets.userId, userId),
     });
 
-    if (!wallet) return { allowed: false, reason: "Wallet not found", cost: 0 };
-
-    const planKey = (wallet.plan as keyof typeof SUBSCRIPTION_PLANS) || 'free';
+    // If no wallet, assume default 'free' plan for the check
+    const planKey = (wallet?.plan as keyof typeof SUBSCRIPTION_PLANS) || 'free';
     const plan = SUBSCRIPTION_PLANS[planKey];
     
     // 0. Special Case: Investor on Free Plan
@@ -106,11 +105,33 @@ export class CreditManager {
     const check = await this.canPerformAction(userId, action);
     if (!check.allowed) return { success: false, reason: check.reason };
 
-    const wallet = await db.query.wallets.findFirst({
+    let wallet = await db.query.wallets.findFirst({
       where: eq(schema.wallets.userId, userId),
     });
 
-    if (!wallet) return { success: false, reason: "Wallet not found" };
+    // If no wallet, create one with default initial credits
+    if (!wallet) {
+      try {
+        const rules = getBillingRules();
+        const [newWallet] = await db.insert(schema.wallets).values({
+          userId,
+          balance: rules.initialCredits,
+          plan: "free",
+        }).returning();
+        
+        await db.insert(schema.walletTransactions).values({
+          walletId: newWallet.id,
+          amount: rules.initialCredits,
+          type: "bonus",
+          description: "Welcome credits (Auto-created)",
+        });
+        
+        wallet = newWallet;
+      } catch (error) {
+        console.error("Failed to auto-create wallet:", error);
+        return { success: false, reason: "Wallet setup failed" };
+      }
+    }
 
     if (check.cost > 0 && wallet.balance < check.cost) {
       return { success: false, reason: "Insufficient credits" };

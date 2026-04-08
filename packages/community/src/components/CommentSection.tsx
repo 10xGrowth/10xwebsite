@@ -6,7 +6,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { addCommentAction } from '../actions/comment-actions';
 import { useAuth } from '@platform/auth';
 import { useRouter } from 'next/navigation';
-import { useQueryClient } from '@platform/ui';
+import { useQueryClient, TimeAgo } from '@platform/ui';
 
 
 interface Comment {
@@ -133,9 +133,7 @@ export function CommentSection({ postId, comments: initialComments }: CommentSec
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-bold text-foreground">{comment.user.fullName}</span>
                   <span className="text-[10px] text-muted-foreground">
-                    {comment.createdAt
-                      ? formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })
-                      : 'Just now'}
+                    <TimeAgo date={comment.createdAt} />
                   </span>
                 </div>
                 <p className="text-xs text-foreground/80 leading-relaxed">{comment.commentText}</p>

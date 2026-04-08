@@ -69,7 +69,9 @@
       "Bash(cat /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/developer/releases/*.md)",
       "Bash(find . -type f \\\\\\(-name *.md -o -name *PROGRESS* -o -name *CHANGELOG* -o -name *RELEASE* \\\\\\))",
       "Bash(npx dotenv-cli:*)",
-      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/.claude -maxdepth 2 -type f \\\\\\(-name *.json -o -name *.md \\\\\\))"
+      "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/.claude -maxdepth 2 -type f \\\\\\(-name *.json -o -name *.md \\\\\\))",
+      "Bash(git push:*)",
+      "Bash(git commit:*)"
     ]
   },
   "hooks": {

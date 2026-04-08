@@ -1,7 +1,7 @@
 'use client';
 
 import { useAppConfig } from "@platform/config";
-import { LayoutDashboard, UserCircle, CreditCard, Settings, FileText, Bookmark, Clock, Route } from "lucide-react";
+import { LayoutDashboard, UserCircle, CreditCard, Settings, FileText, Bookmark, Clock, Route, Bell } from "lucide-react";
 
 export function useDashboardMenu() {
   const { slug } = useAppConfig();
@@ -15,8 +15,7 @@ export function useDashboardMenu() {
       { name: 'My Posts', href: '/dashboard/my-posts', icon: FileText },
     ] : []),
     ...(slug === 'sasarjan' ? [
-      { name: 'My Journeys', href: '/dashboard/my-journeys', icon: Route },
-      { name: 'Bookmarks', href: '/dashboard/bookmarks', icon: Bookmark },
+      { name: 'Notifications', href: '/dashboard/notifications', icon: Bell },
     ] : []),
     { name: 'Profile', href: '/myprofile', icon: UserCircle },
     { name: 'Billing', href: '/dashboard/billing', icon: CreditCard },

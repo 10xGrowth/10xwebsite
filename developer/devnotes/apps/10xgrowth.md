@@ -44,12 +44,13 @@ Home, Services (#services), Process (#process), Why Us (#why-us), Team (#team), 
 - `/vertical/Higher-Education` — Higher education growth solutions
 
 ### Team Pages
-- `/Happy-Ajay`, `/Ajay-offerings`, `/Happy-Ajay-Growth-Systems`
+- `/Happy-Ajay`, `/ajay-offerings`, `/Happy-Ajay-Growth-Systems`
 - `/David-Wittenberg`, `/david-offerings`, `/David-Innovation-Strategy-Leadership`, `/David-Workshop`
 - `/Karan-Grover`, `/karan-offerings`, `/Karan-Zoho-Whatsapp`
 
 ### Features
 - `/community` — Community feed
+- `/community/[id]` — Post detail with responses and comments
 - `/chat` — AI Advisor chat
 - `/jobs`, `/problems`, `/solutions` — Directory pages
 
@@ -57,18 +58,25 @@ Home, Services (#services), Process (#process), Why Us (#why-us), Team (#team), 
 - `/dashboard` — Main dashboard
 - `/dashboard/settings` — User settings
 - `/dashboard/billing` — Billing and subscription management
+- `/dashboard/activity` — My activity (posts, comments, likes)
+- `/dashboard/bookmarks` — Bookmarked posts
+- `/dashboard/my-posts` — User's own posts
 
 ### Auth
 - `/login`, `/signup`, `/forgot-password`, `/reset-password`
 - `/profile`, `/myprofile`
 
-## API Routes (3)
+## API Routes (7)
 
 | Method | Route | Purpose |
 |--------|-------|---------|
 | POST | `/api/chat` | LLM chat (10xGrowth AI Advisor) |
+| GET | `/api/chat/history` | Chat conversation history |
 | POST | `/api/contact` | Contact form submission |
 | POST | `/api/newsletter` | Newsletter signup |
+| GET/POST | `/api/billing/action` | Billing action handling |
+| POST | `/api/billing/refill` | Credits refill |
+| POST | `/api/billing/upgrade` | Plan upgrade |
 
 ## Key Components
 
