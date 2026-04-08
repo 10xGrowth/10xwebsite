@@ -2,14 +2,13 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, useUserProfiles } from "@platform/auth";
+import { useAuth, ProfileSwitcher, useUserProfiles } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
 import { useDashboardMenu } from "@platform/ui";
-import { MyJourneysContent } from "@/components/dashboard/MyJourneysContent";
+import { NotificationsContent } from "@/components/dashboard/NotificationsContent";
 import { NotificationBell } from "@platform/community";
 
-
-export default function MyJourneysWrapper() {
+export default function NotificationsWrapper() {
   const router = useRouter();
   const { user, loading } = useAuth();
   const { profiles } = useUserProfiles();
@@ -32,10 +31,11 @@ export default function MyJourneysWrapper() {
     <DashboardLayout
       menuItems={menuItems}
       activeProfileTitle={activeProfile?.title ?? "My Dashboard"}
-    
+      headerDescription="Stay updated with the latest activity and responses."
+      profileSwitcher={<ProfileSwitcher />}
       headerActions={<NotificationBell />}
     >
-      <MyJourneysContent />
+      <NotificationsContent className="flex-1" />
     </DashboardLayout>
   );
 }

@@ -264,7 +264,7 @@ function ChatWidgetContent({
 
       <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-3 min-h-0 bg-background text-foreground">
         {showSettings && user ? (
-          <>
+          <div className="flex flex-col">
             <form onSubmit={saveSettings} className="space-y-4 p-1">
               <h3 className="text-sm font-bold">Settings</h3>
               <select value={tempProvider} onChange={e => setTempProvider(e.target.value)} className="w-full text-xs p-2 rounded border bg-background">
@@ -297,7 +297,7 @@ function ChatWidgetContent({
                 )}
               </div>
             )}
-          </>
+          </div>
         ) : (
           <>
             <div className="bg-muted/50 p-4 rounded-2xl rounded-tl-none text-sm leading-relaxed border border-border/50 text-foreground/90 max-w-[90%]" style={{ fontSize: '13px' }}>
