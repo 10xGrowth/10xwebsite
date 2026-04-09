@@ -42,10 +42,10 @@ const Navbar = () => {
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-out
           ${shouldShowSolid
             ? 'py-3 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm'
-            : 'py-5 bg-white/60 backdrop-blur-md'}
+            : 'py-5 bg-white/70 backdrop-blur-md'}
         `}
       >
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+        <div className="w-full px-4 sm:px-8 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
             <span className="text-xl font-bold font-serif text-seva-charcoal tracking-tight group-hover:text-leaf-blue transition-colors">
               {name}

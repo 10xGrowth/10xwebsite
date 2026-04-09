@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     url: "https://10xgrowth.com/Karan-Grover",
     type: "profile",
-    title: "Karan Grover | Zoho & WhatsApp Expert | 10xGrowth",
+    title: "Karan Grover | Zoho & WhatsApp Expert",
     description:
       "Full-range Zoho implementation and WhatsApp Business API automation for scaling businesses. CRM, Zoho One, and customer engagement systems.",
     images: [
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Karan Grover | Zoho & WhatsApp Expert | 10xGrowth",
+    title: "Karan Grover | Zoho & WhatsApp Expert",
     description:
       "Full-range Zoho implementation and WhatsApp Business API automation for scaling businesses.",
     images: [karanImage.src],

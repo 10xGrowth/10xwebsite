@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { useQueryClient } from '@platform/ui';
-import { useMyPosts } from '@platform/community';
+import { useMyPosts, EditPostDialog } from '@platform/community';
 import { getPostTypeConfig, POST_TYPE_CONFIGS } from '@platform/community';
 import { useToast } from '@platform/ui';
 import { deletePostAction } from '@platform/community/server';
 import { formatDistanceToNow } from 'date-fns';
-import { Trash2, ThumbsUp, MessageSquare, PenSquare, ExternalLink } from 'lucide-react';
+import { Trash2, ThumbsUp, MessageSquare, PenSquare, Pencil, ExternalLink } from 'lucide-react';
 import { Button } from '@platform/ui/components/button';
 import { Badge } from '@platform/ui/components/badge';
 import {
@@ -26,6 +26,8 @@ export function MyPostsContent() {
   const [selectedType, setSelectedType] = useState<PostType | 'all'>('all');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [editingPost, setEditingPost] = useState<any>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   const { data: posts, isLoading } = useMyPosts({
     postType: selectedType === 'all' ? undefined : selectedType,
@@ -140,13 +142,25 @@ export function MyPostsContent() {
                     </div>
 
                     {/* Actions */}
-                    <button
-                      onClick={() => setPendingDeleteId(post.id)}
-                      className="flex-shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                      aria-label="Delete post"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => {
+                          setEditingPost(post);
+                          setIsEditDialogOpen(true);
+                        }}
+                        className="flex-shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                        aria-label="Edit post"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => setPendingDeleteId(post.id)}
+                        className="flex-shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                        aria-label="Delete post"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Stats + link */}
@@ -185,6 +199,14 @@ export function MyPostsContent() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {editingPost && (
+        <EditPostDialog 
+          post={editingPost}
+          open={isEditDialogOpen}
+          onOpenChange={setIsEditDialogOpen}
+        />
+      )}
     </div>
   );
 }

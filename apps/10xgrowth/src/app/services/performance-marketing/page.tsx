@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://10xgrowth.com/services/performance-marketing" },
   openGraph: {
     url: "https://10xgrowth.com/services/performance-marketing",
-    title: "Performance Marketing | 10xGrowth",
+    title: "Performance Marketing",
     description:
       "Data-driven performance marketing — SEO, paid media, and conversion optimization for measurable ROI.",
   },

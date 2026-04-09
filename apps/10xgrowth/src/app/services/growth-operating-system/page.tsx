@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://10xgrowth.com/services/growth-operating-system" },
   openGraph: {
     url: "https://10xgrowth.com/services/growth-operating-system",
-    title: "Growth Operating System | 10xGrowth",
+    title: "Growth Operating System",
     description:
       "A structured system for predictable, scalable growth — strategy, execution, and measurement in one framework.",
   },

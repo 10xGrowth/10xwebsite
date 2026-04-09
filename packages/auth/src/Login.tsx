@@ -15,6 +15,7 @@ import { Label } from "@platform/ui/components/label";
 import { useToast } from "@platform/ui";
 import { useAppConfig } from "@platform/config";
 import { Loader2, Mail, Lock } from "lucide-react";
+import { SocialAuth } from "./SocialAuth";
 
 function getAuthErrorMessage(error: unknown): string {
     if (!error) return "Failed to log in. Please try again.";
@@ -191,6 +192,8 @@ export default function Login({
                 >
                     {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Sign In"}
                 </Button>
+
+                <SocialAuth />
 
                 <p className="text-center text-sm text-muted-foreground mt-6">
                     Don't have an account?{" "}

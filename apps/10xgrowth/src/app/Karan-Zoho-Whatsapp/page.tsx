@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://10xgrowth.com/Karan-Zoho-Whatsapp" },
   openGraph: {
     url: "https://10xgrowth.com/Karan-Zoho-Whatsapp",
-    title: "Zoho & WhatsApp Framework | Karan Grover | 10xGrowth",
+    title: "Zoho & WhatsApp Framework | Karan Grover",
     description:
       "Automate the Chaos. Learn how Karan builds connected Zoho and WhatsApp systems that replace fragmented tools and manual work.",
     images: [
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Zoho & WhatsApp Framework | Karan Grover | 10xGrowth",
+    title: "Zoho & WhatsApp Framework | Karan Grover",
     description:
       "Automate the Chaos. Learn how Karan builds connected Zoho and WhatsApp systems that replace fragmented tools and manual work.",
     images: [karanImage.src],

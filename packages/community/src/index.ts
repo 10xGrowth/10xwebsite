@@ -8,6 +8,7 @@ export { DirectoryFilters } from './components/DirectoryFilters';
 export { PostCard } from './components/PostCard';
 export type { PostCardPost } from './components/PostCard';
 export { CreatePost } from './components/CreatePost';
+export { EditPostDialog } from './components/EditPostDialog';
 export { CommentSection } from './components/CommentSection';
 export { PostTypeFilter } from './components/PostTypeFilter';
 export { PostMetadataForm } from './components/PostMetadataForm';

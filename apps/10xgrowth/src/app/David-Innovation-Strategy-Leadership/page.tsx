@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://10xgrowth.com/David-Innovation-Strategy-Leadership" },
   openGraph: {
     url: "https://10xgrowth.com/David-Innovation-Strategy-Leadership",
-    title: "David Innovation Strategy Leadership | 10xGrowth",
+    title: "David Innovation Strategy Leadership",
     description:
       "Prof. David Wittenberg's approach to innovation, strategy, and leadership for organizations that want sharper decisions and stronger execution.",
     images: [
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "David Innovation Strategy Leadership | 10xGrowth",
+    title: "David Innovation Strategy Leadership",
     description:
       "Prof. David Wittenberg's approach to innovation, strategy, and leadership for organizations that want sharper decisions and stronger execution.",
     images: [davidImage.src],

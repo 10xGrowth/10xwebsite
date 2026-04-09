@@ -18,4 +18,7 @@ export { SUBSCRIPTION_PLANS, getBillingRules } from "@platform/config";
 
 export { ProfileSwitcher } from "./ProfileSwitcher";
 export { ProfileManager } from "./ProfileManager";
+export { SocialAuth } from "./SocialAuth";
+export { AuthSyncProvider } from "./AuthSyncProvider";
+export { ProfileOnboarding } from "./ProfileOnboarding";
 

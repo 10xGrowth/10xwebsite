@@ -10,6 +10,7 @@ import { User, Shield, Zap, TrendingUp, BarChart3, ArrowRight } from "lucide-rea
 import { TYPE_ICONS, TYPE_COLORS } from "./constants";
 import Link from "next/link";
 import { cn } from "@platform/ui";
+import { ProfileOnboarding } from "./ProfileOnboarding";
 
 const stats = [
   { label: "Growth Index", value: "92%", icon: TrendingUp, color: "text-emerald-500" },
@@ -29,7 +30,7 @@ export default function Dashboard({
   const router = useRouter();
   const { user, loading } = useAuth();
   const { profile } = useGlobalProfile();
-  const { profiles: userProfiles, loading: profilesLoading } = useUserProfiles();
+  const { profiles: userProfiles, loading: profilesLoading, refetch: refetchProfiles } = useUserProfiles();
 
   useEffect(() => {
     if (!loading && !user) {
@@ -108,12 +109,7 @@ export default function Dashboard({
           {profilesLoading ? (
             <p className="text-muted-foreground">Loading...</p>
           ) : userProfiles.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground mb-4">You haven't created any profiles yet.</p>
-              <Link href="/profile">
-                <Button className="bg-primary text-primary-foreground">Create Your First Profile</Button>
-              </Link>
-            </div>
+            <ProfileOnboarding onComplete={() => refetchProfiles()} />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {userProfiles.map((p) => {

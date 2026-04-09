@@ -17,9 +17,13 @@ const PROVIDERS: Record<string, ProviderConfig> = {
     model: "openai/gpt-4o-mini",
   },
   gemini: {
-    url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-    model: "gemini-1.5-flash",
+    url: process.env.NEXT_PUBLIC_GEMINI_URL || "https://generativelanguage.googleapis.com/v1/openai/chat/completions",
+    model: process.env.NEXT_PUBLIC_GEMINI_MODEL || "gemini-1.5-flash",
   },
+  embedding: {
+    url: "https://generativelanguage.googleapis.com/v1/models/text-embedding-004:embedContent",
+    model: "models/text-embedding-004",
+  }
 };
 
 export function getProvider(name: string): ProviderConfig | null {

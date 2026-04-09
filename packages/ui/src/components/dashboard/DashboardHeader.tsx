@@ -24,7 +24,7 @@ export function DashboardHeader({
   const config = useAppConfig();
 
   return (
-    <header className={cn("relative z-[100] bg-card/80 backdrop-blur-md border-b border-border py-5 px-6 flex items-center justify-between", className)}>
+    <header className={cn("sticky top-0 z-30 bg-card/80 backdrop-blur-md border-b border-border py-5 px-6 flex items-center justify-between", className)}>
       <div>
         <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
         <p className="text-sm text-muted-foreground mt-1">{description}</p>

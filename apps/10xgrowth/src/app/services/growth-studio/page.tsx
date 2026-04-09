@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://10xgrowth.com/services/growth-studio" },
   openGraph: {
     url: "https://10xgrowth.com/services/growth-studio",
-    title: "Growth Studio | 10xGrowth",
+    title: "Growth Studio",
     description:
       "Full-stack growth studio — strategy, creative, and execution under one roof. Scale faster without scaling headcount.",
   },

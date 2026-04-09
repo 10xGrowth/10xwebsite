@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@platform/ui";
 import { useAppConfig } from "@platform/config";
 import { Loader2, Mail, Lock, User, CheckCircle2 } from "lucide-react";
+import { SocialAuth } from "./SocialAuth";
 import { PROFILE_TYPE_OPTIONS, getBillingRules } from "./constants";
 
 const signupSchema = z.object({
@@ -274,6 +275,8 @@ export default function Signup({
                 >
                     {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Create Account"}
                 </Button>
+
+                <SocialAuth />
 
                 <p className="text-center text-sm text-muted-foreground mt-6">
                     Already have an account?{" "}

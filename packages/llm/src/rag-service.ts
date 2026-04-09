@@ -2,18 +2,22 @@
 
 import { db, aiKnowledge, posts, circles, apps } from '@platform/db/server';
 import { eq, sql, cosineDistance, isNotNull } from 'drizzle-orm';
+import { getProvider } from './providers';
 
 // Use Google Gemini API for generating vectors
 export async function getGeminiEmbedding(text: string, apiKey: string): Promise<number[]> {
+  const config = getProvider('embedding');
+  if (!config) throw new Error("Embedding configuration not found");
+
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/text-embedding-004:embedContent?key=${apiKey}`,
+    `${config.url}?key=${apiKey}`,
     {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "models/text-embedding-004",
+        model: config.model,
         content: {
           parts: [{ text }],
         },

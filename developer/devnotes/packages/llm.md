@@ -18,7 +18,7 @@ AI chat integration with multiple LLM providers. Provides both client widget and
 | Groq | llama-3.3-70b-versatile | GROQ_API_KEY |
 | OpenAI | gpt-4o-mini | OPENAI_API_KEY |
 | OpenRouter | openai/gpt-4o-mini | OPENROUTER_API_KEY |
-| Gemini | gemini-1.5-flash | GEMINI_API_KEY |
+| Gemini | gemini-1.5-flash-latest | GEMINI_API_KEY |
 
 ## Client Components
 

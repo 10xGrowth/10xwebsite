@@ -7,6 +7,7 @@ export const appConfig: AppConfig = {
   domain: "10xgrowth.com",
   logo: logoImg,
   email: "info@10xgrowth.com",
+  auth: { google: true },
   features: {
     stories: {
       enabled: false,
