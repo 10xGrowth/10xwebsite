@@ -6,6 +6,7 @@ import { Button } from "@platform/ui/components/button";
 import { useToast } from "@platform/ui";
 import { Loader2 } from "lucide-react";
 import { useAppConfig } from "@platform/config";
+import { getAuthRedirectURL } from "./utils";
 
 export function SocialAuth() {
   const [loading, setLoading] = useState(false);
@@ -20,7 +21,7 @@ export function SocialAuth() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/dashboard`,
+          redirectTo: getAuthRedirectURL(useAppConfig().domain, "/dashboard"),
           queryParams: {
             access_type: 'offline',
             prompt: 'consent',

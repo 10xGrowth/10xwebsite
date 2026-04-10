@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function CirclesPage() {
-  if (!appConfig.features.circles?.enabled) notFound();
+  if (!appConfig.features?.circles?.enabled) notFound();
 
   return <CirclesPageRoot />;
 }

@@ -17,6 +17,7 @@ import { useAppConfig } from "@platform/config";
 import { Loader2, Mail, Lock, User, CheckCircle2 } from "lucide-react";
 import { SocialAuth } from "./SocialAuth";
 import { PROFILE_TYPE_OPTIONS, getBillingRules } from "./constants";
+import { getAuthRedirectURL } from "./utils";
 
 const signupSchema = z.object({
     fullName: z.string().min(2, "Full name is required"),
@@ -56,7 +57,8 @@ export default function Signup({
                 options: {
                     data: {
                         full_name: data.fullName,
-                    }
+                    },
+                    emailRedirectTo: getAuthRedirectURL(useAppConfig().domain, "/login"),
                 }
             });
 

@@ -1,4 +1,5 @@
 export { supabase } from "./supabase";
+export { getAuthRedirectURL } from "./utils";
 export { TYPE_ICONS, TYPE_COLORS, PROFILE_TYPE_OPTIONS } from "./constants";
 export { useAuth } from "./use-auth";
 export { useGlobalProfile, useUserProfiles, useProfileTypes } from "./use-profile";
