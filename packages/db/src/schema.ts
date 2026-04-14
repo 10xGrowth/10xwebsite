@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, uuid, boolean, jsonb, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, uuid, boolean, jsonb, integer, index, vector } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -282,6 +282,21 @@ export const walletTransactions = pgTable("wallet_transactions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// ── AI Knowledge tables ──
+
+export const aiKnowledge = pgTable("ai_knowledge", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  appId: uuid("app_id").notNull().references(() => apps.id),
+  sourceType: text("source_type").notNull(), // 'post', 'circle', 'page'
+  sourceId: uuid("source_id").notNull(),
+  content: text("content").notNull(),
+  // Use 768 dimensions for Gemini text-embedding-004
+  embedding: vector("embedding", { dimensions: 768 }), 
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index('embeddingIndex').using('hnsw', table.embedding.op('vector_cosine_ops')),
+]);
+
 // ── Chat tables ──
 
 export const chatSessions = pgTable("chat_sessions", {
@@ -434,6 +449,7 @@ export const insertPostResponseSchema = createInsertSchema(postResponses).omit({
 export const insertPostJourneySchema = createInsertSchema(postJourneys).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertJourneyUpdateSchema = createInsertSchema(journeyUpdates).omit({ id: true, createdAt: true });
 export const insertNotificationSchema = createInsertSchema(notifications).omit({ id: true, createdAt: true });
+export const insertAiKnowledgeSchema = createInsertSchema(aiKnowledge).omit({ id: true, createdAt: true });
 
 export const circleCategoryEnum = z.enum([
   "environment", "education", "health", "sanitation", "womens_empowerment", "rural_development",
@@ -512,11 +528,13 @@ export type PostResponse = typeof postResponses.$inferSelect;
 export type PostJourney = typeof postJourneys.$inferSelect;
 export type JourneyUpdate = typeof journeyUpdates.$inferSelect;
 export type Notification = typeof notifications.$inferSelect;
+export type AiKnowledge = typeof aiKnowledge.$inferSelect;
 
 export type InsertPostResponse = z.infer<typeof insertPostResponseSchema>;
 export type InsertPostJourney = z.infer<typeof insertPostJourneySchema>;
 export type InsertJourneyUpdate = z.infer<typeof insertJourneyUpdateSchema>;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type InsertAiKnowledge = z.infer<typeof insertAiKnowledgeSchema>;
 
 // ── Relations ──
 import { relations } from "drizzle-orm";

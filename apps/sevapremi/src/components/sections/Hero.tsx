@@ -61,25 +61,19 @@ export default function Hero() {
 
       {/* Decorative mandala — centred watermark */}
       <motion.div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] pointer-events-none select-none"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] sm:w-[500px] sm:h-[500px] lg:w-[700px] lg:h-[700px] pointer-events-none select-none"
         animate={{ rotate: 360 }}
         transition={{ duration: 120, repeat: Infinity, ease: 'linear' }}
       >
         <MandalaSVG />
       </motion.div>
 
-      {/* Radial fade so edges blend into cream */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: 'radial-gradient(ellipse 75% 65% at 50% 50%, transparent 35%, #FAFAF8 100%)' }}
-      />
+      {/* Unified background - edges now naturally flow into globals.css bg */}
 
-      {/* Ambient leaf-colour blobs */}
+      {/* Ambient leaf-colour blobs — Extremely subtle and moved inward to prevent edge glow */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-16   left-[6%]   w-96 h-96 rounded-full blur-[130px]" style={{ background: 'rgba(0,86,214,0.05)' }} />
-        <div className="absolute top-[25%]  right-[4%]  w-80 h-80 rounded-full blur-[110px]" style={{ background: 'rgba(0,125,79,0.05)' }} />
-        <div className="absolute bottom-[20%] left-[10%] w-72 h-72 rounded-full blur-[100px]" style={{ background: 'rgba(123,78,142,0.05)' }} />
-        <div className="absolute bottom-12  right-[12%] w-80 h-80 rounded-full blur-[90px]"  style={{ background: 'rgba(216,126,140,0.05)' }} />
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-[140px]" style={{ background: 'rgba(0,125,79,0.02)' }} />
+        <div className="absolute top-1/3 right-1/4 w-80 h-80 rounded-full blur-[120px]" style={{ background: 'rgba(0,86,214,0.02)' }} />
       </div>
 
       <div className="relative z-10 max-w-5xl mx-auto px-6 text-center pt-32 pb-24">
@@ -102,7 +96,7 @@ export default function Hero() {
         {/* Headline */}
         <motion.h1
           {...fadeUp(0.2)}
-          className="text-5xl sm:text-6xl md:text-7xl font-bold font-serif text-seva-charcoal leading-[1.08] mb-6"
+          className="text-4xl sm:text-6xl md:text-7xl font-bold font-serif text-seva-charcoal leading-[1.08] mb-6"
         >
           Where Community Circles
           <br />

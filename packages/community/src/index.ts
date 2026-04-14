@@ -8,6 +8,7 @@ export { DirectoryFilters } from './components/DirectoryFilters';
 export { PostCard } from './components/PostCard';
 export type { PostCardPost } from './components/PostCard';
 export { CreatePost } from './components/CreatePost';
+export { EditPostDialog } from './components/EditPostDialog';
 export { CommentSection } from './components/CommentSection';
 export { PostTypeFilter } from './components/PostTypeFilter';
 export { PostMetadataForm } from './components/PostMetadataForm';
@@ -39,3 +40,10 @@ export { useMyJourneys, useJourneyDetail } from './hooks/use-journeys';
 export { getAllowedPostTypes, canCreatePostType } from './lib/permissions';
 export { getPostTypeConfig, getResponseConfig, POST_TYPE_CONFIGS } from './lib/post-types';
 export type { PostTypeConfig, ResponseConfig } from './lib/post-types';
+
+// Actions
+export { 
+  getUnreadNotificationsCountAction, 
+  getNotificationsAction, 
+  markNotificationsAsReadAction 
+} from './actions/notification-actions';

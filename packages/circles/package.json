@@ -11,10 +11,10 @@
     "@platform/config": "workspace:*",
     "@platform/db": "workspace:*",
     "@platform/ui": "workspace:*",
-    "drizzle-orm": "^0.39.3",
-    "@tanstack/react-query": "^5.60.5",
     "@supabase/supabase-js": "^2.96.0",
+    "@tanstack/react-query": "^5.60.5",
     "date-fns": "^3.6.0",
+    "drizzle-orm": "^0.39.3",
     "lucide-react": "^0.453.0",
     "next": "^15.0.0",
     "react": "^18.3.1"

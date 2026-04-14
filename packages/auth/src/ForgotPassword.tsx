@@ -14,6 +14,7 @@ import { Label } from "@platform/ui/components/label";
 import { useToast } from "@platform/ui";
 import { useAppConfig } from "@platform/config";
 import { Loader2, Mail, ArrowLeft } from "lucide-react";
+import { getAuthRedirectURL } from "./utils";
 
 const forgotPasswordSchema = z.object({
     email: z.string().email("Please enter a valid email address"),
@@ -40,12 +41,8 @@ export default function ForgotPassword({
     const onSubmit = async (data: ForgotPasswordFormValues) => {
         setLoading(true);
         try {
-            const origin = typeof window !== 'undefined' && window.location.hostname === 'localhost' 
-                ? window.location.origin 
-                : `https://${appConfig.domain}`;
-
             const { error } = await supabase.auth.resetPasswordForEmail(data.email, {
-                redirectTo: `${origin}/reset-password`,
+                redirectTo: getAuthRedirectURL(appConfig.domain, "/reset-password"),
             });
 
             if (error) throw error;

@@ -2,13 +2,12 @@
 
 import { useState } from 'react';
 import { useQueryClient } from '@platform/ui';
-import { useMyPosts } from '@platform/community';
+import { useMyPosts, EditPostDialog } from '@platform/community';
 import { getPostTypeConfig, POST_TYPE_CONFIGS } from '@platform/community';
 import { useToast } from '@platform/ui';
 import { deletePostAction } from '@platform/community/server';
 import { formatDistanceToNow } from 'date-fns';
-import { Trash2, ThumbsUp, MessageSquare, PenSquare, ExternalLink, Route, Users } from 'lucide-react';
-import { convertToJourneyAction } from '@platform/community/server';
+import { Trash2, ThumbsUp, MessageSquare, PenSquare, Pencil, ExternalLink, Users } from 'lucide-react';
 import { Button } from '@platform/ui/components/button';
 import { 
   Select,
@@ -34,19 +33,10 @@ export function MyPostsContent() {
   const [sortBy, setSortBy] = useState<'latest' | 'oldest'>('latest');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [convertingId, setConvertingId] = useState<string | null>(null);
+  const [editingPost, setEditingPost] = useState<any>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
-  const handleConvertToJourney = async (postId: string, userId: string) => {
-    setConvertingId(postId);
-    const result = await convertToJourneyAction(postId, userId);
-    if (result.success) {
-      toast({ title: 'Journey started!', description: 'Track progress from My Journeys.' });
-      queryClient.invalidateQueries({ queryKey: ['my-posts'] });
-    } else {
-      toast({ variant: 'destructive', title: 'Error', description: result.error });
-    }
-    setConvertingId(null);
-  };
+
 
   const { data: posts, isLoading } = useMyPosts({
     postType: selectedType === 'all' ? undefined : selectedType,
@@ -179,13 +169,25 @@ export function MyPostsContent() {
                   </div>
 
                   {/* Actions */}
-                  <button
-                    onClick={() => setPendingDeleteId(post.id)}
-                    className="flex-shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                    aria-label="Delete post"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => {
+                        setEditingPost(post);
+                        setIsEditDialogOpen(true);
+                      }}
+                      className="flex-shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                      aria-label="Edit post"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => setPendingDeleteId(post.id)}
+                      className="flex-shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                      aria-label="Delete post"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Stats + link */}
@@ -200,20 +202,6 @@ export function MyPostsContent() {
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Users className="h-3 w-3" /> {post.responsesCount}
                     </span>
-                  )}
-                  {!post.isJourney && (
-                    <button
-                      onClick={() => handleConvertToJourney(post.id, post.userId)}
-                      disabled={convertingId === post.id}
-                      className="flex items-center gap-1 text-xs text-primary hover:underline disabled:opacity-40"
-                    >
-                      <Route className="h-3 w-3" /> {convertingId === post.id ? 'Starting...' : 'Start Journey'}
-                    </button>
-                  )}
-                  {post.isJourney && (
-                    <Link href="/dashboard/my-journeys" className="flex items-center gap-1 text-xs text-green-600 hover:underline">
-                      <Route className="h-3 w-3" /> Journey
-                    </Link>
                   )}
                   <Link href={`/community/${post.id}`} className="flex items-center gap-1 text-xs text-primary hover:underline ml-auto">
                     <ExternalLink className="h-3 w-3" /> View details
@@ -242,6 +230,14 @@ export function MyPostsContent() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {editingPost && (
+        <EditPostDialog 
+          post={editingPost}
+          open={isEditDialogOpen}
+          onOpenChange={setIsEditDialogOpen}
+        />
+      )}
     </div>
   );
 }

@@ -7,6 +7,7 @@ export interface LLMOptions {
   userName?: string;
   aiProvider?: string;
   aiApiKey?: string;
+  appSlug?: string;
 }
 
 export interface ChatWidgetConfig {

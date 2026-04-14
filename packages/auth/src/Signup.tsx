@@ -15,7 +15,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@platform/ui";
 import { useAppConfig } from "@platform/config";
 import { Loader2, Mail, Lock, User, CheckCircle2 } from "lucide-react";
+import { SocialAuth } from "./SocialAuth";
 import { PROFILE_TYPE_OPTIONS, getBillingRules } from "./constants";
+import { getAuthRedirectURL } from "./utils";
 
 const signupSchema = z.object({
     fullName: z.string().min(2, "Full name is required"),
@@ -55,7 +57,8 @@ export default function Signup({
                 options: {
                     data: {
                         full_name: data.fullName,
-                    }
+                    },
+                    emailRedirectTo: getAuthRedirectURL(useAppConfig().domain, "/login"),
                 }
             });
 
@@ -274,6 +277,8 @@ export default function Signup({
                 >
                     {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Create Account"}
                 </Button>
+
+                <SocialAuth />
 
                 <p className="text-center text-sm text-muted-foreground mt-6">
                     Already have an account?{" "}

@@ -6,6 +6,7 @@ import { TooltipProvider } from "./components/tooltip";
 import { Toaster } from "./components/toaster";
 import { queryClient } from "./queryClient";
 import { usePathname } from "next/navigation";
+import { AuthSyncProvider } from "@platform/auth";
 
 function ScrollToTop() {
   const pathname = usePathname();
@@ -21,7 +22,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <TooltipProvider>
         <Toaster />
         <ScrollToTop />
-        {children}
+        <AuthSyncProvider>
+          {children}
+        </AuthSyncProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

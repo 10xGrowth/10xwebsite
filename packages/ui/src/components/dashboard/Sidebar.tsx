@@ -55,10 +55,10 @@ export function Sidebar({ className, menuItems }: SidebarProps) {
       </aside>
 
       {/* Mobile Sidebar Toggle (Top Dashboard Navigation Bar) */}
-      <div className="md:hidden w-full sticky top-[80px] sm:top-[90px] z-[55] bg-background/95 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-start gap-4 shadow-sm">
+      <div className="md:hidden w-full sticky top-[80px] sm:top-[90px] z-30 bg-background/95 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-start gap-4 shadow-sm">
         <button
           onClick={() => setMobileOpen(true)}
-          className="p-2 border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors flex items-center justify-center relative z-[60]"
+          className="p-2 border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors flex items-center justify-center relative z-40"
         >
           <Menu size={20} />
         </button>
@@ -74,14 +74,14 @@ export function Sidebar({ className, menuItems }: SidebarProps) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-[55] bg-black/50 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
             />
             <motion.aside
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 250 }}
-              className="fixed top-0 left-0 z-[60] h-full w-64 bg-background border-r border-border pt-20 flex flex-col md:hidden shadow-2xl"
+              className="fixed top-0 left-0 z-[48] h-full w-64 bg-background border-r border-border pt-20 flex flex-col md:hidden shadow-2xl"
             >
               <NavContent />
             </motion.aside>

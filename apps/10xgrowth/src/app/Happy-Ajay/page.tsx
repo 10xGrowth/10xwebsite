@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     url: "https://10xgrowth.com/Happy-Ajay",
     type: "profile",
-    title: "Happy Ajay | Growth Accelerator | 10xGrowth",
+    title: "Happy Ajay | Growth Accelerator",
     description:
       "Helping founders and businesses build scalable growth engines through systems, revenue strategy, and go-to-market execution.",
     images: [
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Happy Ajay | Growth Accelerator | 10xGrowth",
+    title: "Happy Ajay | Growth Accelerator",
     description:
       "Helping founders and businesses build scalable growth engines through systems, revenue strategy, and go-to-market execution.",
     images: [ceoImage.src],

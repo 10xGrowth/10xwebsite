@@ -18,7 +18,6 @@ import { BookmarkButton } from './BookmarkButton';
 import { ShareButton } from './ShareButton';
 import { ResponseFormDialog } from './ResponseFormDialog';
 import { ResponsesList } from './ResponsesList';
-import { JourneyTimeline } from './JourneyTimeline';
 import type { PostType } from '@platform/db';
 
 interface PostDetailProps {
@@ -241,12 +240,7 @@ export function PostDetail({ postId, onBack }: PostDetailProps) {
         </div>
       )}
 
-      {/* Journey timeline — visible when post is a journey */}
-      {post.isJourney && (
-        <div className="rounded-2xl border border-border bg-card p-5">
-          <JourneyTimeline postId={post.id} isOwner={isCreator} />
-        </div>
-      )}
+
 
       {/* Response form dialog */}
       <ResponseFormDialog

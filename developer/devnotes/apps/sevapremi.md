@@ -55,11 +55,12 @@ Home, Circles (/circles), Community (/community), About (#about)
 - `/login`, `/signup`, `/forgot-password`, `/reset-password`
 - `/profile`, `/myprofile`
 
-## API Routes (2)
+## API Routes (3)
 
 | Method | Route | Purpose |
 |--------|-------|---------|
-| POST | `/api/chat` | Chat endpoint (currently disabled) |
+| POST | `/api/chat` | Chat endpoint (chat feature disabled in config, but route exists) |
+| GET | `/api/chat/history` | Chat conversation history |
 | POST | `/api/circles/ai-draft` | AI-generated circle draft (structured JSON) |
 
 ## Implementation Status

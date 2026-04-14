@@ -6,6 +6,8 @@ import { useAuth, ProfileSwitcher } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
 import { useDashboardMenu } from "@platform/ui";
 import { DashboardContent } from "@/components/dashboard/DashboardContent";
+import { NotificationBell } from "@platform/community";
+
 
 export default function DashboardWrapper() {
   const router = useRouter();
@@ -28,6 +30,7 @@ export default function DashboardWrapper() {
     <DashboardLayout
       menuItems={menuItems}
       profileSwitcher={<ProfileSwitcher />}
+      headerActions={<NotificationBell />}
     >
       <DashboardContent className="flex-1" />
     </DashboardLayout>

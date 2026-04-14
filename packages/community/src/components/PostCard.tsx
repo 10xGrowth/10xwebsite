@@ -22,7 +22,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { toggleLikeAction } from '../actions/like-actions';
 import { deletePostAction, updatePostAction } from '../actions/post-actions';
 import { useAuth } from '@platform/auth';
-import { useToast, useQueryClient } from '@platform/ui';
+import { useToast, useQueryClient, TimeAgo } from '@platform/ui';
 import { Button } from '@platform/ui/components/button';
 import { CommentSection } from './CommentSection';
 import { EditPostDialog } from './EditPostDialog';
@@ -134,9 +134,7 @@ export function PostCard({ post }: PostCardProps) {
           <div>
             <p className="text-sm font-semibold text-foreground">{post.user.fullName}</p>
             <p className="text-xs text-muted-foreground">
-              {post.createdAt
-                ? formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })
-                : 'Just now'}
+              <TimeAgo date={post.createdAt} />
             </p>
           </div>
         </div>

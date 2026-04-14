@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function CommunityPostPage({ params }: PageProps) {
   const { id } = await params;
 
-  if (!appConfig.features.community?.enabled) notFound();
+  if (!appConfig.features?.community?.enabled) notFound();
 
   return (
     <div className="flex flex-col min-h-screen bg-background">

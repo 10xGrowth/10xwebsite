@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://10xgrowth.com/karan-offerings" },
   openGraph: {
     url: "https://10xgrowth.com/karan-offerings",
-    title: "Karan's Offerings | Zoho & WhatsApp Services | 10xGrowth",
+    title: "Karan's Offerings | Zoho & WhatsApp Services",
     description:
       "Explore Karan Grover's offerings across Zoho CRM, Zoho One Suite, WhatsApp Business automation, and customer engagement systems.",
     images: [
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Karan's Offerings | Zoho & WhatsApp Services | 10xGrowth",
+    title: "Karan's Offerings | Zoho & WhatsApp Services",
     description:
       "Explore Karan Grover's offerings across Zoho CRM, Zoho One Suite, WhatsApp Business automation, and customer engagement systems.",
     images: [karanImage.src],

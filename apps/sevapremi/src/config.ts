@@ -6,6 +6,7 @@ export const appConfig: AppConfig = {
   domain: "sevapremi.com",
   logo: "/sevapremi-logo.jpg",
   email: "info@sevapremi.com",
+  auth: { google: true },
   features: {
     stories: {
       enabled: false,

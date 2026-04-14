@@ -318,14 +318,13 @@ export default function FeaturedCircles() {
   const { data: circles, isLoading } = useCircles({ limit: 4 });
 
   return (
-    <section className="bg-white">
+    <section className="bg-seva-cream">
       {/* ── Emotional banner ── */}
-      <div className="relative overflow-hidden bg-seva-charcoal py-20 px-6">
-        {/* Decorative blobs */}
+      <div className="relative overflow-hidden bg-seva-charcoal py-20 px-4 sm:px-8">
+        {/* Decorative blobs — more subtle for unified look */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute -top-20 -left-20 w-96 h-96 rounded-full blur-[120px]" style={{ background: 'rgba(0,86,214,0.15)' }} />
-          <div className="absolute -bottom-20 -right-20 w-80 h-80 rounded-full blur-[100px]" style={{ background: 'rgba(0,125,79,0.12)' }} />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-[140px]" style={{ background: 'rgba(123,78,142,0.08)' }} />
+          <div className="absolute -top-20 -left-20 w-96 h-96 rounded-full blur-[140px]" style={{ background: 'rgba(0,86,214,0.1)' }} />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 rounded-full blur-[120px]" style={{ background: 'rgba(0,125,79,0.08)' }} />
         </div>
 
         <div className="relative z-10 max-w-4xl mx-auto text-center">

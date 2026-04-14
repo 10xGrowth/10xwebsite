@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://10xgrowth.com/David-Workshop" },
   openGraph: {
     url: "https://10xgrowth.com/David-Workshop",
-    title: "Innovation & AI Leadership Workshops | Prof. David Wittenberg | 10xGrowth",
+    title: "Innovation & AI Leadership Workshops | Prof. David Wittenberg",
     description:
       "Practical Design Thinking and AI Leadership programs for organizations — projects, workshops, short programs, and keynotes with transparent pricing.",
     images: [

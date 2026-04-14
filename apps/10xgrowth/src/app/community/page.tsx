@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function CommunityPage() {
-  if (!appConfig.features.community?.enabled) notFound();
+  if (!appConfig.features?.community?.enabled) notFound();
 
   return (
     <div className="flex flex-col min-h-screen bg-background">

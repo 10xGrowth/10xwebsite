@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://10xgrowth.com/services/instagram-brand-story" },
   openGraph: {
     url: "https://10xgrowth.com/services/instagram-brand-story",
-    title: "Instagram Brand Story | 10xGrowth",
+    title: "Instagram Brand Story",
     description:
       "Narrative-driven visual branding that builds deep audience trust on Instagram.",
   },

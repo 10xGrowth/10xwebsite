@@ -1,4 +1,5 @@
 export { supabase } from "./supabase";
+export { getAuthRedirectURL } from "./utils";
 export { TYPE_ICONS, TYPE_COLORS, PROFILE_TYPE_OPTIONS } from "./constants";
 export { useAuth } from "./use-auth";
 export { useGlobalProfile, useUserProfiles, useProfileTypes } from "./use-profile";
@@ -18,4 +19,7 @@ export { SUBSCRIPTION_PLANS, getBillingRules } from "@platform/config";
 
 export { ProfileSwitcher } from "./ProfileSwitcher";
 export { ProfileManager } from "./ProfileManager";
+export { SocialAuth } from "./SocialAuth";
+export { AuthSyncProvider } from "./AuthSyncProvider";
+export { ProfileOnboarding } from "./ProfileOnboarding";
 

@@ -7,6 +7,7 @@ export const appConfig: AppConfig = {
   domain: "sasarjan.com",
   logo: logoImg,
   email: "info@sasarjan.com",
+  auth: { google: true },
   features: {
     stories: {
       enabled: false,

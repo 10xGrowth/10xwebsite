@@ -76,11 +76,11 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: hsl(var(--background));
+    background-color: var(--seva-cream);
   }
 
   body {
-    background-color: transparent;
+    background-color: var(--seva-cream);
     color: var(--color-foreground);
     margin: 0;
     padding: 0;

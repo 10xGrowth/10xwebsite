@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { useAuth, useUserProfiles } from "@platform/auth";
 import { useAppConfig } from "@platform/config";
 import { callLLMStream, fetchChatHistory, saveChatMessage } from "./client";
+import { syncAllKnowledgeAction } from "./rag-service";
 import type { LLMMessage, ChatWidgetConfig } from "./types";
 
 export function ChatWidget({ config, variant = 'floating' }: { config: ChatWidgetConfig; variant?: 'floating' | 'inline' }) {
@@ -65,6 +66,8 @@ function ChatWidgetContent({
   const [tempProvider, setTempProvider] = useState("groq");
   const [tempKey, setTempKey] = useState("");
   const [saving, setSaving] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState("");
 
   // We no longer auto-show settings to avoid interrupting the user experience.
   // The user can manually click the gear icon to set their API key.
@@ -141,7 +144,8 @@ function ChatWidgetContent({
         { 
           userName: user.user_metadata?.full_name || user.email?.split("@")[0] || "", 
           aiProvider, 
-          aiApiKey 
+          aiApiKey,
+          appSlug: appConfig.slug
         },
         (chunk) => {
           setLoading(false); // stop bounce loader once streaming starts
@@ -198,6 +202,31 @@ function ChatWidgetContent({
     }
   }
 
+  async function handleSync() {
+    if (!aiApiKey || aiProvider !== 'gemini') {
+       setSyncMessage("You must save a valid Gemini API key first.");
+       return;
+    }
+    setSyncing(true);
+    setSyncMessage("Syncing platform knowledge... This may take a minute.");
+    try {
+      // Find the app ID based on the slug. Since we are in the widget, we need the app ID, but syncAllKnowledgeAction 
+      // uses the app ID, OR we can modify it to use the appSlug to find the ID.
+      // Wait, we can just pass appConfig.id if it's available, otherwise we use appSlug and resolve it in action.
+      // I will update rag-service to find appId by slug internally. For now pass appConfig.slug.
+      const res = await syncAllKnowledgeAction(aiApiKey, appConfig.slug);
+      if (res.success) {
+        setSyncMessage(res.message || "Sync successful!");
+      } else {
+        setSyncMessage("Sync failed: " + res.error);
+      }
+    } catch (e: any) {
+      setSyncMessage("Sync failed: " + e.message);
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   const greeting =
     user && user.user_metadata?.full_name
       ? config.greeting(user.user_metadata?.full_name || user.email?.split("@")[0] || "")
@@ -217,7 +246,9 @@ function ChatWidgetContent({
           <span className="text-lg font-extrabold tracking-tight leading-none mb-1">{config.headerTitle}</span>
           <div className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.5)]"></span>
-            <span className="text-xs opacity-70 uppercase tracking-[0.2em] font-bold">Online Assistant</span>
+            <span className="text-xs opacity-70 uppercase tracking-[0.2em] font-bold">
+              {aiProvider === 'gemini' ? "✦ Context Aware AI" : "⚡️ Fast Chat AI"}
+            </span>
           </div>
         </div>
         {user && (
@@ -233,19 +264,40 @@ function ChatWidgetContent({
 
       <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-3 min-h-0 bg-background text-foreground">
         {showSettings && user ? (
-          <form onSubmit={saveSettings} className="space-y-4 p-1">
-            <h3 className="text-sm font-bold">Settings</h3>
-            <select value={tempProvider} onChange={e => setTempProvider(e.target.value)} className="w-full text-xs p-2 rounded border bg-background">
-              <option value="groq">Groq</option>
-              <option value="gemini">Gemini</option>
-              <option value="openai">OpenAI</option>
-            </select>
-            <input type="password" value={tempKey} onChange={e => setTempKey(e.target.value)} placeholder="API Key" className="w-full text-xs p-2 rounded border bg-background" />
-            <div className="flex gap-2">
-              <button type="submit" className="flex-1 text-xs bg-primary text-primary-foreground p-2 rounded">Save</button>
-              {aiProvider && <button type="button" onClick={() => setShowSettings(false)} className="flex-1 text-xs bg-muted p-2 rounded">Cancel</button>}
-            </div>
-          </form>
+          <div className="flex flex-col">
+            <form onSubmit={saveSettings} className="space-y-4 p-1">
+              <h3 className="text-sm font-bold">Settings</h3>
+              <select value={tempProvider} onChange={e => setTempProvider(e.target.value)} className="w-full text-xs p-2 rounded border bg-background">
+                <option value="groq">Groq</option>
+                <option value="gemini">Gemini</option>
+                <option value="openai">OpenAI</option>
+              </select>
+              <input type="password" value={tempKey} onChange={e => setTempKey(e.target.value)} placeholder="API Key" className="w-full text-xs p-2 rounded border bg-background" />
+              <div className="flex gap-2">
+                <button type="submit" disabled={saving} className="flex-1 text-xs bg-primary text-primary-foreground p-2 rounded disabled:opacity-50">Save Keys</button>
+                {aiProvider && <button type="button" onClick={() => setShowSettings(false)} className="flex-1 text-xs bg-muted p-2 rounded">Cancel</button>}
+              </div>
+            </form>
+            
+            {aiProvider === 'gemini' && aiApiKey && (
+              <div className="mt-4 p-4 border-t border-border/10 space-y-3">
+                <h3 className="text-sm font-bold">Vector Knowledge Sync</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  RAG requires your platform data to be vectorized. Click below to synchronize your Posts and Circles with the AI database using your Gemini key.
+                </p>
+                <button 
+                  onClick={handleSync}
+                  disabled={syncing}
+                  className="w-full text-xs font-semibold px-4 py-2 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 border border-emerald-500/20 rounded transition-colors disabled:opacity-50"
+                >
+                  {syncing ? "Synchronizing Data..." : "Run Knowledge Sync Now"}
+                </button>
+                {syncMessage && (
+                  <p className="text-[10px] text-emerald-500 mt-1">{syncMessage}</p>
+                )}
+              </div>
+            )}
+          </div>
         ) : (
           <>
             <div className="bg-muted/50 p-4 rounded-2xl rounded-tl-none text-sm leading-relaxed border border-border/50 text-foreground/90 max-w-[90%]" style={{ fontSize: '13px' }}>

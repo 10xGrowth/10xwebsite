@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useAuth, useUserProfiles, Profile } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
 import { useDashboardMenu } from "@platform/ui";
+import { NotificationBell } from "@platform/community";
+
 
 export default function MyProfilePage() {
   const router = useRouter();
@@ -29,6 +31,8 @@ export default function MyProfilePage() {
     <DashboardLayout
       menuItems={menuItems}
       activeProfileTitle={activeProfile?.title ?? "My Dashboard"}
+    
+      headerActions={<NotificationBell />}
     >
       <div className="p-6">
         <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden">

@@ -8,6 +8,7 @@ import {
 } from "@platform/community";
 import { useMyCircles, CircleCard } from "@platform/circles";
 import { useAppConfig } from "@platform/config";
+import { TimeAgo } from "@platform/ui";
 import { 
   Select,
   SelectContent,
@@ -147,7 +148,7 @@ export function ActivityContent() {
                         <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary" />
                         <div className="flex justify-between mb-1.5 font-medium text-[10px] uppercase tracking-wider text-primary">
                           <span>Your Comment</span>
-                          <span>{formatDistanceToNow(new Date(post.userComment.createdAt), { addSuffix: true })}</span>
+                          <span><TimeAgo date={post.userComment.createdAt} /></span>
                         </div>
                         <p className="italic text-slate-300">&ldquo;{post.userComment.text}&rdquo;</p>
                       </div>

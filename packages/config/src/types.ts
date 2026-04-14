@@ -60,7 +60,13 @@ export interface AppConfig {
   logo: StaticImageData | string | null;
   /** Contact email */
   email: string;
-  features: AppFeaturesConfig;
+  /** Authentication settings */
+  auth?: {
+    google?: boolean;
+    github?: boolean;
+  };
   /** Navigation links */
   navLinks: NavLink[];
+  /** Optional feature configuration */
+  features?: AppFeaturesConfig;
 }

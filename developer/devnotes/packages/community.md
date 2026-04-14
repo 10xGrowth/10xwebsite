@@ -30,7 +30,7 @@ Social features: posts, comments, likes, shares, bookmarks, **responses**, **jou
 
 Each type has a Zod metadata schema and a `ResponseConfig` (ctaLabel, ctaVerb, responsesLabel, formTitle).
 
-## Components (19)
+## Components (20)
 
 | Component | Purpose |
 |-----------|---------|
@@ -43,6 +43,7 @@ Each type has a Zod metadata schema and a `ResponseConfig` (ctaLabel, ctaVerb, r
 | `BookmarkButton` | Save/unsave posts |
 | `ShareButton` | Share to other apps |
 | `PostTypeFilter` | Post type selector pills |
+| `PostSkeleton` | Loading skeleton for post cards |
 | `DirectoryListing` | Grid layout for directory pages |
 | `DirectoryCard` | Card for directory items |
 | `DirectoryFilters` | Category/type filters for directories |

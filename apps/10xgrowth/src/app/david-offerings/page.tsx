@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://10xgrowth.com/david-offerings" },
   openGraph: {
     url: "https://10xgrowth.com/david-offerings",
-    title: "David's Offerings | Innovation, Strategy & Leadership | 10xGrowth",
+    title: "David's Offerings | Innovation, Strategy & Leadership",
     description:
       "Explore Prof. David Wittenberg's offerings across innovation, strategy, leadership, coaching, training, and projects.",
     images: [
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "David's Offerings | Innovation, Strategy & Leadership | 10xGrowth",
+    title: "David's Offerings | Innovation, Strategy & Leadership",
     description:
       "Explore Prof. David Wittenberg's offerings across innovation, strategy, leadership, coaching, training, and projects.",
     images: [davidImage.src],

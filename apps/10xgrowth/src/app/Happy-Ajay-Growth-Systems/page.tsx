@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://10xgrowth.com/Happy-Ajay-Growth-Systems" },
   openGraph: {
     url: "https://10xgrowth.com/Happy-Ajay-Growth-Systems",
-    title: "Growth Systems Framework | Happy Ajay | 10xGrowth",
+    title: "Growth Systems Framework | Happy Ajay",
     description:
       "Systems Beat Hustle. Explore how Ajay helps founders build scalable growth engines that compound on their own momentum.",
     images: [
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Growth Systems Framework | Happy Ajay | 10xGrowth",
+    title: "Growth Systems Framework | Happy Ajay",
     description:
       "Systems Beat Hustle. Explore how Ajay helps founders build scalable growth engines that compound on their own momentum.",
     images: [ceoImage.src],

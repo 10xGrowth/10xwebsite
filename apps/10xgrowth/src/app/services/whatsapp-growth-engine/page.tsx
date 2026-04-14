@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://10xgrowth.com/services/whatsapp-growth-engine" },
   openGraph: {
     url: "https://10xgrowth.com/services/whatsapp-growth-engine",
-    title: "WhatsApp Growth Engine | 10xGrowth",
+    title: "WhatsApp Growth Engine",
     description:
       "Turn WhatsApp into a high-conversion growth channel with automated, personalized customer journeys.",
   },

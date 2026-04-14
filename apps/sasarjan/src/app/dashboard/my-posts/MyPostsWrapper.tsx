@@ -6,6 +6,8 @@ import { useAuth, useUserProfiles } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
 import { useDashboardMenu } from "@platform/ui";
 import { MyPostsContent } from "@/components/dashboard/MyPostsContent";
+import { NotificationBell } from "@platform/community";
+
 
 export default function MyPostsWrapper() {
   const router = useRouter();
@@ -30,6 +32,8 @@ export default function MyPostsWrapper() {
     <DashboardLayout
       menuItems={menuItems}
       activeProfileTitle={activeProfile?.title ?? "My Dashboard"}
+    
+      headerActions={<NotificationBell />}
     >
       <MyPostsContent />
     </DashboardLayout>

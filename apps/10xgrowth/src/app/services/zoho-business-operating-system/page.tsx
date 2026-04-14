@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://10xgrowth.com/services/zoho-business-operating-system" },
   openGraph: {
     url: "https://10xgrowth.com/services/zoho-business-operating-system",
-    title: "Zoho Business Operating System | 10xGrowth",
+    title: "Zoho Business Operating System",
     description:
       "Unify your business on Zoho — CRM, operations, and analytics in one integrated growth platform.",
   },
