@@ -2,11 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { db, CreditManager } from '@platform/db/server';
-<<<<<<< HEAD
-import { comments, posts, globalProfiles } from '@platform/db';
-=======
 import { comments, posts, globalProfiles, apps, notifications } from '@platform/db';
->>>>>>> pre-main
 import { eq, desc, sql, and } from 'drizzle-orm';
 import type { InsertComment } from '@platform/db';
 
