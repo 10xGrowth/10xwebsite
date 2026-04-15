@@ -2,6 +2,7 @@
   "name": "@platform/tailwind-config",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "main": "./base.ts",
   "types": "./base.ts",
   "exports": {

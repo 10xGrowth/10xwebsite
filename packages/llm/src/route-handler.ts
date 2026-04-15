@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProvider } from "./providers";
-import { stripMarkdown } from "./strip-markdown";
+import { searchKnowledgeAction } from "./rag-service";
+import { db, apps } from "@platform/db/server";
+import { eq } from "drizzle-orm";
 import type { ChatRouteConfig } from "./types";
 
 export function createChatRouteHandler(config: ChatRouteConfig) {
   return async function POST(req: NextRequest) {
     try {
-      const { messages, userName, aiProvider, aiApiKey } = await req.json();
+      const { messages, userName, aiProvider, aiApiKey, appSlug } = await req.json();
 
       if (!aiProvider || !aiApiKey) {
         return NextResponse.json(
@@ -23,7 +25,23 @@ export function createChatRouteHandler(config: ChatRouteConfig) {
         );
       }
 
-      const baseSystem = "INTERACTIVE MODE: Before providing a full solution for any vague, broad, or early-stage queries, you must first ask 1-2 clarifying sub-questions to understand the user's goals better. ADVISOR MODE: When answering, first provide expert, personalized advice based on your LLM intelligence. ONLY AFTER giving the core advice, should you mention how to use specific features or sections of the current website to implement that advice. Avoid being purely promotional; be a helpful advisor first. IMPORTANT: Return your response in plain text without any markdown or special formatting. " + config.systemPrompt;
+      let contextText = "";
+      if (appSlug && aiApiKey) {
+        // Resolve slug to ID
+        const targetApp = await db.query.apps.findFirst({ where: eq(apps.slug, appSlug) });
+        if (targetApp) {
+          const lastUserMsg = messages.filter((m: any) => m.role === "user").pop();
+          if (lastUserMsg) {
+            const searchRes = await searchKnowledgeAction(lastUserMsg.content, aiApiKey, targetApp.id);
+            if (searchRes.success && searchRes.data && searchRes.data.length > 0) {
+              contextText = "\n\nRELEVANT PLATFORM INFO FOUND IN YOUR DATABASE:\n" + 
+                searchRes.data.map((d: any) => `[Source: ${d.sourceType}] ${d.content}`).join("\n---\n");
+            }
+          }
+        }
+      }
+
+      const baseSystem = "INTERACTIVE MODE: Before providing a full solution for any vague, broad, or early-stage queries, you must first ask 1-2 clarifying sub-questions to understand the user's goals better. ADVISOR MODE: When answering, first provide expert, personalized advice based on your LLM intelligence. ONLY AFTER giving the core advice, should you mention how to use specific features or sections of the current website to implement that advice. Avoid being purely promotional; be a helpful advisor first. IMPORTANT: Return your response in plain text without any markdown or special formatting. " + config.systemPrompt + contextText;
       const personalizedSystem = userName
         ? `${baseSystem}\n\nThe user's name is ${userName}. Address them by name and personalize your advice to their context.`
         : baseSystem;

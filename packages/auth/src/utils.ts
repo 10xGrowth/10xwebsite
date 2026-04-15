@@ -10,12 +10,13 @@ export function getAuthRedirectURL(appDomain: string, path: string): string {
   // Ensure path starts with /
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
 
-  // If we are on localhost, use the current origin
+  // Priority 1: Handle Local Development
   if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+    // Redirect back to the exact localhost port we are currently on
     return `${window.location.origin}${normalizedPath}`;
   }
 
-  // Otherwise, use the configured app domain
-  // We use https because production apps should always be on https
+  // Priority 2: Handle Production domains
+  // We use https for all production redirects
   return `https://${appDomain}${normalizedPath}`;
 }

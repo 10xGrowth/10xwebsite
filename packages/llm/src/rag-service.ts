@@ -10,7 +10,7 @@ export async function getGeminiEmbedding(text: string, apiKey: string): Promise<
   if (!config) throw new Error("Embedding configuration not found");
 
   const response = await fetch(
-    `${config.url}?key=${apiKey}`,
+    `${config.url}:embedContent?key=${apiKey}`,
     {
       method: "POST",
       headers: {
@@ -21,6 +21,7 @@ export async function getGeminiEmbedding(text: string, apiKey: string): Promise<
         content: {
           parts: [{ text }],
         },
+        outputDimensionality: 768,
       }),
     }
   );
@@ -31,6 +32,35 @@ export async function getGeminiEmbedding(text: string, apiKey: string): Promise<
 
   const data = await response.json();
   return data.embedding.values; // Returns an array of 768 numbers
+}
+
+export async function getGeminiBatchEmbeddings(texts: string[], apiKey: string): Promise<number[][]> {
+  const config = getProvider('embedding');
+  if (!config) throw new Error("Embedding configuration not found");
+
+  const response = await fetch(
+    `${config.url}:batchEmbedContents?key=${apiKey}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        requests: texts.map(text => ({
+          model: config.model,
+          content: { parts: [{ text }] },
+          outputDimensionality: 768,
+        }))
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Gemini batch embedding failed: ${await response.text()}`);
+  }
+
+  const data = await response.json();
+  return data.embeddings.map((e: any) => e.values);
 }
 
 export async function searchKnowledgeAction(query: string, apiKey: string, appId: string, limit = 5) {
@@ -87,6 +117,12 @@ export async function ingestTextAction(
   }
 }
 
+export interface SyncItem {
+  sourceType: string;
+  sourceId: string;
+  content: string;
+}
+
 export async function syncAllKnowledgeAction(apiKey: string, appSlug: string) {
   try {
     const targetApp = await db.query.apps.findFirst({ where: eq(apps.slug, appSlug) });
@@ -96,15 +132,17 @@ export async function syncAllKnowledgeAction(apiKey: string, appSlug: string) {
     // 1. Clear existing knowledge for this app to avoid duplicates
     await db.delete(aiKnowledge).where(eq(aiKnowledge.appId, appId));
 
-    let count = 0;
+    const items: SyncItem[] = [];
 
     // 2. Fetch all circles
     const allCircles = await db.select().from(circles).where(eq(circles.appId, appId));
     for (const c of allCircles) {
       if (c.title && c.description) {
-        const text = `Circle Topic: ${c.title}\nDescription: ${c.description}\nCategory: ${c.category}\nStatus: ${c.status}`;
-        await ingestTextAction(text, apiKey, appId, 'circle', c.id);
-        count++;
+        items.push({
+          sourceType: 'circle',
+          sourceId: c.id,
+          content: `Circle Topic: ${c.title}\nDescription: ${c.description}\nCategory: ${c.category}\nStatus: ${c.status}`
+        });
       }
     }
 
@@ -112,9 +150,40 @@ export async function syncAllKnowledgeAction(apiKey: string, appSlug: string) {
     const allPosts = await db.select().from(posts).where(eq(posts.appId, appId));
     for (const p of allPosts) {
       if ((p.title || p.description) && p.visibility === 'public') {
-        const text = `Post Topic: ${p.title || 'Update'}\nDescription: ${p.description}\nType: ${p.postType}`;
-        await ingestTextAction(text, apiKey, appId, 'post', p.id);
-        count++;
+        items.push({
+          sourceType: 'post',
+          sourceId: p.id,
+          content: `Post Topic: ${p.title || 'Update'}\nDescription: ${p.description}\nType: ${p.postType}`
+        });
+      }
+    }
+
+    let count = 0;
+    const batchSize = 30; // Safer limit for free tier
+
+    for (let i = 0; i < items.length; i += batchSize) {
+      const batch = items.slice(i, i + batchSize);
+      const texts = batch.map(item => item.content);
+      
+      const embeddings = await getGeminiBatchEmbeddings(texts, apiKey);
+      
+      const insertData = batch.map((item, index) => ({
+        appId,
+        sourceType: item.sourceType,
+        sourceId: item.sourceId,
+        content: item.content,
+        embedding: embeddings[index],
+      }));
+
+      if (insertData.length > 0) {
+        await db.insert(aiKnowledge).values(insertData);
+      }
+      
+      count += batch.length;
+      
+      // Delay to avoid hitting rate limits across multiple batches
+      if (i + batchSize < items.length) {
+        await new Promise(resolve => setTimeout(resolve, 5000));
       }
     }
 
@@ -124,3 +193,4 @@ export async function syncAllKnowledgeAction(apiKey: string, appSlug: string) {
     return { success: false, error: e.message };
   }
 }
+

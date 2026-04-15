@@ -11,7 +11,7 @@ import { getAuthRedirectURL } from "./utils";
 export function SocialAuth() {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
-  const { auth } = useAppConfig();
+  const { auth, domain: appDomain } = useAppConfig();
 
   if (!auth?.google) return null;
 
@@ -21,7 +21,7 @@ export function SocialAuth() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: getAuthRedirectURL(useAppConfig().domain, "/dashboard"),
+          redirectTo: getAuthRedirectURL(appDomain, "/dashboard"),
           queryParams: {
             access_type: 'offline',
             prompt: 'consent',
