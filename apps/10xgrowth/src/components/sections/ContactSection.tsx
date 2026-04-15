@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm } from "react-hook-form";
+import { useForm, type ControllerRenderProps } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -77,7 +77,7 @@ export function ContactSection() {
                   <FormField
                     control={newsletterForm.control}
                     name="email"
-                    render={({ field }) => (
+                    render={({ field }: { field: ControllerRenderProps<InsertSubscriber, "email"> }) => (
                       <FormItem className="flex-1">
                         <FormControl>
                           <Input
