@@ -25,6 +25,7 @@ export async function callLLMStream(
       userName: options.userName || "",
       aiProvider: options.aiProvider || "",
       aiApiKey: options.aiApiKey || "",
+      appSlug: options.appSlug || "",
     }),
   });
 

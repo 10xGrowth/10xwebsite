@@ -150,7 +150,7 @@ importers:
         specifier: ^3.6.0
         version: 3.6.0
       drizzle-orm:
-        specifier: 0.39.3
+        specifier: ^0.39.3
         version: 0.39.3(@types/pg@8.18.0)(pg@8.20.0)
       drizzle-zod:
         specifier: ^0.7.0
@@ -535,9 +535,6 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.96.0
         version: 2.99.0
-      date-fns:
-        specifier: ^3.6.0
-        version: 3.6.0
       framer-motion:
         specifier: ^11.18.2
         version: 11.18.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -547,15 +544,6 @@ importers:
       next:
         specifier: ^15.0.0
         version: 15.5.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      react:
-        specifier: ^18.3.1
-        version: 18.3.1
-      react-dom:
-        specifier: ^18.3.1
-        version: 18.3.1(react@18.3.1)
-      react-hook-form:
-        specifier: ^7.55.0
-        version: 7.71.2(react@18.3.1)
       zod:
         specifier: ^3.24.2
         version: 3.25.76
@@ -566,6 +554,12 @@ importers:
       '@types/react-dom':
         specifier: ^18.3.1
         version: 18.3.7(@types/react@18.3.28)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
       typescript:
         specifier: 5.6.3
         version: 5.6.3
@@ -602,9 +596,6 @@ importers:
       next:
         specifier: ^15.0.0
         version: 15.5.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      react:
-        specifier: ^18.3.1
-        version: 18.3.1
     devDependencies:
       '@types/react':
         specifier: ^18.3.11
@@ -612,6 +603,9 @@ importers:
       '@types/react-dom':
         specifier: ^18.3.1
         version: 18.3.7(@types/react@18.3.28)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
       typescript:
         specifier: 5.6.3
         version: 5.6.3
@@ -637,7 +631,7 @@ importers:
         specifier: ^3.6.0
         version: 3.6.0
       drizzle-orm:
-        specifier: 0.39.3
+        specifier: ^0.39.3
         version: 0.39.3(@types/pg@8.18.0)(pg@8.20.0)
       lucide-react:
         specifier: ^0.453.0
@@ -645,9 +639,6 @@ importers:
       next:
         specifier: ^15.0.0
         version: 15.5.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      react:
-        specifier: ^18.3.1
-        version: 18.3.1
     devDependencies:
       '@types/react':
         specifier: ^18.3.11
@@ -655,6 +646,9 @@ importers:
       '@types/react-dom':
         specifier: ^18.3.1
         version: 18.3.7(@types/react@18.3.28)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
       typescript:
         specifier: 5.6.3
         version: 5.6.3
@@ -664,13 +658,13 @@ importers:
       next:
         specifier: ^15.0.0
         version: 15.5.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      react:
-        specifier: ^18.3.1
-        version: 18.3.1
     devDependencies:
       '@types/react':
         specifier: ^18.3.11
         version: 18.3.28
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
       typescript:
         specifier: 5.6.3
         version: 5.6.3
@@ -681,7 +675,7 @@ importers:
         specifier: workspace:*
         version: link:../config
       drizzle-orm:
-        specifier: 0.39.3
+        specifier: ^0.39.3
         version: 0.39.3(@types/pg@8.18.0)(pg@8.20.0)
       drizzle-zod:
         specifier: ^0.7.0
@@ -717,9 +711,6 @@ importers:
       next:
         specifier: ^15.0.0
         version: 15.5.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      react:
-        specifier: ^18.3.1
-        version: 18.3.1
     devDependencies:
       '@types/react':
         specifier: ^18.3.11
@@ -727,6 +718,9 @@ importers:
       '@types/react-dom':
         specifier: ^18.3.1
         version: 18.3.7(@types/react@18.3.28)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
       typescript:
         specifier: 5.6.3
         version: 5.6.3
@@ -736,9 +730,6 @@ importers:
       '@platform/config':
         specifier: workspace:*
         version: link:../config
-      react:
-        specifier: ^18.3.1
-        version: 18.3.1
     devDependencies:
       '@types/react':
         specifier: ^18.3.11
@@ -746,6 +737,9 @@ importers:
       '@types/react-dom':
         specifier: ^18.3.1
         version: 18.3.7(@types/react@18.3.28)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
       typescript:
         specifier: 5.6.3
         version: 5.6.3
@@ -881,24 +875,6 @@ importers:
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      react:
-        specifier: ^18.3.1
-        version: 18.3.1
-      react-day-picker:
-        specifier: ^8.10.1
-        version: 8.10.1(date-fns@3.6.0)(react@18.3.1)
-      react-dom:
-        specifier: ^18.3.1
-        version: 18.3.1(react@18.3.1)
-      react-hook-form:
-        specifier: ^7.55.0
-        version: 7.71.2(react@18.3.1)
-      react-resizable-panels:
-        specifier: ^2.1.7
-        version: 2.1.9(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      recharts:
-        specifier: ^2.15.2
-        version: 2.15.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       tailwind-merge:
         specifier: ^2.6.0
         version: 2.6.1
@@ -912,6 +888,12 @@ importers:
       '@types/react-dom':
         specifier: ^18.3.1
         version: 18.3.7(@types/react@18.3.28)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
       typescript:
         specifier: 5.6.3
         version: 5.6.3

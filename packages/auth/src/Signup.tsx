@@ -38,7 +38,7 @@ export default function Signup({
 }) {
     const router = useRouter();
     const { toast } = useToast();
-    const { slug: appSlug, name: appName } = useAppConfig();
+    const { slug: appSlug, name: appName, domain: appDomain } = useAppConfig();
     const [loading, setLoading] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
 
@@ -58,7 +58,7 @@ export default function Signup({
                     data: {
                         full_name: data.fullName,
                     },
-                    emailRedirectTo: getAuthRedirectURL(useAppConfig().domain, "/login"),
+                    emailRedirectTo: getAuthRedirectURL(appDomain, "/login"),
                 }
             });
 
