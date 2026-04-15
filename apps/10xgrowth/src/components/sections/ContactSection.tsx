@@ -115,7 +115,7 @@ export function ContactSection() {
                 <FormField
                   control={contactForm.control}
                   name="name"
-                  render={({ field }) => (
+                  render={({ field }: { field: ControllerRenderProps<InsertInquiry, "name"> }) => (
                     <FormItem>
                       <FormControl>
                         <Input
@@ -132,7 +132,7 @@ export function ContactSection() {
                   <FormField
                     control={contactForm.control}
                     name="email"
-                    render={({ field }) => (
+                    render={({ field }: { field: ControllerRenderProps<InsertInquiry, "email"> }) => (
                       <FormItem>
                         <FormControl>
                           <Input
@@ -148,7 +148,7 @@ export function ContactSection() {
                   <FormField
                     control={contactForm.control}
                     name="phone"
-                    render={({ field }) => (
+                    render={({ field }: { field: ControllerRenderProps<InsertInquiry, "phone"> }) => (
                       <FormItem>
                         <FormControl>
                           <Input
@@ -166,7 +166,7 @@ export function ContactSection() {
                 <FormField
                   control={contactForm.control}
                   name="message"
-                  render={({ field }) => (
+                  render={({ field }: { field: ControllerRenderProps<InsertInquiry, "message"> }) => (
                     <FormItem>
                       <FormControl>
                         <Textarea
