@@ -71,7 +71,8 @@
       "Bash(npx dotenv-cli:*)",
       "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/.claude -maxdepth 2 -type f \\\\\\(-name *.json -o -name *.md \\\\\\))",
       "Bash(git push:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(git merge:*)"
     ]
   },
   "hooks": {

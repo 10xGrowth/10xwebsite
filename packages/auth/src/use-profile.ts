@@ -76,6 +76,8 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
 
   const fetchProfiles = useCallback(async () => {
     if (!user) { setProfiles([]); setLoading(false); return; }
+    // Wait until slug is available when filtering by app
+    if (!options?.allApps && !currentAppSlug) return;
     setLoading(true);
 
     let query = supabase
@@ -96,14 +98,17 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
     const profilesData = (data as any[]) || [];
     setProfiles(profilesData);
 
-    // Set initial active profile if none saved
-    if (!activeProfileId && profilesData.length > 0) {
-      const primary = profilesData.find(p => p.isPrimary) ?? profilesData[0];
-      if (primary) setActiveProfileIdState(primary.id);
-    }
+    // Use functional updater to avoid including activeProfileId in deps (prevents re-fetch loop)
+    setActiveProfileIdState(prev => {
+      if (!prev && profilesData.length > 0) {
+        const primary = profilesData.find((p: any) => p.isPrimary) ?? profilesData[0];
+        return primary?.id ?? null;
+      }
+      return prev;
+    });
 
     setLoading(false);
-  }, [user, currentAppSlug, options?.allApps, activeProfileId]);
+  }, [user, currentAppSlug, options?.allApps]);
 
   useEffect(() => { fetchProfiles(); }, [fetchProfiles]);
 

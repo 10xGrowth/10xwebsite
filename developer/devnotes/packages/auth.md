@@ -11,7 +11,7 @@ Authentication, user profiles, and wallet management. Uses Supabase Auth with em
 **Location:** `packages/auth/src/`
 **Import:** `@platform/auth`
 
-## Components (12)
+## Components (15)
 
 | Component | Purpose |
 |-----------|---------|
@@ -22,25 +22,30 @@ Authentication, user profiles, and wallet management. Uses Supabase Auth with em
 | `Profile` | View/edit user profile |
 | `Dashboard` | Auth-state dashboard wrapper |
 | `AuthLayout` | Auth page wrapper with logo + copyright from `useAppConfig()` |
+| `AuthSyncProvider` | Syncs auth state across tabs/windows |
 | `Pricing` | Subscription plan display and selection |
 | `ProfileSwitcher` | Switch between multiple user profiles (per app + profile type) |
 | `ProfileManager` | Full profile management (create, edit, delete profiles) |
+| `ProfileOnboarding` | Onboarding flow for new users creating their first profile |
+| `SocialAuth` | OAuth / social login buttons |
 | `UserMenu` | Dropdown user menu (avatar, name, links) |
 | `WalletView` | Display/manage wallet balance and credits |
 
 ## Hooks (3)
 
 ### `useAuth()`
-Returns: `{ user, session, loading, signOut }`
-Current Supabase auth session state.
+Returns: `{ user, loading, signOut }`
+Current Supabase auth session state. Uses `onAuthStateChange` (fires `INITIAL_SESSION` immediately from cache) as the sole auth source — no separate `getSession()` call. This ensures `loading` is resolved on the first render cycle rather than after an async round-trip.
 
 ### `useGlobalProfile()` / `useUserProfiles()` / `useProfileTypes()`
 - `useGlobalProfile()` — Read/update global profile (full_name, phone, avatar_url, date_of_birth, location)
 - `useUserProfiles({ allApps? })` — Read/create/update/delete app-scoped user profiles
-  - Returns: `profiles, loading, activeProfile, activeProfileId, setActiveProfileId, createProfile, updateProfile, deleteProfile`
+  - Returns: `profiles, loading, activeProfile, activeProfileId, setActiveProfileId, createProfile, updateProfile, deleteProfile, refetch`
   - Scoped by `useAppConfig().slug`
   - Persists active profile selection to localStorage
   - Handles credit deduction for profile creation
+  - Guards against fetching until `currentAppSlug` is available (prevents empty result set on mount)
+  - Uses functional state updater for `activeProfileId` to avoid re-fetch loop (callback deps: `user`, `currentAppSlug`, `allApps` only)
 - `useProfileTypes()` — Fetch available profile type definitions
 
 ### `useWallet()`
