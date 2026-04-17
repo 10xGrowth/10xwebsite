@@ -69,4 +69,6 @@ export interface AppConfig {
   navLinks: NavLink[];
   /** Optional feature configuration */
   features?: AppFeaturesConfig;
+  /** Restricted profile types for this app (slugs) */
+  allowedProfileTypes?: string[];
 }

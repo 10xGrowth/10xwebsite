@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     "@platform/config",
     "@platform/community",
     "@platform/circles",
+    "@platform/interviews",
     "@platform/llm",
     "@platform/tailwind-config",
   ],

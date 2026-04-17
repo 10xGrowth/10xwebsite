@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, uuid, boolean, jsonb, integer, index, vector } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, uuid, boolean, jsonb, integer, index, vector, primaryKey } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -316,6 +316,148 @@ export const chatMessages = pgTable("chat_messages", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// ── Changemaker Interviews tables ──
+
+export const changemakerInterviews = pgTable("changemaker_interviews", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().unique().references(() => globalProfiles.id),
+  appId: uuid("app_id").notNull().references(() => apps.id),
+  handle: text("handle").notNull().unique(),
+  displayName: text("display_name").notNull(),
+  tagline: text("tagline"),
+  photoUrl: text("photo_url"),
+  introVideoUrl: text("intro_video_url"),
+  introVideoKind: text("intro_video_kind").default("embed").notNull(), // upload, embed
+  locationText: text("location_text"),
+  focusAreas: jsonb("focus_areas").$type<string[]>().default([]),
+  isFeatured: boolean("is_featured").default(false).notNull(),
+  visibility: text("visibility").default("draft").notNull(), // draft, public, unlisted
+  summary: text("summary"), // reserved for future AI summary
+  publishedAt: timestamp("published_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const interviewSections = pgTable("interview_sections", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  interviewId: uuid("interview_id").notNull().references(() => changemakerInterviews.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(), // past, present, future, support_requested, support_offered, links, ama, custom
+  title: text("title").notNull(),
+  description: text("description"),
+  position: integer("position").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const interviewEntries = pgTable("interview_entries", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  sectionId: uuid("section_id").notNull().references(() => interviewSections.id, { onDelete: "cascade" }),
+  title: text("title"),
+  body: text("body"), // markdown
+  kind: text("kind").default("text").notNull(), // text, video, audio, image, link, milestone
+  startDate: text("start_date"),
+  endDate: text("end_date"),
+  position: integer("position").default(0).notNull(),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const interviewMedia = pgTable("interview_media", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  entryId: uuid("entry_id").references(() => interviewEntries.id, { onDelete: "cascade" }),
+  interviewId: uuid("interview_id").references(() => changemakerInterviews.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(), // image, video, audio, embed
+  url: text("url").notNull(),
+  storagePath: text("storage_path"),
+  thumbnailUrl: text("thumbnail_url"),
+  transcriptText: text("transcript_text"), // reserved for future transcription
+  durationSec: integer("duration_sec"),
+  position: integer("position").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const interviewLinks = pgTable("interview_links", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  entryId: uuid("entry_id").references(() => interviewEntries.id, { onDelete: "cascade" }),
+  interviewId: uuid("interview_id").references(() => changemakerInterviews.id, { onDelete: "cascade" }),
+  url: text("url").notNull(),
+  label: text("label"),
+  iconUrl: text("icon_url"),
+  position: integer("position").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const interviewTags = pgTable("interview_tags", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  slug: text("slug").notNull().unique(),
+  label: text("label").notNull(),
+  kind: text("kind").default("focus_area").notNull(), // skill, cause, focus_area
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const interviewTagMap = pgTable("interview_tag_map", {
+  interviewId: uuid("interview_id").notNull().references(() => changemakerInterviews.id, { onDelete: "cascade" }),
+  tagId: uuid("tag_id").notNull().references(() => interviewTags.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.interviewId, table.tagId] }),
+}));
+
+export const interviewAmaQuestions = pgTable("interview_ama_questions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  interviewId: uuid("interview_id").notNull().references(() => changemakerInterviews.id, { onDelete: "cascade" }),
+  askerId: uuid("asker_id").notNull().references(() => globalProfiles.id),
+  question: text("question").notNull(),
+  status: text("status").default("pending").notNull(), // pending, answered, hidden
+  upvoteCount: integer("upvote_count").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  answeredAt: timestamp("answered_at"),
+});
+
+export const interviewAmaAnswers = pgTable("interview_ama_answers", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  questionId: uuid("question_id").notNull().unique().references(() => interviewAmaQuestions.id, { onDelete: "cascade" }),
+  interviewId: uuid("interview_id").notNull().references(() => changemakerInterviews.id, { onDelete: "cascade" }),
+  kind: text("kind").default("text").notNull(), // text, video, audio
+  body: text("body"),
+  mediaUrl: text("media_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const interviewAmaUpvotes = pgTable("interview_ama_upvotes", {
+  questionId: uuid("question_id").notNull().references(() => interviewAmaQuestions.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => globalProfiles.id),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.questionId, table.userId] }),
+}));
+
+export const interviewInvites = pgTable("interview_invites", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  inviterId: uuid("inviter_id").notNull().references(() => globalProfiles.id),
+  appId: uuid("app_id").notNull().references(() => apps.id),
+  inviteeEmail: text("invitee_email").notNull(),
+  inviteeName: text("invitee_name"),
+  personalNote: text("personal_note"),
+  token: text("token").notNull().unique(),
+  status: text("status").default("pending").notNull(), // pending, accepted, expired, revoked
+  acceptedInterviewId: uuid("accepted_interview_id").references(() => changemakerInterviews.id),
+  expiresAt: timestamp("expires_at"),
+  acceptedAt: timestamp("accepted_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const interviewVersions = pgTable("interview_versions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  interviewId: uuid("interview_id").notNull().references(() => changemakerInterviews.id, { onDelete: "cascade" }),
+  changedBy: uuid("changed_by").notNull().references(() => globalProfiles.id),
+  snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
+  changeNote: text("change_note"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // ── Post type constants ──
 
 export const POST_TYPES = [
@@ -463,6 +605,56 @@ export const profileTypeEnum = z.enum([
   "volunteer", "organizer", "donor", "ngo",
 ]);
 
+// ── Changemaker Interviews Zod schemas ──
+
+export const interviewVisibilityEnum = z.enum(["draft", "public", "unlisted"]);
+export const interviewSectionKindEnum = z.enum([
+  "past", "present", "future", "support_requested", "support_offered", "links", "ama", "custom",
+]);
+export const interviewEntryKindEnum = z.enum(["text", "video", "audio", "image", "link", "milestone"]);
+export const interviewMediaKindEnum = z.enum(["image", "video", "audio", "embed"]);
+export const interviewIntroVideoKindEnum = z.enum(["upload", "embed"]);
+export const interviewTagKindEnum = z.enum(["skill", "cause", "focus_area"]);
+export const interviewAmaStatusEnum = z.enum(["pending", "answered", "hidden"]);
+export const interviewAmaAnswerKindEnum = z.enum(["text", "video", "audio"]);
+export const interviewInviteStatusEnum = z.enum(["pending", "accepted", "expired", "revoked"]);
+
+export const insertChangemakerInterviewSchema = createInsertSchema(changemakerInterviews).omit({
+  id: true, createdAt: true, updatedAt: true, publishedAt: true, isFeatured: true,
+});
+export const updateChangemakerInterviewSchema = insertChangemakerInterviewSchema.partial().omit({
+  userId: true, appId: true, handle: true,
+});
+
+export const insertInterviewSectionSchema = createInsertSchema(interviewSections).omit({
+  id: true, createdAt: true, updatedAt: true,
+});
+export const updateInterviewSectionSchema = insertInterviewSectionSchema.partial().omit({ interviewId: true });
+
+export const insertInterviewEntrySchema = createInsertSchema(interviewEntries).omit({
+  id: true, createdAt: true, updatedAt: true,
+});
+export const updateInterviewEntrySchema = insertInterviewEntrySchema.partial().omit({ sectionId: true });
+
+export const insertInterviewMediaSchema = createInsertSchema(interviewMedia).omit({ id: true, createdAt: true });
+export const insertInterviewLinkSchema = createInsertSchema(interviewLinks).omit({ id: true, createdAt: true });
+export const insertInterviewTagSchema = createInsertSchema(interviewTags).omit({ id: true, createdAt: true });
+export const insertInterviewTagMapSchema = createInsertSchema(interviewTagMap).omit({ createdAt: true });
+
+export const insertInterviewAmaQuestionSchema = createInsertSchema(interviewAmaQuestions).omit({
+  id: true, createdAt: true, answeredAt: true, status: true, upvoteCount: true,
+});
+export const insertInterviewAmaAnswerSchema = createInsertSchema(interviewAmaAnswers).omit({
+  id: true, createdAt: true, updatedAt: true,
+});
+export const insertInterviewAmaUpvoteSchema = createInsertSchema(interviewAmaUpvotes).omit({ createdAt: true });
+
+export const insertInterviewInviteSchema = createInsertSchema(interviewInvites).omit({
+  id: true, createdAt: true, acceptedAt: true, status: true, acceptedInterviewId: true,
+});
+
+export const insertInterviewVersionSchema = createInsertSchema(interviewVersions).omit({ id: true, createdAt: true });
+
 // ── Types ──
 
 export type InsertSubscriber = z.infer<typeof insertSubscriberSchema>;
@@ -535,6 +727,37 @@ export type InsertPostJourney = z.infer<typeof insertPostJourneySchema>;
 export type InsertJourneyUpdate = z.infer<typeof insertJourneyUpdateSchema>;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type InsertAiKnowledge = z.infer<typeof insertAiKnowledgeSchema>;
+
+// ── Changemaker Interviews types ──
+
+export type ChangemakerInterview = typeof changemakerInterviews.$inferSelect;
+export type InterviewSection = typeof interviewSections.$inferSelect;
+export type InterviewEntry = typeof interviewEntries.$inferSelect;
+export type InterviewMedia = typeof interviewMedia.$inferSelect;
+export type InterviewLink = typeof interviewLinks.$inferSelect;
+export type InterviewTag = typeof interviewTags.$inferSelect;
+export type InterviewTagMap = typeof interviewTagMap.$inferSelect;
+export type InterviewAmaQuestion = typeof interviewAmaQuestions.$inferSelect;
+export type InterviewAmaAnswer = typeof interviewAmaAnswers.$inferSelect;
+export type InterviewAmaUpvote = typeof interviewAmaUpvotes.$inferSelect;
+export type InterviewInvite = typeof interviewInvites.$inferSelect;
+export type InterviewVersion = typeof interviewVersions.$inferSelect;
+
+export type InsertChangemakerInterview = z.infer<typeof insertChangemakerInterviewSchema>;
+export type UpdateChangemakerInterview = z.infer<typeof updateChangemakerInterviewSchema>;
+export type InsertInterviewSection = z.infer<typeof insertInterviewSectionSchema>;
+export type UpdateInterviewSection = z.infer<typeof updateInterviewSectionSchema>;
+export type InsertInterviewEntry = z.infer<typeof insertInterviewEntrySchema>;
+export type UpdateInterviewEntry = z.infer<typeof updateInterviewEntrySchema>;
+export type InsertInterviewMedia = z.infer<typeof insertInterviewMediaSchema>;
+export type InsertInterviewLink = z.infer<typeof insertInterviewLinkSchema>;
+export type InsertInterviewTag = z.infer<typeof insertInterviewTagSchema>;
+export type InsertInterviewTagMap = z.infer<typeof insertInterviewTagMapSchema>;
+export type InsertInterviewAmaQuestion = z.infer<typeof insertInterviewAmaQuestionSchema>;
+export type InsertInterviewAmaAnswer = z.infer<typeof insertInterviewAmaAnswerSchema>;
+export type InsertInterviewAmaUpvote = z.infer<typeof insertInterviewAmaUpvoteSchema>;
+export type InsertInterviewInvite = z.infer<typeof insertInterviewInviteSchema>;
+export type InsertInterviewVersion = z.infer<typeof insertInterviewVersionSchema>;
 
 // ── Relations ──
 import { relations } from "drizzle-orm";

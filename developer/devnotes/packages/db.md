@@ -25,7 +25,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 
 | File | Purpose | Size |
 |---|---|---|
-| `schema.ts` | All 25 table definitions, enums, relations | ~530 lines |
+| `schema.ts` | All 37 table definitions, enums, relations | ~770 lines |
 | `db.ts` | Drizzle client initialization (`DATABASE_URL`) | Small |
 | `storage.ts` | Supabase file storage helpers | Small |
 | `seed.ts` | Seed data for apps, profile types, permissions | ~14KB |
@@ -33,7 +33,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 | `server.ts` | Barrel export for server-only code | Small |
 | `index.ts` | Barrel export for client-safe code | Small |
 
-## Tables (25)
+## Tables (37)
 
 ### Legacy
 
@@ -89,6 +89,23 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 |---|---|---|
 | `wallets` | id, userId, balance (default 4), plan | User wallet with credits |
 | `walletTransactions` | id, walletId, amount, type, description | Credit/debit history |
+
+### Changemaker Interviews
+
+| Table | Columns | Notes |
+|---|---|---|
+| `changemakerInterviews` | id, userId (UNIQUE), appId, handle (UNIQUE), displayName, tagline, photoUrl, introVideoUrl, introVideoKind, locationText, focusAreas (jsonb), isFeatured, visibility, summary, publishedAt, timestamps | 1 per user. `is_featured` admin-only |
+| `interviewSections` | id, interviewId, kind, title, description, position, timestamps | Cascade delete from interview |
+| `interviewEntries` | id, sectionId, title, body, kind, startDate, endDate, position, metadata (jsonb), timestamps | Cascade delete from section |
+| `interviewMedia` | id, entryId?, interviewId?, kind, url, storagePath, thumbnailUrl, transcriptText, durationSec, position, createdAt | Optional FK to entry or interview |
+| `interviewLinks` | id, entryId?, interviewId?, url, label, iconUrl, position, createdAt | Optional FK |
+| `interviewTags` | id, slug (UNIQUE), label, kind | Global dictionary (skill/cause/focus_area) |
+| `interviewTagMap` | interviewId + tagId (composite PK) | M2M join |
+| `interviewAmaQuestions` | id, interviewId, askerId, question, status, upvoteCount, createdAt, answeredAt | status: pending/answered/hidden |
+| `interviewAmaAnswers` | id, questionId (UNIQUE), interviewId, kind, body, mediaUrl, timestamps | One answer per question |
+| `interviewAmaUpvotes` | questionId + userId (composite PK) | Deduplication |
+| `interviewInvites` | id, inviterId, appId, inviteeEmail, inviteeName, personalNote, token (UNIQUE), status, acceptedInterviewId?, expiresAt, acceptedAt, createdAt | Crypto token with TTL |
+| `interviewVersions` | id, interviewId, changedBy, snapshot (jsonb), changeNote, createdAt | Full tree snapshot before mutations |
 
 ## Enums
 

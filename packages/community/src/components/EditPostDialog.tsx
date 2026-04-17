@@ -74,7 +74,7 @@ export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps
       } else {
         const newFiles = [...selectedFiles, ...files].slice(0, 10);
         setSelectedFiles(newFiles);
-        
+
         const newPreviews = files.map(file => URL.createObjectURL(file));
         setPreviewUrls(prev => [...prev, ...newPreviews].slice(0, 10));
       }
@@ -86,7 +86,7 @@ export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps
     // Need to determine if the removed index is from already existing urls or newly selected files
     // But since they are merged in previewUrls, it's easier to just track which one to remove.
     // For simplicity, I'll filter them out from both if they were there.
-    
+
     const newPreviews = [...previewUrls];
     const removedUrl = newPreviews[index];
     if (removedUrl && removedUrl.startsWith('blob:')) {
@@ -95,10 +95,10 @@ export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps
       // this is tricky if we don't track it well. 
       // let's simplify - find the file index in selectedFiles
     }
-    
+
     newPreviews.splice(index, 1);
     setPreviewUrls(newPreviews);
-    
+
     // We should probably just rebuild everything for consistency
     // Re-calculating selectedFiles is hard here without extra state.
     // I will use a better approach in the next edit.
@@ -107,7 +107,7 @@ export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps
   const removeImage = (index: number) => {
     const newPreviews = [...previewUrls];
     const removedUrl = newPreviews[index];
-    
+
     // If it's a blob, we need to remove it from selectedFiles as well
     if (removedUrl && removedUrl.startsWith('blob:')) {
       // Find the relative index in selectedFiles
@@ -120,7 +120,7 @@ export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps
       }
       URL.revokeObjectURL(removedUrl);
     }
-    
+
     newPreviews.splice(index, 1);
     setPreviewUrls(newPreviews);
   };
@@ -252,9 +252,9 @@ export function EditPostDialog({ post, open, onOpenChange }: EditPostDialogProps
               {previewUrls.map((url, index) => (
                 <div key={index} className={isMultiImageAllowed ? "relative aspect-square rounded-xl overflow-hidden border border-border group" : "relative aspect-video rounded-xl overflow-hidden border border-border group"}>
                   <img src={url} alt={`Preview ${index}`} className="w-full h-full object-cover" />
-                  <button 
-                    type="button" 
-                    onClick={() => removeImage(index)} 
+                  <button
+                    type="button"
+                    onClick={() => removeImage(index)}
                     className="absolute top-1 right-1 p-1 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity"
                   >
                     <X className="h-3 w-3" />

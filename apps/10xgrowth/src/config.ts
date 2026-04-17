@@ -8,6 +8,7 @@ export const appConfig: AppConfig = {
   logo: logoImg,
   email: "info@10xgrowth.com",
   auth: { google: true },
+  allowedProfileTypes: ["entrepreneur", "investor", "professional", "student"],
   features: {
     stories: {
       enabled: false,

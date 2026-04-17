@@ -14,10 +14,10 @@ export function useCircleDetail(circleId: string | null) {
         .from('circles')
         .select(`
           *,
-          creator:global_profiles!creator_id (id, full_name, avatar_url),
+          creator:global_profiles (id, full_name, avatar_url),
           memberships:circle_memberships (
             id, user_id, role, joined_at,
-            user:global_profiles!user_id (full_name, avatar_url)
+            user:global_profiles (full_name, avatar_url)
           ),
           milestones:circle_milestones (id, title, description, target_date, status, sort_order, created_at),
           funds:circle_funds (id, target_amount, raised_amount, currency, is_active)

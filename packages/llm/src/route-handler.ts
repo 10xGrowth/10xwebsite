@@ -27,15 +27,29 @@ export function createChatRouteHandler(config: ChatRouteConfig) {
 
       let contextText = "";
       if (appSlug && aiApiKey) {
+        // Guard: Check if DB is initialized
+        if (!db) {
+          console.error("[ChatAPI] Database client is not initialized. Check your DATABASE_URL.");
+          return NextResponse.json(
+            { error: "Internal server error: Database connection unavailable." },
+            { status: 500 }
+          );
+        }
+
         // Resolve slug to ID
         const targetApp = await db.query.apps.findFirst({ where: eq(apps.slug, appSlug) });
         if (targetApp) {
           const lastUserMsg = messages.filter((m: any) => m.role === "user").pop();
           if (lastUserMsg) {
-            const searchRes = await searchKnowledgeAction(lastUserMsg.content, aiApiKey, targetApp.id);
-            if (searchRes.success && searchRes.data && searchRes.data.length > 0) {
-              contextText = "\n\nRELEVANT PLATFORM INFO FOUND IN YOUR DATABASE:\n" + 
-                searchRes.data.map((d: any) => `[Source: ${d.sourceType}] ${d.content}`).join("\n---\n");
+            try {
+              const searchRes = await searchKnowledgeAction(lastUserMsg.content, aiApiKey, targetApp.id);
+              if (searchRes.success && searchRes.data && searchRes.data.length > 0) {
+                contextText = "\n\nRELEVANT PLATFORM INFO FOUND IN YOUR DATABASE:\n" + 
+                  searchRes.data.map((d: any) => `[Source: ${d.sourceType}] ${d.content}`).join("\n---\n");
+              }
+            } catch (searchErr) {
+              console.error("[ChatAPI] RAG search failed:", searchErr);
+              // Continue without RAG context rather than crashing
             }
           }
         }
@@ -45,6 +59,8 @@ export function createChatRouteHandler(config: ChatRouteConfig) {
       const personalizedSystem = userName
         ? `${baseSystem}\n\nThe user's name is ${userName}. Address them by name and personalize your advice to their context.`
         : baseSystem;
+
+      console.log(`[ChatAPI] Calling ${aiProvider} for user: ${userName || 'Guest'}`);
 
       const res = await fetch(provider.url, {
         method: "POST",
@@ -64,9 +80,10 @@ export function createChatRouteHandler(config: ChatRouteConfig) {
       });
 
       if (!res.ok) {
-        const err = await res.text();
+        const errText = await res.text();
+        console.error(`[ChatAPI] ${aiProvider} returned error:`, res.status, errText);
         return NextResponse.json(
-          { error: `API error: ${err}` },
+          { error: `API error from ${aiProvider}: ${errText}` },
           { status: res.status }
         );
       }
@@ -80,11 +97,12 @@ export function createChatRouteHandler(config: ChatRouteConfig) {
         },
       });
     } catch (err) {
-      console.error("Chat API error:", err);
+      console.error("[ChatAPI] Panic catch:", err);
       return NextResponse.json(
         { error: "Internal server error" },
         { status: 500 }
       );
     }
+
   };
 }

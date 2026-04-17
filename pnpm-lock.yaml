@@ -425,6 +425,9 @@ importers:
       '@platform/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@platform/interviews':
+        specifier: workspace:*
+        version: link:../../packages/interviews
       '@platform/llm':
         specifier: workspace:*
         version: link:../../packages/llm
@@ -596,6 +599,9 @@ importers:
       drizzle-orm:
         specifier: ^0.39.3
         version: 0.39.3(@types/pg@8.18.0)(pg@8.20.0)
+      framer-motion:
+        specifier: ^11.18.2
+        version: 11.18.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       lucide-react:
         specifier: ^0.453.0
         version: 0.453.0(react@18.3.1)
@@ -696,6 +702,52 @@ importers:
       '@types/pg':
         specifier: ^8.11.14
         version: 8.18.0
+      typescript:
+        specifier: 5.6.3
+        version: 5.6.3
+
+  packages/interviews:
+    dependencies:
+      '@platform/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@platform/config':
+        specifier: workspace:*
+        version: link:../config
+      '@platform/db':
+        specifier: workspace:*
+        version: link:../db
+      '@platform/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@supabase/supabase-js':
+        specifier: ^2.96.0
+        version: 2.99.0
+      '@tanstack/react-query':
+        specifier: ^5.60.5
+        version: 5.90.21(react@18.3.1)
+      date-fns:
+        specifier: ^3.6.0
+        version: 3.6.0
+      drizzle-orm:
+        specifier: ^0.39.3
+        version: 0.39.3(@types/pg@8.18.0)(pg@8.20.0)
+      lucide-react:
+        specifier: ^0.453.0
+        version: 0.453.0(react@18.3.1)
+      next:
+        specifier: ^15.0.0
+        version: 15.5.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: ^18.3.11
+        version: 18.3.28
+      '@types/react-dom':
+        specifier: ^18.3.1
+        version: 18.3.7(@types/react@18.3.28)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
       typescript:
         specifier: 5.6.3
         version: 5.6.3

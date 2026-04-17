@@ -11,9 +11,11 @@ import { createCircleAction } from '../actions/circle-actions';
 import { createMilestoneAction } from '../actions/milestone-actions';
 import { getAvailableCircleCategories } from '../lib/categories';
 import { cn } from '@platform/ui';
-import { Loader2, Plus, X, Sparkles } from 'lucide-react';
+import { Loader2, Plus, X, Sparkles, GripVertical } from 'lucide-react';
+import { Reorder } from 'framer-motion';
 
 interface MilestoneInput {
+  id: string;
   title: string;
   description: string;
 }
@@ -26,7 +28,15 @@ interface AiDraft {
   suggestedTargetMembers: number;
 }
 
-export function CreateCircle() {
+interface InitialCircleData {
+  title?: string;
+  description?: string;
+  category?: string;
+  imageUrl?: string;
+  milestones?: { title: string; description: string }[];
+}
+
+export function CreateCircle({ initialData }: { initialData?: InitialCircleData }) {
   const { user } = useAuth();
   const appConfig = useAppConfig();
   const { slug } = appConfig;
@@ -34,15 +44,18 @@ export function CreateCircle() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [category, setCategory] = useState('');
+  const [title, setTitle] = useState(initialData?.title || '');
+  const [description, setDescription] = useState(initialData?.description || '');
+  const [category, setCategory] = useState(initialData?.category || '');
   const [location, setLocation] = useState('');
   const [targetMembers, setTargetMembers] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
-  const [milestones, setMilestones] = useState<MilestoneInput[]>([
-    { title: '', description: '' },
-  ]);
+  const [imageUrl, setImageUrl] = useState(initialData?.imageUrl || '');
+  const [milestones, setMilestones] = useState<MilestoneInput[]>(
+    initialData?.milestones?.length 
+      ? initialData.milestones.map(m => ({ id: Math.random().toString(36).slice(2, 9), ...m }))
+      : [{ id: Math.random().toString(36).slice(2, 9), title: '', description: '' }]
+  );
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -70,7 +83,11 @@ export function CreateCircle() {
       setCategory(draft.category);
       setTargetMembers(String(draft.suggestedTargetMembers || ''));
       if (draft.milestones?.length) {
-        setMilestones(draft.milestones.map((m) => ({ title: m.title, description: m.description || '' })));
+        setMilestones(draft.milestones.map((m) => ({ 
+          id: Math.random().toString(36).slice(2, 9),
+          title: m.title, 
+          description: m.description || '' 
+        })));
       }
     } catch {
       setError('Could not generate draft. Please fill in manually.');
@@ -80,7 +97,7 @@ export function CreateCircle() {
   };
 
   const addMilestone = () => {
-    setMilestones([...milestones, { title: '', description: '' }]);
+    setMilestones([...milestones, { id: Math.random().toString(36).slice(2, 9), title: '', description: '' }]);
   };
 
   const removeMilestone = (idx: number) => {
@@ -272,9 +289,16 @@ export function CreateCircle() {
         {/* Milestones */}
         <div>
           <label className="text-sm font-medium text-foreground block mb-3">Milestones</label>
-          <div className="space-y-3">
+          <Reorder.Group axis="y" values={milestones} onReorder={setMilestones} className="space-y-3">
             {milestones.map((m, idx) => (
-              <div key={idx} className="flex gap-2 items-start">
+              <Reorder.Item 
+                key={m.id} 
+                value={m}
+                className="flex gap-2 items-start bg-card p-1 rounded-xl"
+              >
+                <div className="mt-2.5 cursor-grab active:cursor-grabbing text-muted-foreground/40 hover:text-muted-foreground transition-colors">
+                  <GripVertical className="h-4 w-4" />
+                </div>
                 <div className="flex-1 space-y-2">
                   <input
                     type="text"
@@ -295,14 +319,14 @@ export function CreateCircle() {
                   <button
                     type="button"
                     onClick={() => removeMilestone(idx)}
-                    className="p-2 text-muted-foreground hover:text-destructive transition-colors"
+                    className="p-2 mt-0.5 text-muted-foreground hover:text-destructive transition-colors"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 )}
-              </div>
+              </Reorder.Item>
             ))}
-          </div>
+          </Reorder.Group>
           <button
             type="button"
             onClick={addMilestone}

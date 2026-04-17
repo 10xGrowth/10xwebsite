@@ -6,37 +6,46 @@ import { Button } from "@platform/ui/components/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@platform/ui/components/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@platform/ui/components/select";
 import { useToast } from "@platform/ui";
-import { useAuth, supabase } from "@platform/auth";
+import { useAuth, supabase, useGlobalProfile } from "@platform/auth";
 import { useEffect, useRef } from "react";
 
 export function AccountSection() {
   const { toast } = useToast();
   const { user } = useAuth();
+  const { profile, updateProfile, loading: profileLoading } = useGlobalProfile();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const hasInitializedRef = useRef(false);
 
   const [formData, setFormData] = useState({
-    name: "User Name",
-    email: "user@example.com",
+    name: "",
+    email: "",
     role: "Student",
     activeProfile: "Global",
     avatarUrl: ""
   });
 
+  // Sync formData with profile data when it loads for the first time
   useEffect(() => {
-    if (user) {
-      setFormData(prev => ({ ...prev, email: user.email || "" }));
-      supabase.from('global_profiles').select('*').eq('id', user.id).single().then(({ data }: any) => {
-        if (data) {
-          setFormData(prev => ({ 
-            ...prev, 
-            name: data.full_name || prev.name,
-            avatarUrl: data.avatar_url || prev.avatarUrl
-          }));
-        }
-      });
+    if (user && profile && !hasInitializedRef.current) {
+      setFormData(prev => ({ 
+        ...prev, 
+        email: user.email || "",
+        name: profile.fullName || user.user_metadata?.full_name || user.user_metadata?.name || "",
+        avatarUrl: profile.avatarUrl || user.user_metadata?.avatar_url || user.user_metadata?.picture || ""
+      }));
+      hasInitializedRef.current = true;
+    } else if (user && !profile && !hasInitializedRef.current) {
+      // Fallback to user metadata if profile hasn't loaded yet
+      setFormData(prev => ({ 
+        ...prev, 
+        email: user.email || "",
+        name: user.user_metadata?.full_name || user.user_metadata?.name || "",
+        avatarUrl: user.user_metadata?.avatar_url || user.user_metadata?.picture || ""
+      }));
     }
-  }, [user]);
+  }, [user, profile]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -51,7 +60,7 @@ export function AccountSection() {
       const { data } = supabase.storage.from('community').getPublicUrl(path);
       const url = data.publicUrl;
       
-      const { error: updateError } = await supabase.from('global_profiles').update({ avatar_url: url }).eq('id', user.id);
+      const { error: updateError } = await updateProfile({ avatarUrl: url });
       if (updateError) throw updateError;
       
       setFormData(prev => ({ ...prev, avatarUrl: url }));
@@ -65,17 +74,38 @@ export function AccountSection() {
   };
 
   const handleSave = async () => {
-    if (!user) return;
+    if (!user || isSaving) return;
+    setIsSaving(true);
     try {
-      await supabase.from('global_profiles').update({ full_name: formData.name }).eq('id', user.id);
+      // 1. Update Auth Metadata (for immediate UI update in UserMenu)
+      const { error: authError } = await supabase.auth.updateUser({
+        data: { full_name: formData.name, name: formData.name }
+      });
+      if (authError) console.error("Auth update error:", authError);
+
+      // 2. Update Global Profile (for database record)
+      const { error: profileError } = await updateProfile({ fullName: formData.name });
+      if (profileError) throw profileError;
+      
       toast({
         title: "Settings saved",
         description: "Your account settings have been updated.",
       });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Error", description: err.message });
+      console.error("Save error:", err);
+      toast({ 
+        variant: "destructive", 
+        title: "Error saving settings", 
+        description: err.message || "An unexpected error occurred. Please try again." 
+      });
+    } finally {
+      setIsSaving(false);
     }
   };
+
+  if (profileLoading && !formData.name) {
+    return <div className="flex items-center justify-center p-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></div>;
+  }
 
   return (
     <div className="space-y-6">
@@ -87,8 +117,8 @@ export function AccountSection() {
         <CardContent className="space-y-6">
           <div className="flex items-center gap-6">
             <Avatar className="h-24 w-24">
-              <AvatarImage src={formData.avatarUrl} alt="Profile" />
-              <AvatarFallback>{formData.name.charAt(0)}</AvatarFallback>
+              <AvatarImage src={formData.avatarUrl} alt="Profile" className="object-cover" />
+              <AvatarFallback className="text-xl">{formData.name ? formData.name.charAt(0).toUpperCase() : user?.email?.charAt(0).toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="space-y-2">
               <input type="file" accept="image/*" className="hidden" ref={fileInputRef} onChange={handleFileChange} />
@@ -104,7 +134,7 @@ export function AccountSection() {
               <Label htmlFor="name">Full Name</Label>
               <Input 
                 id="name" 
-                placeholder="Full Name" 
+                placeholder="Enter your full name" 
                 value={formData.name}
                 onChange={(e) => setFormData({...formData, name: e.target.value})}
               />
@@ -116,8 +146,10 @@ export function AccountSection() {
                 type="email" 
                 placeholder="user@example.com" 
                 value={formData.email}
-                onChange={(e) => setFormData({...formData, email: e.target.value})}
+                disabled
+                className="bg-muted/50"
               />
+              <p className="text-xs text-muted-foreground">Email cannot be changed here.</p>
             </div>
           </div>
           
@@ -132,6 +164,7 @@ export function AccountSection() {
                   <SelectItem value="Student">Student</SelectItem>
                   <SelectItem value="Entrepreneur">Entrepreneur</SelectItem>
                   <SelectItem value="Mentor">Mentor</SelectItem>
+                  <SelectItem value="Professional">Professional</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -150,7 +183,9 @@ export function AccountSection() {
             </div>
           </div>
           
-          <Button onClick={handleSave}>Save Changes</Button>
+          <Button onClick={handleSave} className="w-full sm:w-auto" disabled={isSaving}>
+            {isSaving ? "Saving..." : "Save Changes"}
+          </Button>
         </CardContent>
       </Card>
     </div>

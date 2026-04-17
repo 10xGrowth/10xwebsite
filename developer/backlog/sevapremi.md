@@ -1,23 +1,41 @@
 ---
 title: "SevaPremi Backlog"
-updated: "2026-04-05"
+updated: "2026-04-17"
 ---
 
 # SevaPremi Backlog
 
 ## High Priority (Phase 1 Remaining)
 
-### Run Database Push & Seed
+### Run Database Push & Seed (Circles + Interviews)
 - **Priority:** high
 - **Status:** not-started
-- **Description:** Run `pnpm db:push` to create circle tables in test DB, then `pnpm db:seed` to populate demo data.
+- **Description:** Run `pnpm db:push` + `pnpm db:push:prod` to create all new tables (circles + 12 interview tables), then `pnpm db:seed` for demo data (circles, interview tags, demo featured interview).
 - **Scope:** CLI commands, `packages/db/src/schema.ts`, `packages/db/src/seed.ts`
 
-### Manual Testing
+### Create Supabase Storage Bucket
+- **Priority:** high
+- **Status:** not-started
+- **Description:** Create `changemaker-media` bucket in Supabase (public read, authenticated write) for interview media uploads. Required before testing MediaUploader.
+- **Scope:** Supabase dashboard → Storage → New bucket
+
+### Apply RLS Policies for Interview Tables
+- **Priority:** high
+- **Status:** not-started
+- **Description:** Apply Row Level Security policies for all 12 interview tables in both test and production Supabase projects. SQL provided in session history — public SELECT where `visibility='public'`, INSERT/UPDATE gated to owner, `is_featured` requires `is_admin=true`.
+- **Scope:** Supabase SQL editor (test and live)
+
+### Manual Testing (Circles)
 - **Priority:** high
 - **Status:** not-started
 - **Description:** Test: browse circles, view circle detail, join circle, create circle with AI draft, community feed.
-- **Scope:** All sevapremi routes
+- **Scope:** All circle sevapremi routes
+
+### Manual Testing (Changemaker Interviews)
+- **Priority:** high
+- **Status:** not-started
+- **Description:** Test: signup → dashboard → My Interview → OnboardingWizard creates handle → editor. Add entries to Past/Present/Future. Upload image, paste YouTube embed, add link. Publish → incognito → /changemakers/[handle] renders. Feed at /changemakers. AMA question + Realtime. Send invite → accept invite token → pre-seeded editor.
+- **Scope:** All interview sevapremi routes
 
 ## High Priority (Phase 2)
 
