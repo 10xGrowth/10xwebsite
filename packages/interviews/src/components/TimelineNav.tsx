@@ -13,42 +13,58 @@ export function TimelineNav({ sections }: TimelineNavProps) {
 
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
-    for (const s of sections) {
-      const el = document.getElementById(`section-${s.kind}`);
-      if (!el) continue;
-      const io = new IntersectionObserver(
+    for (const section of sections) {
+      const element = document.getElementById(`section-${section.kind}`);
+      if (!element) continue;
+      const observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (entry.isIntersecting) setActive(s.kind);
+            if (entry.isIntersecting) setActive(section.kind);
           }
         },
         { rootMargin: '-40% 0px -55% 0px' },
       );
-      io.observe(el);
-      observers.push(io);
+      observer.observe(element);
+      observers.push(observer);
     }
-    return () => observers.forEach((o) => o.disconnect());
+    return () => observers.forEach((observer) => observer.disconnect());
   }, [sections]);
 
+  if (sections.length === 0) return null;
+
   return (
-    <nav className="sticky top-24 hidden lg:block">
-      <ul className="space-y-1 border-l border-border pl-4">
-        {sections.map((s) => (
-          <li key={s.id}>
-            <a
-              href={`#section-${s.kind}`}
-              className={cn(
-                'block text-sm py-1 -ml-5 pl-5 border-l-2 transition-colors',
-                active === s.kind
-                  ? 'border-primary text-primary font-medium'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {s.title}
-            </a>
-          </li>
-        ))}
-      </ul>
+    <nav className="sticky top-28 hidden self-start lg:block">
+      <div className="rounded-[24px] border border-border/70 bg-card/80 p-5 shadow-sm backdrop-blur-sm">
+        <p className="text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground">
+          On this page
+        </p>
+
+        <ul className="mt-4 space-y-2">
+          {sections.map((section) => (
+            <li key={section.id}>
+              <a
+                href={`#section-${section.kind}`}
+                className={cn(
+                  'group flex items-start gap-3 rounded-2xl px-3 py-2 text-sm transition-colors',
+                  active === section.kind
+                    ? 'bg-primary/10 text-primary'
+                    : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
+                )}
+              >
+                <span
+                  className={cn(
+                    'mt-1 h-2.5 w-2.5 rounded-full transition-colors',
+                    active === section.kind
+                      ? 'bg-primary'
+                      : 'bg-border group-hover:bg-primary/50',
+                  )}
+                />
+                <span className="flex-1">{section.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   );
 }
