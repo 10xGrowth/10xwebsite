@@ -15,6 +15,7 @@ Impact-driven collective action platform for social change.
 
 | Feature | Status | Config |
 |---------|--------|--------|
+| Changemakers | Enabled | Interviews with Past/Present/Future/AMA sections, invite flow |
 | Circles | Enabled | Categories: environment, education, health, sanitation, womens_empowerment, rural_development |
 | Community | Enabled | Post types: story, idea, event, problem, solution, circle_update, learning |
 | Chat | Disabled | — |
@@ -22,7 +23,7 @@ Impact-driven collective action platform for social change.
 
 ## Navigation
 
-Home, Circles (/circles), Community (/community), About (#about)
+Home, Changemakers (/changemakers), Circles (/circles), Community (/community), About (#about)
 
 ## Pages & Routes
 
@@ -38,6 +39,10 @@ Home, Circles (/circles), Community (/community), About (#about)
 - `Testimonials` — Social proof
 - `CTA` — Orange gradient signup/browse CTAs
 
+### Changemakers
+- `/changemakers` — Public feed of all published interviews (sorted featured-first)
+- `/changemakers/[handle]` — Public interview page (header + timeline nav + sections + AMA)
+
 ### Circles
 - `/circles` — Browse circles with filters
 - `/circles/create` — Create circle with AI draft support
@@ -50,29 +55,44 @@ Home, Circles (/circles), Community (/community), About (#about)
 - `/dashboard` — Main dashboard with circle-focused stats
 - `/dashboard/settings`, `/dashboard/billing`
 - `/dashboard/my-posts`, `/dashboard/my-circles`
+- `/dashboard/my-interview` — Changemaker interview editor (OnboardingWizard on first visit)
+- `/dashboard/my-interview/invites` — Invite management (list + InviteModal)
+
+### Invite Acceptance
+- `/invite/[token]` — Accept invite (login-gate → creates draft interview)
 
 ### Auth
 - `/login`, `/signup`, `/forgot-password`, `/reset-password`
 - `/profile`, `/myprofile`
 
-## API Routes (3)
+## API Routes (5)
 
 | Method | Route | Purpose |
 |--------|-------|---------|
 | POST | `/api/chat` | Chat endpoint (chat feature disabled in config, but route exists) |
 | GET | `/api/chat/history` | Chat conversation history |
 | POST | `/api/circles/ai-draft` | AI-generated circle draft (structured JSON) |
+| POST | `/api/interviews/invites/send` | Send invite email via Resend |
 
 ## Implementation Status
 
-**Phase 1: COMPLETE** (build passes)
+**Circles Phase 1: COMPLETE** (build passes)
 - App scaffold, circle schema, @platform/circles package, seed data, all routes, landing page, AI co-creator
 - Pending: `pnpm db:push` + `pnpm db:seed`, manual testing
+
+**Changemakers Phase 1: COMPLETE** (build passes)
+- @platform/interviews package, 12 new DB tables, all routes (public/dashboard/invite), email API
+- Pending: `pnpm db:push` + `pnpm db:seed`, create `changemaker-media` Supabase bucket, apply RLS policies
 
 **Phase 2: NOT STARTED**
 - Razorpay payment integration for donations
 - Simple points/gamification system
 - Location-based filtering (state/city dropdowns)
+
+**Changemakers Phase 2 (deferred):**
+- Transcription for uploaded audio/video (schema column `transcript_text` reserved)
+- AI summaries (`summary` column reserved)
+- Network graph of changemakers
 
 **Phase 3+: FUTURE**
 - Translation (next-intl + LLM)

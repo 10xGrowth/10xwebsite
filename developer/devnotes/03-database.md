@@ -68,6 +68,8 @@ The seed script (`packages/db/src/seed.ts`) populates:
 | **Profile types** | 8 types: entrepreneur, investor, student, professional, etc. |
 | **Post type permissions** | Which profile types can create which post types |
 | **SevaPremi demo circles** | 4 circles with members, milestones, funds, and posts |
+| **Interview tags** | 12 global tags (environment, education, health, women's empowerment, rural dev, etc.) |
+| **SevaPremi demo interview** | 1 featured interview (Ishani Nair) with 7 sections, 6 entries, 3 links, 3 AMA questions |
 
 ## Row Level Security (RLS)
 
@@ -87,7 +89,7 @@ This means:
 
 ## Schema Overview
 
-The schema defines **25 tables** organized into functional groups:
+The schema defines **37 tables** organized into functional groups:
 
 ### Legacy Tables
 
@@ -143,6 +145,23 @@ The schema defines **25 tables** organized into functional groups:
 |-------|---------|
 | `wallets` | User wallet balances |
 | `walletTransactions` | Transaction history (credits, debits) |
+
+### Changemaker Interviews (SevaPremi)
+
+| Table | Purpose |
+|-------|---------|
+| `changemakerInterviews` | Header record — one per user. `user_id` UNIQUE, `handle` UNIQUE, `visibility` (draft/public/unlisted), `is_featured` (admin-only) |
+| `interviewSections` | Ordered sections within an interview (kind: past/present/future/support_requested/support_offered/links/ama/custom) |
+| `interviewEntries` | Timeline cards inside a section (kind: text/video/audio/image/link/milestone) |
+| `interviewMedia` | Media attached to entries or interview header (upload path + optional embed URL) |
+| `interviewLinks` | External links at interview or entry level |
+| `interviewTags` | Global tag dictionary (slug + label + kind: skill/cause/focus_area) |
+| `interviewTagMap` | M2M join between interviews and tags |
+| `interviewAmaQuestions` | Public questions with upvote count and status (pending/answered/hidden) |
+| `interviewAmaAnswers` | One answer per question (UNIQUE on questionId), supports text/embed/media |
+| `interviewAmaUpvotes` | Deduplicated upvotes (composite PK: questionId + userId) |
+| `interviewInvites` | Invite tokens with TTL, status, and accepted interview reference |
+| `interviewVersions` | Full JSON snapshot of interview tree before each mutation (audit trail) |
 
 ## Package Exports
 

@@ -52,7 +52,7 @@ Located in `packages/ui/src/components/dashboard/`:
 - Social icons: Twitter, LinkedIn, Instagram + **WhatsApp** (`wa.me/919820020753`) with a dynamically-generated, page-aware message
 - WhatsApp message is personalised per app and per page (e.g. "I'm setting up a Circle on SevaPremi…")
 
-## shadcn/ui Components (53)
+## shadcn/ui Components (54)
 
 Located in `packages/ui/src/components/`. **Do NOT manually edit** — regenerate via shadcn CLI.
 

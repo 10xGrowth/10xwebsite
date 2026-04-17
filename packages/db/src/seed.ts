@@ -5,6 +5,9 @@ import {
   circleFunds, globalProfiles, userProfiles,
   userAppMemberships, posts, comments, likes,
   bookmarks, postResponses, wallets,
+  changemakerInterviews, interviewSections, interviewEntries,
+  interviewMedia, interviewLinks, interviewTags, interviewTagMap,
+  interviewAmaQuestions, interviewAmaUpvotes,
 } from "./schema";
 import { eq, and, sql } from "drizzle-orm";
 
@@ -14,6 +17,10 @@ async function seed() {
   // 1. Truncate existing data (Clean slate)
   console.log("🧹 Truncating existing data...");
   const tables = [
+    "interview_ama_upvotes", "interview_ama_answers", "interview_ama_questions",
+    "interview_tag_map", "interview_tags", "interview_links", "interview_media",
+    "interview_entries", "interview_sections", "interview_versions", "interview_invites",
+    "changemaker_interviews",
     "comments", "likes", "bookmarks", "post_responses", "posts",
     "circle_milestones", "circle_funds", "circle_memberships", "circles",
     "user_app_memberships", "user_profiles", "global_profiles", "wallets", "wallet_transactions", "notifications", "chat_messages", "chat_sessions", "journey_updates", "post_journeys", "donations", "user_points"
@@ -246,6 +253,124 @@ async function seed() {
         message: post.postType === 'event' ? "Registering for the event! Will be there with 2 friends." : "I am very interested in this opportunity. Please see my attached profile.",
         status: "pending",
       });
+    }
+  }
+
+  // 7. Changemaker Interviews
+  console.log("🎙️ Seeding changemaker interviews...");
+
+  const interviewTagSeeds = [
+    { slug: "environment", label: "Environment", kind: "cause" },
+    { slug: "education", label: "Education", kind: "cause" },
+    { slug: "health", label: "Health", kind: "cause" },
+    { slug: "womens-empowerment", label: "Women's Empowerment", kind: "cause" },
+    { slug: "rural-development", label: "Rural Development", kind: "cause" },
+    { slug: "sanitation", label: "Sanitation", kind: "cause" },
+    { slug: "tech-for-good", label: "Tech for Good", kind: "cause" },
+    { slug: "climate", label: "Climate", kind: "cause" },
+    { slug: "mentorship", label: "Mentorship", kind: "skill" },
+    { slug: "fundraising", label: "Fundraising", kind: "skill" },
+    { slug: "policy", label: "Policy", kind: "skill" },
+    { slug: "community-organizing", label: "Community Organizing", kind: "skill" },
+  ];
+  const tagIdMap: Record<string, string> = {};
+  for (const tag of interviewTagSeeds) {
+    const [row] = await db.insert(interviewTags).values(tag).returning();
+    tagIdMap[tag.slug] = row.id;
+  }
+
+  // Demo featured interview for Ishani Nair (SevaPremi user, ngo+organizer)
+  const demoUserId = "00000000-0000-0000-0000-000000000002";
+  const sevapremiAppId = appMap["sevapremi"];
+
+  const [demoInterview] = await db.insert(changemakerInterviews).values({
+    userId: demoUserId,
+    appId: sevapremiAppId,
+    handle: "ishani-nair",
+    displayName: "Ishani Nair",
+    tagline: "Building circular economies in Bengaluru, one neighbourhood at a time.",
+    photoUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=Ishani Nair",
+    introVideoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    introVideoKind: "embed",
+    locationText: "Bengaluru, Karnataka",
+    focusAreas: ["Environment", "Community Organizing", "Rural Development"],
+    isFeatured: true,
+    visibility: "public",
+    publishedAt: new Date(),
+  }).returning();
+
+  for (const slug of ["environment", "community-organizing", "rural-development"]) {
+    await db.insert(interviewTagMap).values({ interviewId: demoInterview.id, tagId: tagIdMap[slug] });
+  }
+
+  const defaultSections = [
+    { kind: "past", title: "The Past", description: "Where I come from and what shaped me.", position: 0 },
+    { kind: "present", title: "The Present", description: "What I'm working on right now.", position: 1 },
+    { kind: "future", title: "The Future", description: "Where I'm headed.", position: 2 },
+    { kind: "support_requested", title: "Support I'm Looking For", description: "Ways the community can help.", position: 3 },
+    { kind: "support_offered", title: "Support I Can Offer", description: "How I can help others.", position: 4 },
+    { kind: "links", title: "Links", description: "Find me around the web.", position: 5 },
+    { kind: "ama", title: "Ask Me Anything", description: "Open questions from the community.", position: 6 },
+  ];
+  const sectionIdByKind: Record<string, string> = {};
+  for (const s of defaultSections) {
+    const [row] = await db.insert(interviewSections).values({ interviewId: demoInterview.id, ...s }).returning();
+    sectionIdByKind[s.kind] = row.id;
+  }
+
+  const demoEntries: Array<{ kind: string; title: string; body: string; position: number; startDate?: string; endDate?: string }> = [
+    { kind: "past", title: "Founding Waste Warriors Collective", body: "In 2018 we started with five volunteers collecting segregated waste from three apartment complexes. Today we serve over 200 communities.", position: 0, startDate: "2018-01-01", endDate: "2020-12-31" },
+    { kind: "past", title: "Walking the talk with panchayat leaders", body: "Two years in rural Karnataka building trust with local councils on sanitation.", position: 1, startDate: "2021-02-01", endDate: "2022-11-30" },
+    { kind: "present", title: "Neighborhood composting hubs", body: "We are piloting five composting hubs in partnership with the BBMP. Looking for one more anchor resident per ward.", position: 0 },
+    { kind: "future", title: "A million households by 2030", body: "Open-sourcing our playbook so any city can replicate the model.", position: 0 },
+    { kind: "support_requested", title: "Intros to CSR heads", body: "We're raising ₹2Cr to fund 20 new composting hubs. Warm intros welcomed.", position: 0 },
+    { kind: "support_offered", title: "Mentoring young founders", body: "Happy to spend 30 min with anyone starting a waste-management venture in India.", position: 0 },
+  ];
+  for (const e of demoEntries) {
+    await db.insert(interviewEntries).values({
+      sectionId: sectionIdByKind[e.kind],
+      title: e.title,
+      body: e.body,
+      kind: "text",
+      position: e.position,
+      startDate: e.startDate,
+      endDate: e.endDate,
+    });
+  }
+
+  const demoLinks = [
+    { url: "https://wastewarriors.example.org", label: "Waste Warriors Collective" },
+    { url: "https://www.linkedin.com/in/ishani-nair", label: "LinkedIn" },
+    { url: "https://twitter.com/ishani_nair", label: "Twitter / X" },
+  ];
+  for (let i = 0; i < demoLinks.length; i++) {
+    await db.insert(interviewLinks).values({
+      interviewId: demoInterview.id,
+      url: demoLinks[i].url,
+      label: demoLinks[i].label,
+      position: i,
+    });
+  }
+
+  // AMA questions from other users
+  const amaSeeds = [
+    { askerId: "00000000-0000-0000-0000-000000000006", question: "How did you convince the first apartment complex to join?", upvoteCount: 7 },
+    { askerId: "00000000-0000-0000-0000-000000000014", question: "What's the biggest operational challenge with composting at ward level?", upvoteCount: 4 },
+    { askerId: "00000000-0000-0000-0000-000000000008", question: "Are you hiring community organizers in Bengaluru?", upvoteCount: 2 },
+  ];
+  for (const q of amaSeeds) {
+    const [row] = await db.insert(interviewAmaQuestions).values({
+      interviewId: demoInterview.id,
+      askerId: q.askerId,
+      question: q.question,
+      upvoteCount: q.upvoteCount,
+    }).returning();
+    // Seed corresponding upvote rows (the asker + N-1 others) so counts match a real dataset
+    const upvoters = userIds.slice(0, q.upvoteCount);
+    for (const u of upvoters) {
+      try {
+        await db.insert(interviewAmaUpvotes).values({ questionId: row.id, userId: u });
+      } catch {}
     }
   }
 
