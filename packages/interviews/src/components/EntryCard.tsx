@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { cn } from '@platform/ui';
 import type { InterviewEntryRow, InterviewMediaRow, InterviewLinkRow } from '../hooks/use-interview';
 import { MediaPlayer } from './MediaPlayer';
@@ -12,62 +12,98 @@ interface EntryCardProps {
   links?: InterviewLinkRow[];
 }
 
+function formatMonthYear(value: string | null): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value.slice(0, 7);
+
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+}
+
 function formatRange(start: string | null, end: string | null): string | null {
-  if (!start && !end) return null;
-  const fmt = (s: string | null) => (s ? s.slice(0, 7) : '…');
-  return `${fmt(start)} — ${fmt(end) === '…' ? 'present' : fmt(end)}`;
+  const startLabel = formatMonthYear(start);
+  const endLabel = formatMonthYear(end);
+
+  if (!startLabel && !endLabel) return null;
+  if (startLabel && !endLabel) return `${startLabel} - Present`;
+  if (!startLabel && endLabel) return `Until ${endLabel}`;
+  if (startLabel === endLabel) return startLabel;
+
+  return `${startLabel} - ${endLabel}`;
 }
 
 export function EntryCard({ entry, media = [], links = [] }: EntryCardProps) {
   const [expanded, setExpanded] = useState(false);
   const range = formatRange(entry.start_date, entry.end_date);
-  const hasExpandable = (entry.body && entry.body.length > 180) || media.length > 0 || links.length > 0;
-  const bodyPreview = entry.body && entry.body.length > 180 && !expanded
-    ? `${entry.body.slice(0, 180)}…`
+  const orderedMedia = [...media].sort((a, b) => a.position - b.position);
+  const orderedLinks = [...links].sort((a, b) => a.position - b.position);
+  const isLongBody = Boolean(entry.body && entry.body.length > 260);
+  const bodyPreview = entry.body && isLongBody && !expanded
+    ? `${entry.body.slice(0, 257).trimEnd()}...`
     : entry.body;
 
   return (
-    <article className="bg-card rounded-2xl border border-border p-5 hover:border-primary/30 transition-colors">
-      {range && (
-        <div className="text-xs text-muted-foreground mb-1">{range}</div>
-      )}
-      {entry.title && (
-        <h3 className="text-lg font-semibold text-foreground mb-2">{entry.title}</h3>
-      )}
+    <article className="rounded-[24px] border border-border/70 bg-background/80 p-5 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          {entry.title && (
+            <h3 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+              {entry.title}
+            </h3>
+          )}
+          {range && (
+            <div className="mt-2 inline-flex items-center rounded-full border border-secondary/15 bg-secondary/10 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-secondary">
+              {range}
+            </div>
+          )}
+        </div>
+      </div>
+
       {bodyPreview && (
-        <p className="text-sm text-muted-foreground whitespace-pre-wrap mb-3">{bodyPreview}</p>
+        <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-foreground/80 sm:text-base">
+          {bodyPreview}
+        </p>
       )}
 
-      {expanded && media.length > 0 && (
-        <div className="space-y-3 mb-3">
-          {media.map((m) => (
-            <MediaPlayer key={m.id} url={m.url} kind={m.kind} thumbnailUrl={m.thumbnail_url} />
+      {orderedMedia.length > 0 && (
+        <div className={cn('mt-5 grid gap-3', orderedMedia.length > 1 && 'md:grid-cols-2')}>
+          {orderedMedia.map((item) => (
+            <MediaPlayer
+              key={item.id}
+              url={item.url}
+              kind={item.kind}
+              thumbnailUrl={item.thumbnail_url}
+              variant="entry"
+            />
           ))}
         </div>
       )}
 
-      {expanded && links.length > 0 && (
-        <ul className="space-y-1 mb-3">
-          {links.map((l) => (
-            <li key={l.id}>
-              <a
-                href={l.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm text-primary underline break-all"
-              >
-                {l.label ?? l.url}
-              </a>
-            </li>
+      {orderedLinks.length > 0 && (
+        <div className="mt-5 flex flex-col gap-2">
+          {orderedLinks.map((link) => (
+            <a
+              key={link.id}
+              href={link.url}
+              target="_blank"
+              rel="noreferrer"
+              className="group inline-flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card px-4 py-3 text-sm transition hover:border-primary/25 hover:bg-white"
+            >
+              <span className="min-w-0 truncate text-foreground">{link.label ?? link.url}</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+            </a>
           ))}
-        </ul>
+        </div>
       )}
 
-      {hasExpandable && (
+      {isLongBody && (
         <button
           type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+          onClick={() => setExpanded((value) => !value)}
+          className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border/70 px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/20 hover:text-foreground"
         >
           <ChevronDown
             className={cn('h-3.5 w-3.5 transition-transform', expanded && 'rotate-180')}

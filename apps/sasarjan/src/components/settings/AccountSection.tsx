@@ -60,7 +60,7 @@ export function AccountSection() {
       const { data } = supabase.storage.from('community').getPublicUrl(path);
       const url = data.publicUrl;
       
-      const { error: updateError } = await updateProfile({ avatarUrl: url });
+      const { error: updateError } = await updateProfile({ avatarUrl: url }) ?? {};
       if (updateError) throw updateError;
       
       setFormData(prev => ({ ...prev, avatarUrl: url }));
@@ -84,7 +84,7 @@ export function AccountSection() {
       if (authError) console.error("Auth update error:", authError);
 
       // 2. Update Global Profile (for database record)
-      const { error: profileError } = await updateProfile({ fullName: formData.name });
+      const { error: profileError } = await updateProfile({ fullName: formData.name }) ?? {};
       if (profileError) throw profileError;
       
       toast({

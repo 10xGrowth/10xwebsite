@@ -9,6 +9,7 @@ export default {
     "../../packages/auth/src/**/*.{js,jsx,ts,tsx}",
     "../../packages/circles/src/**/*.{js,jsx,ts,tsx}",
     "../../packages/community/src/**/*.{js,jsx,ts,tsx}",
+    "../../packages/interviews/src/**/*.{js,jsx,ts,tsx}",
     "../../packages/llm/src/**/*.{js,jsx,ts,tsx}",
   ],
   theme: {
