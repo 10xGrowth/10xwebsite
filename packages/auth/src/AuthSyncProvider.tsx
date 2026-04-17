@@ -17,24 +17,53 @@ export function AuthSyncProvider({ children }: AuthSyncProviderProps) {
         const user = session.user;
         
         try {
+          // 0. Extract metadata (handling Google specific 'picture' field)
+          const metadata = user.user_metadata || {};
+          const avatarUrl = metadata.avatar_url || metadata.picture || metadata.image || null;
+          const fullName = metadata.full_name || metadata.name || user.email?.split('@')[0] || "User";
+
           // 1. Sync Global Profile
           const { data: existingProfile, error: profileFetchError } = await supabase
             .from("global_profiles")
-            .select("id")
+            .select("id, full_name, avatar_url")
             .eq("id", user.id)
             .single();
 
           if (profileFetchError && profileFetchError.code === "PGRST116") {
             // Profile doesn't exist, create it
-            const fullName = user.user_metadata?.full_name || user.email?.split('@')[0] || "User";
             const { error: upsertError } = await supabase.from("global_profiles").upsert({
               id: user.id,
               full_name: fullName,
               email: user.email!,
-              avatar_url: user.user_metadata?.avatar_url || null,
+              avatar_url: avatarUrl,
             });
             if (upsertError) {
               console.error("[AuthSync] Error creating global profile:", upsertError.message, upsertError.details);
+            }
+          } else if (existingProfile) {
+            // Sync: Update name or avatar if they are missing or out of sync with provider
+            const updates: Record<string, any> = {};
+            
+            // Sync avatar if it changed or is missing
+            if (avatarUrl && (!existingProfile.avatar_url || existingProfile.avatar_url !== avatarUrl)) {
+              updates.avatar_url = avatarUrl;
+            }
+            
+            // Sync name if it's currently a placeholder or missing
+            const isPlaceholder = !existingProfile.full_name || 
+                                 existingProfile.full_name === "User" || 
+                                 existingProfile.full_name === "User Name" || 
+                                 existingProfile.full_name === "Not set";
+                                 
+            if (fullName && (isPlaceholder || (fullName !== "User" && existingProfile.full_name === "User"))) {
+              updates.full_name = fullName;
+            }
+
+            if (Object.keys(updates).length > 0) {
+              await supabase
+                .from("global_profiles")
+                .update(updates)
+                .eq("id", user.id);
             }
           }
 

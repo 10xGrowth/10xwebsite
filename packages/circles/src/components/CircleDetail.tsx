@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useAuth } from '@platform/auth';
 import { cn, useToast } from '@platform/ui';
 import { Button } from '@platform/ui/components/button';
@@ -68,6 +69,7 @@ export function CircleDetail({ circleId }: CircleDetailProps) {
   const { toast } = useToast();
   const { data, isLoading } = useCircleDetail(circleId);
   const circle = data as CircleData | null | undefined;
+  const [showAllMembers, setShowAllMembers] = useState(false);
 
   const handleInvite = async () => {
     const url = window.location.href;
@@ -223,13 +225,13 @@ export function CircleDetail({ circleId }: CircleDetailProps) {
               Members ({circle.memberCount})
             </h3>
             <div className="space-y-3">
-              {circle.members.slice(0, 10).map((member) => (
+              {(showAllMembers ? circle.members : circle.members.slice(0, 5)).map((member) => (
                 <div key={member.id} className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-xs font-medium text-muted-foreground">
-                    {member.user.fullName.charAt(0).toUpperCase()}
+                    {member.user.fullName?.charAt(0).toUpperCase() ?? '?'}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-foreground truncate">{member.user.fullName}</p>
+                    <p className="text-sm text-foreground truncate">{member.user.fullName ?? 'Anonymous'}</p>
                   </div>
                   {member.role !== 'member' && (
                     <span className="text-[10px] font-medium text-primary capitalize px-1.5 py-0.5 rounded bg-primary/10">
@@ -238,8 +240,23 @@ export function CircleDetail({ circleId }: CircleDetailProps) {
                   )}
                 </div>
               ))}
-              {circle.memberCount > 10 && (
-                <p className="text-xs text-muted-foreground">+{circle.memberCount - 10} more</p>
+              {circle.members.length > 5 && !showAllMembers && (
+                <button 
+                  type="button"
+                  onClick={() => setShowAllMembers(true)}
+                  className="text-xs text-primary hover:underline w-full text-left pt-2 font-medium"
+                >
+                  Show all {circle.members.length} members
+                </button>
+              )}
+              {showAllMembers && circle.members.length > 5 && (
+                <button 
+                  type="button"
+                  onClick={() => setShowAllMembers(false)}
+                  className="text-xs text-muted-foreground hover:underline w-full text-left pt-2"
+                >
+                  Show less
+                </button>
               )}
             </div>
           </div>
