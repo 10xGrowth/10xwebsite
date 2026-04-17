@@ -43,11 +43,11 @@ export function usePosts(filter: PostFilter = {}) {
           .from('posts')
           .select(`
             *,
-            user:global_profiles!user_id (full_name, avatar_url),
+            user:global_profiles (full_name, avatar_url),
             likes (id, user_id),
             comments (
               id, comment_text, created_at,
-              user:global_profiles!user_id (full_name, avatar_url)
+              user:global_profiles (full_name, avatar_url)
             ),
             bookmarks (id, user_id)
           `)

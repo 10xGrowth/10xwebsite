@@ -54,7 +54,7 @@ export function UserMenu({ className }: UserMenuProps) {
           <DropdownMenuLabel className="font-normal border-b pb-2">
             <div className="flex flex-col space-y-1">
               <p className="text-sm font-medium leading-none">
-                {user.user_metadata?.full_name || "Profile"}
+                {(profile as any)?.fullName || user.user_metadata?.full_name || user.user_metadata?.name || "Profile"}
               </p>
               <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
             </div>

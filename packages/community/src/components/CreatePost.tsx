@@ -58,7 +58,7 @@ export function CreatePost() {
       } else {
         const newFiles = [...selectedFiles, ...files].slice(0, 10); // Limit to 10
         setSelectedFiles(newFiles);
-        
+
         const newPreviews = files.map(file => URL.createObjectURL(file));
         setPreviewUrls(prev => [...prev, ...newPreviews].slice(0, 10));
       }
@@ -74,7 +74,7 @@ export function CreatePost() {
     if (newPreviews[index]) URL.revokeObjectURL(newPreviews[index]);
     newPreviews.splice(index, 1);
     setPreviewUrls(newPreviews);
-    
+
     if (newFiles.length === 0 && fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -101,12 +101,10 @@ export function CreatePost() {
 
     setIsSubmitting(true);
     try {
-      const imageUrls: string[] = [];
+      let imageUrls: string[] = [];
       if (selectedFiles.length > 0) {
-        for (const file of selectedFiles) {
-          const url = await uploadImage(file);
-          imageUrls.push(url);
-        }
+        // Parallel uploads for significant performance boost
+        imageUrls = await Promise.all(selectedFiles.map(file => uploadImage(file)));
       }
       const primaryImageUrl = imageUrls.length > 0 ? imageUrls[0] : null;
 
@@ -141,15 +139,15 @@ export function CreatePost() {
         setTitle(''); setDescription(''); setLinkUrl('');
         setMetadata({}); setIsCrossApp(false); setResponsesEnabled(false);
         clearFiles(); setIsExpanded(false);
-        toast({ 
-          title: submitTypeRef.current === 'draft' ? 'Draft Saved' : 'Posted!', 
-          description: submitTypeRef.current === 'draft' ? 'Your post was saved to drafts.' : 'Your post was shared with the community.' 
+        toast({
+          title: submitTypeRef.current === 'draft' ? 'Draft Saved' : 'Posted!',
+          description: submitTypeRef.current === 'draft' ? 'Your post was saved to drafts.' : 'Your post was shared with the community.'
         });
       } else {
-        toast({ 
-          variant: 'destructive', 
-          title: 'Action Failed', 
-          description: result.error || 'Failed to create post.' 
+        toast({
+          variant: 'destructive',
+          title: 'Action Failed',
+          description: result.error || 'Failed to create post.'
         });
       }
     } catch (err: any) {
@@ -218,13 +216,13 @@ export function CreatePost() {
 
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-muted-foreground px-1">Attachment</label>
-                  <input 
-                    type="file" 
-                    accept="image/*" 
+                  <input
+                    type="file"
+                    accept="image/*"
                     multiple={isMultiImageAllowed}
-                    className="hidden" 
-                    ref={fileInputRef} 
-                    onChange={handleFileChange} 
+                    className="hidden"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
                   />
                   <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()}>
                     <Upload className="mr-2 h-4 w-4" />
@@ -241,9 +239,9 @@ export function CreatePost() {
                   {previewUrls.map((url, index) => (
                     <div key={index} className={isMultiImageAllowed ? "relative aspect-square rounded-xl overflow-hidden border border-border group" : "relative aspect-video col-span-2 sm:col-span-3 rounded-xl overflow-hidden border border-border group"}>
                       <img src={url} alt={`Preview ${index}`} className="w-full h-full object-cover" />
-                      <button 
-                        type="button" 
-                        onClick={() => removeFile(index)} 
+                      <button
+                        type="button"
+                        onClick={() => removeFile(index)}
                         className="absolute top-2 right-2 p-1.5 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         <X className="h-4 w-4" />
@@ -322,8 +320,8 @@ export function CreatePost() {
                 >
                   Save as Draft
                 </Button>
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   disabled={isSubmitting || !description}
                   onClick={() => {
                     submitTypeRef.current = 'public';

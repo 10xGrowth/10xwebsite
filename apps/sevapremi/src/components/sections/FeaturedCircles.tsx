@@ -28,93 +28,10 @@ const SCOPE_CONFIG = {
   global:   { icon: Globe2,    label: 'Global',   color: '#7B4E8E', bg: 'rgba(123,78,142,0.08)' },
 };
 
-// ─── Template data ────────────────────────────────────────────────────────────
-const TEMPLATES = [
-  {
-    id: 'clean-water',
-    title: 'Clean Water Access Drive',
-    description:
-      'Identify contaminated water sources, mobilize community volunteers, and coordinate with local authorities to restore safe drinking water for all.',
-    category: 'environment',
-    scope: 'local' as const,
-    icon: Droplets,
-    usedBy: 156,
-    milestones: 5,
-    volunteers: '15–30',
-    accentColor: '#38768B',
-    accentBg: 'rgba(56,118,139,0.08)',
-  },
-  {
-    id: 'tree-plantation',
-    title: 'Urban Forest Restoration',
-    description:
-      'Organize tree-planting drives in urban and peri-urban areas, track survival rates, and build a network of committed green champions.',
-    category: 'environment',
-    scope: 'local' as const,
-    icon: TreePine,
-    usedBy: 89,
-    milestones: 4,
-    volunteers: '20–50',
-    accentColor: '#007D4F',
-    accentBg: 'rgba(0,125,79,0.08)',
-  },
-  {
-    id: 'digital-literacy',
-    title: 'Digital Literacy for Rural Women',
-    description:
-      'Teach smartphone basics, internet safety, UPI banking, and government e-services to women who have never used a smartphone before.',
-    category: 'education',
-    scope: 'national' as const,
-    icon: GraduationCap,
-    usedBy: 43,
-    milestones: 6,
-    volunteers: '5–15',
-    accentColor: '#C8A020',
-    accentBg: 'rgba(200,160,32,0.08)',
-  },
-  {
-    id: 'youth-mental-health',
-    title: 'Youth Mental Wellness Circle',
-    description:
-      'Build peer support networks, run community workshops, and connect students with counsellors — addressing the silent mental health crisis head-on.',
-    category: 'health',
-    scope: 'local' as const,
-    icon: HeartHandshake,
-    usedBy: 211,
-    milestones: 4,
-    volunteers: '8–20',
-    accentColor: '#D87E8C',
-    accentBg: 'rgba(216,126,140,0.08)',
-  },
-  {
-    id: 'zero-hunger',
-    title: 'Zero Hunger Neighbourhood',
-    description:
-      'Coordinate surplus food from restaurants, events, and households to reliably reach homeless individuals and daily-wage workers before it is wasted.',
-    category: 'health',
-    scope: 'local' as const,
-    icon: UtensilsCrossed,
-    usedBy: 178,
-    milestones: 3,
-    volunteers: '10–25',
-    accentColor: '#C8A020',
-    accentBg: 'rgba(200,160,32,0.08)',
-  },
-  {
-    id: 'senior-saathi',
-    title: 'Senior Saathi Network',
-    description:
-      'Combat elderly isolation through regular home visits, digital help-desks, and an emergency support system built by neighbours who care.',
-    category: 'womens_empowerment',
-    scope: 'local' as const,
-    icon: UserCheck,
-    usedBy: 67,
-    milestones: 5,
-    volunteers: '8–15',
-    accentColor: '#7B4E8E',
-    accentBg: 'rgba(123,78,142,0.08)',
-  },
-];
+import { CIRCLE_TEMPLATES } from '@/lib/templates';
+
+const TEMPLATES = CIRCLE_TEMPLATES;
+
 
 // ─── Animated progress bar ────────────────────────────────────────────────────
 function AnimatedBar({ pct, gradient }: { pct: number; gradient: string }) {

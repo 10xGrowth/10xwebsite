@@ -20,7 +20,21 @@ export function useGlobalProfile() {
       .select("*")
       .eq("id", user.id)
       .single();
-    setProfile(data);
+
+    const mapped = data ? {
+      id: data.id,
+      fullName: data.full_name,
+      email: data.email,
+      phone: data.phone,
+      avatarUrl: data.avatar_url,
+      dateOfBirth: data.date_of_birth,
+      location: data.location,
+      isAdmin: data.is_admin,
+      createdAt: data.created_at,
+      updatedAt: data.updated_at,
+    } as GlobalProfile : null;
+    
+    setProfile(mapped);
     setLoading(false);
   }, [user]);
 
@@ -93,7 +107,16 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
     }
 
     const { data } = await query;
-    const profilesData = (data as any[]) || [];
+    const profilesData = ((data as any[]) || []).map(p => ({
+      ...p,
+      userId: p.user_id,
+      appId: p.app_id,
+      profileTypeId: p.profile_type_id,
+      isPrimary: p.is_primary,
+      createdAt: p.created_at,
+      updatedAt: p.updated_at,
+    })) as UserProfileWithType[];
+    
     setProfiles(profilesData);
 
     // Set initial active profile if none saved
@@ -223,15 +246,20 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
 }
 
 export function useProfileTypes() {
+  const { allowedProfileTypes } = useAppConfig();
   const [types, setTypes] = useState<ProfileType[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     supabase.from("profile_types").select("*").then(({ data }) => {
-      setTypes(data || []);
+      let filtered = data || [];
+      if (allowedProfileTypes && allowedProfileTypes.length > 0) {
+        filtered = filtered.filter(t => allowedProfileTypes.includes(t.slug));
+      }
+      setTypes(filtered);
       setLoading(false);
     });
-  }, []);
+  }, [allowedProfileTypes]);
 
   return { types, loading };
 }
