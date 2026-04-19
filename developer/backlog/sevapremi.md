@@ -1,6 +1,6 @@
 ---
 title: "SevaPremi Backlog"
-updated: "2026-04-17"
+updated: "2026-04-19"
 ---
 
 # SevaPremi Backlog
@@ -9,8 +9,8 @@ updated: "2026-04-17"
 
 ### Run Database Push & Seed (Circles + Interviews)
 - **Priority:** high
-- **Status:** not-started
-- **Description:** Run `pnpm db:push` + `pnpm db:push:prod` to create all new tables (circles + 12 interview tables), then `pnpm db:seed` for demo data (circles, interview tags, demo featured interview).
+- **Status:** completed (2026-04-19)
+- **Description:** Run `pnpm db:push` + `pnpm db:push:prod` to create all new tables (circles + 12 interview tables + 12 taxonomy tables), then `pnpm db:seed` for demo data.
 - **Scope:** CLI commands, `packages/db/src/schema.ts`, `packages/db/src/seed.ts`
 
 ### Create Supabase Storage Bucket
@@ -54,8 +54,38 @@ updated: "2026-04-17"
 ### Location Filtering
 - **Priority:** high
 - **Status:** not-started
-- **Description:** State/city dropdowns on browse page. Schema already has location, state, city fields.
-- **Scope:** `packages/circles/src/components/CircleFeed.tsx`
+- **Description:** State/city dropdowns on browse page backed by the new `locations` table. Seed India states + districts. Wire `useCircles` hook to filter by `circle_locations.location_id`.
+- **Scope:** `packages/circles/src/components/CircleFeed.tsx`, `packages/circles/src/hooks/use-circles.ts`, `packages/db/src/seed.ts`
+
+### Seed Taxonomy Data
+- **Priority:** high
+- **Status:** not-started
+- **Description:** Populate `categories` table (6 root categories + sub-categories) and `locations` table (India → 28 states → key districts/cities). Required before location/category filtering works.
+- **Scope:** `packages/db/src/seed.ts`
+
+### Wire Taxonomy to Circles & Posts UI
+- **Priority:** medium
+- **Status:** not-started
+- **Description:** Replace hardcoded category enum on circle create/browse with `categories` table data. Add multi-select tags to CreateCircle and CreatePost. Add location picker backed by `locations` table.
+- **Scope:** `packages/circles/src/components/CreateCircle.tsx`, `packages/community/src/components/CreatePost.tsx`
+
+### Impact Metrics UI
+- **Priority:** medium
+- **Status:** not-started
+- **Description:** Allow circle admins to log impact metrics (beneficiaries, volunteer hours, etc.) and attach milestone proofs. Show summary on CircleDetail.
+- **Scope:** `packages/circles/src/components/`, new `impactMetrics` and `milestoneProofs` tables now in schema
+
+### Problem↔Solution Linking UI
+- **Priority:** medium
+- **Status:** not-started
+- **Description:** When creating a `solution` post, allow linking to a `problem` post via `parent_post_id` + `relationship_type=solves`. Show linked solutions under a problem post.
+- **Scope:** `packages/community/src/components/CreatePost.tsx`, `packages/community/src/components/PostDetail.tsx`
+
+### Follow System UI
+- **Priority:** medium
+- **Status:** not-started
+- **Description:** Follow users, circles, categories, and locations. Use `follows` table. Power personalized feed ordering.
+- **Scope:** New hook `use-follows.ts`, `packages/circles/src/components/`, notification integration
 
 ## Medium Priority
 

@@ -12,6 +12,8 @@ export { useCircles } from './hooks/use-circles';
 export type { CircleFilter, MappedCircle } from './hooks/use-circles';
 export { useCircleDetail } from './hooks/use-circle-detail';
 export { useMyCircles } from './hooks/use-my-circles';
+export { useLocations, useCities } from './hooks/use-locations';
+export type { LocationOption } from './hooks/use-locations';
 
 // Lib
 export {

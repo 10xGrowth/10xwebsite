@@ -11,7 +11,7 @@ Authentication, user profiles, and wallet management. Uses Supabase Auth with em
 **Location:** `packages/auth/src/`
 **Import:** `@platform/auth`
 
-## Components (15)
+## Components (16)
 
 | Component | Purpose |
 |-----------|---------|
@@ -22,6 +22,7 @@ Authentication, user profiles, and wallet management. Uses Supabase Auth with em
 | `Profile` | View/edit user profile |
 | `Dashboard` | Auth-state dashboard wrapper |
 | `AuthLayout` | Auth page wrapper with logo + copyright from `useAppConfig()` |
+| `AuthProvider` | React context provider wrapping AuthSyncProvider + QueryClientProvider |
 | `AuthSyncProvider` | Syncs auth state across tabs/windows |
 | `Pricing` | Subscription plan display and selection |
 | `ProfileSwitcher` | Switch between multiple user profiles (per app + profile type) |

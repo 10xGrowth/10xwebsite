@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, uuid, boolean, jsonb, integer, index, vector, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, uuid, boolean, jsonb, integer, index, vector, primaryKey, AnyPgColumn } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -77,7 +77,9 @@ export const posts = pgTable("posts", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
   appId: uuid("app_id").notNull().references(() => apps.id),
-  parentPostId: uuid("parent_post_id"), // for threaded posts or shares
+  parentPostId: uuid("parent_post_id").references((): AnyPgColumn => posts.id),
+  relationshipType: text("relationship_type"), // solves, responds, forks, repost
+  circleId: uuid("circle_id"), // FK to circles — managed in Supabase (circles defined after posts)
   title: text("title"),
   description: text("description").notNull(),
   imageUrl: text("image_url"),
@@ -207,6 +209,8 @@ export const circles = pgTable("circles", {
   targetMembers: integer("target_members"),
   imageUrl: text("image_url"),
   metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}),
+  primaryCategoryId: uuid("primary_category_id"), // FK to categories — managed in Supabase
+  primaryLocationId: uuid("primary_location_id"), // FK to locations — managed in Supabase
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -315,6 +319,140 @@ export const chatMessages = pgTable("chat_messages", {
   content: text("content").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+// ── Taxonomy: Categories (self-referential tree) ──
+
+export const categories = pgTable("categories", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  parentId: uuid("parent_id"), // null = root; FK self-ref managed in Supabase
+  slug: text("slug").notNull().unique(),
+  label: text("label").notNull(),
+  labelHi: text("label_hi"),
+  icon: text("icon"),
+  color: text("color"),
+  level: integer("level").default(0).notNull(), // 0=root, 1=sub, 2=tertiary
+  sortOrder: integer("sort_order").default(0).notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ── Taxonomy: Locations (self-referential hierarchy) ──
+
+export const locations = pgTable("locations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  parentId: uuid("parent_id"), // null = root; FK self-ref managed in Supabase
+  type: text("type").notNull(), // country, state, district, city, ward
+  name: text("name").notNull(),
+  nameHi: text("name_hi"),
+  code: text("code"), // ISO 3166 / Census code
+  lat: text("lat"),
+  lng: text("lng"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ── Category & Location junction tables ──
+
+export const circleCategories = pgTable("circle_categories", {
+  circleId: uuid("circle_id").notNull().references(() => circles.id, { onDelete: "cascade" }),
+  categoryId: uuid("category_id").notNull().references(() => categories.id, { onDelete: "cascade" }),
+  isPrimary: boolean("is_primary").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.circleId, table.categoryId] }),
+}));
+
+export const circleLocations = pgTable("circle_locations", {
+  circleId: uuid("circle_id").notNull().references(() => circles.id, { onDelete: "cascade" }),
+  locationId: uuid("location_id").notNull().references(() => locations.id, { onDelete: "cascade" }),
+  isPrimary: boolean("is_primary").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.circleId, table.locationId] }),
+}));
+
+export const postCategories = pgTable("post_categories", {
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
+  categoryId: uuid("category_id").notNull().references(() => categories.id, { onDelete: "cascade" }),
+  isPrimary: boolean("is_primary").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.postId, table.categoryId] }),
+}));
+
+export const postLocations = pgTable("post_locations", {
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
+  locationId: uuid("location_id").notNull().references(() => locations.id, { onDelete: "cascade" }),
+  isPrimary: boolean("is_primary").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.postId, table.locationId] }),
+}));
+
+// ── Tags (general, reusable across posts and circles) ──
+
+export const tags = pgTable("tags", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  slug: text("slug").notNull().unique(),
+  label: text("label").notNull(),
+  kind: text("kind").default("general").notNull(), // general, skill, cause, topic
+  useCount: integer("use_count").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const postTags = pgTable("post_tags", {
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
+  tagId: uuid("tag_id").notNull().references(() => tags.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.postId, table.tagId] }),
+}));
+
+export const circleTags = pgTable("circle_tags", {
+  circleId: uuid("circle_id").notNull().references(() => circles.id, { onDelete: "cascade" }),
+  tagId: uuid("tag_id").notNull().references(() => tags.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.circleId, table.tagId] }),
+}));
+
+// ── Impact tracking ──
+
+export const impactMetrics = pgTable("impact_metrics", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  circleId: uuid("circle_id").notNull().references(() => circles.id, { onDelete: "cascade" }),
+  milestoneId: uuid("milestone_id").references(() => circleMilestones.id),
+  metricType: text("metric_type").notNull(), // beneficiaries_count, volunteer_hours, trees_planted, waste_kg, funds_distributed
+  value: text("value").notNull(),
+  unit: text("unit"),
+  recordedDate: text("recorded_date"),
+  proofUrl: text("proof_url"),
+  notes: text("notes"),
+  recordedBy: uuid("recorded_by").references(() => globalProfiles.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const milestoneProofs = pgTable("milestone_proofs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  milestoneId: uuid("milestone_id").notNull().references(() => circleMilestones.id, { onDelete: "cascade" }),
+  type: text("type").notNull(), // photo, video, document, link
+  url: text("url").notNull(),
+  storagePath: text("storage_path"),
+  caption: text("caption"),
+  uploadedBy: uuid("uploaded_by").notNull().references(() => globalProfiles.id),
+  verifiedBy: uuid("verified_by").references(() => globalProfiles.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ── Follow graph ──
+
+export const follows = pgTable("follows", {
+  followerId: uuid("follower_id").notNull().references(() => globalProfiles.id, { onDelete: "cascade" }),
+  targetType: text("target_type").notNull(), // user, circle, category, location
+  targetId: uuid("target_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.followerId, table.targetType, table.targetId] }),
+}));
 
 // ── Changemaker Interviews tables ──
 
@@ -581,6 +719,32 @@ export const insertWalletSchema = createInsertSchema(wallets).omit({ id: true, c
 
 export const insertWalletTransactionSchema = createInsertSchema(walletTransactions).omit({ id: true, createdAt: true });
 
+// ── Taxonomy Zod schemas ──
+
+export const insertCategorySchema = createInsertSchema(categories).omit({ id: true, createdAt: true });
+export const updateCategorySchema = insertCategorySchema.partial();
+export const insertLocationSchema = createInsertSchema(locations).omit({ id: true, createdAt: true });
+export const updateLocationSchema = insertLocationSchema.partial();
+
+export const insertCircleCategorySchema = createInsertSchema(circleCategories).omit({ createdAt: true });
+export const insertCircleLocationSchema = createInsertSchema(circleLocations).omit({ createdAt: true });
+export const insertPostCategorySchema = createInsertSchema(postCategories).omit({ createdAt: true });
+export const insertPostLocationSchema = createInsertSchema(postLocations).omit({ createdAt: true });
+
+export const insertTagSchema = createInsertSchema(tags).omit({ id: true, createdAt: true, useCount: true });
+export const insertPostTagSchema = createInsertSchema(postTags).omit({ createdAt: true });
+export const insertCircleTagSchema = createInsertSchema(circleTags).omit({ createdAt: true });
+
+export const insertImpactMetricSchema = createInsertSchema(impactMetrics).omit({ id: true, createdAt: true });
+export const updateImpactMetricSchema = insertImpactMetricSchema.partial();
+export const insertMilestoneProofSchema = createInsertSchema(milestoneProofs).omit({ id: true, createdAt: true });
+
+export const insertFollowSchema = createInsertSchema(follows).omit({ createdAt: true });
+export const followTargetTypeEnum = z.enum(["user", "circle", "category", "location"]);
+
+export const locationTypeEnum = z.enum(["country", "state", "district", "city", "ward"]);
+export const tagKindEnum = z.enum(["general", "skill", "cause", "topic"]);
+
 // ── Response / Journey / Notification Zod schemas ──
 
 export const responseStatusEnum = z.enum(["pending", "confirmed", "cancelled"]);
@@ -727,6 +891,30 @@ export type InsertPostJourney = z.infer<typeof insertPostJourneySchema>;
 export type InsertJourneyUpdate = z.infer<typeof insertJourneyUpdateSchema>;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type InsertAiKnowledge = z.infer<typeof insertAiKnowledgeSchema>;
+
+// ── Taxonomy types ──
+
+export type Category = typeof categories.$inferSelect;
+export type Location = typeof locations.$inferSelect;
+export type CircleCategory = typeof circleCategories.$inferSelect;
+export type CircleLocation = typeof circleLocations.$inferSelect;
+export type PostCategory = typeof postCategories.$inferSelect;
+export type PostLocation = typeof postLocations.$inferSelect;
+export type Tag = typeof tags.$inferSelect;
+export type PostTag = typeof postTags.$inferSelect;
+export type CircleTag = typeof circleTags.$inferSelect;
+export type ImpactMetric = typeof impactMetrics.$inferSelect;
+export type MilestoneProof = typeof milestoneProofs.$inferSelect;
+export type Follow = typeof follows.$inferSelect;
+
+export type InsertCategory = z.infer<typeof insertCategorySchema>;
+export type UpdateCategory = z.infer<typeof updateCategorySchema>;
+export type InsertLocation = z.infer<typeof insertLocationSchema>;
+export type UpdateLocation = z.infer<typeof updateLocationSchema>;
+export type InsertTag = z.infer<typeof insertTagSchema>;
+export type InsertImpactMetric = z.infer<typeof insertImpactMetricSchema>;
+export type InsertMilestoneProof = z.infer<typeof insertMilestoneProofSchema>;
+export type InsertFollow = z.infer<typeof insertFollowSchema>;
 
 // ── Changemaker Interviews types ──
 

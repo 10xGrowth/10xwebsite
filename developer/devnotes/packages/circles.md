@@ -53,7 +53,9 @@ Collective action groups with milestones, memberships, and fundraising. Currentl
 ## Architecture Notes
 
 - Circles are **NOT posts** — they have their own tables (circles, circle_memberships, circle_milestones, circle_funds)
-- Circle *activity* reuses the posts table via the `circle_update` post type
+- Circle *activity* reuses the posts table via the `circle_update` post type — now properly linked via `posts.circleId` FK
 - Fund amounts stored in **paise** (smallest currency unit, 1 INR = 100 paise) to avoid float issues
 - Member roles: `creator`, `admin`, `member`
 - Circle statuses: `draft`, `active`, `completed`, `archived`
+- Categories hardcoded in `lib/categories.ts` for UI; the DB now has a normalised `categories` table — hooks not yet wired to it
+- New schema tables available (not yet wired into package): `circleCategories`, `circleLocations`, `circleTags`, `impactMetrics`, `milestoneProofs`

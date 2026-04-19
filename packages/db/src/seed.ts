@@ -8,6 +8,7 @@ import {
   changemakerInterviews, interviewSections, interviewEntries,
   interviewMedia, interviewLinks, interviewTags, interviewTagMap,
   interviewAmaQuestions, interviewAmaUpvotes,
+  categories, locations,
 } from "./schema";
 import { eq, and, sql } from "drizzle-orm";
 
@@ -17,13 +18,17 @@ async function seed() {
   // 1. Truncate existing data (Clean slate)
   console.log("🧹 Truncating existing data...");
   const tables = [
+    "follows", "milestone_proofs", "impact_metrics",
+    "circle_tags", "post_tags", "tags",
+    "post_locations", "circle_locations", "post_categories", "circle_categories",
     "interview_ama_upvotes", "interview_ama_answers", "interview_ama_questions",
     "interview_tag_map", "interview_tags", "interview_links", "interview_media",
     "interview_entries", "interview_sections", "interview_versions", "interview_invites",
     "changemaker_interviews",
     "comments", "likes", "bookmarks", "post_responses", "posts",
     "circle_milestones", "circle_funds", "circle_memberships", "circles",
-    "user_app_memberships", "user_profiles", "global_profiles", "wallets", "wallet_transactions", "notifications", "chat_messages", "chat_sessions", "journey_updates", "post_journeys", "donations", "user_points"
+    "user_app_memberships", "user_profiles", "global_profiles", "wallets", "wallet_transactions", "notifications", "chat_messages", "chat_sessions", "journey_updates", "post_journeys", "donations", "user_points",
+    "locations", "categories",
   ];
   for (const table of tables) {
     try {
@@ -373,6 +378,250 @@ async function seed() {
       } catch {}
     }
   }
+
+  // 8. Seed Taxonomy: Categories + India Location Hierarchy
+  console.log("🗂️ Seeding categories...");
+
+  type CategorySeed = {
+    slug: string; label: string; labelHi?: string;
+    icon?: string; color?: string; sortOrder: number;
+    children?: Omit<CategorySeed, "children">[];
+  };
+
+  const categoryTree: CategorySeed[] = [
+    {
+      slug: "environment", label: "Environment", labelHi: "पर्यावरण",
+      icon: "Leaf", color: "#16a34a", sortOrder: 0,
+      children: [
+        { slug: "waste-management", label: "Waste Management", labelHi: "अपशिष्ट प्रबंधन", sortOrder: 0 },
+        { slug: "water-conservation", label: "Water Conservation", labelHi: "जल संरक्षण", sortOrder: 1 },
+        { slug: "air-quality", label: "Air Quality", labelHi: "वायु गुणवत्ता", sortOrder: 2 },
+        { slug: "climate-action", label: "Climate Action", labelHi: "जलवायु कार्रवाई", sortOrder: 3 },
+        { slug: "biodiversity", label: "Biodiversity", labelHi: "जैव विविधता", sortOrder: 4 },
+        { slug: "renewable-energy", label: "Renewable Energy", labelHi: "नवीकरणीय ऊर्जा", sortOrder: 5 },
+      ],
+    },
+    {
+      slug: "education", label: "Education", labelHi: "शिक्षा",
+      icon: "BookOpen", color: "#2563eb", sortOrder: 1,
+      children: [
+        { slug: "early-childhood", label: "Early Childhood", labelHi: "प्रारंभिक बचपन", sortOrder: 0 },
+        { slug: "digital-literacy", label: "Digital Literacy", labelHi: "डिजिटल साक्षरता", sortOrder: 1 },
+        { slug: "vocational-training", label: "Vocational Training", labelHi: "व्यावसायिक प्रशिक्षण", sortOrder: 2 },
+        { slug: "adult-literacy", label: "Adult Literacy", labelHi: "वयस्क साक्षरता", sortOrder: 3 },
+        { slug: "school-infrastructure", label: "School Infrastructure", labelHi: "स्कूल अवसंरचना", sortOrder: 4 },
+        { slug: "girls-education", label: "Girls Education", labelHi: "बालिका शिक्षा", sortOrder: 5 },
+      ],
+    },
+    {
+      slug: "health", label: "Health", labelHi: "स्वास्थ्य",
+      icon: "Heart", color: "#dc2626", sortOrder: 2,
+      children: [
+        { slug: "mental-health", label: "Mental Health", labelHi: "मानसिक स्वास्थ्य", sortOrder: 0 },
+        { slug: "nutrition", label: "Nutrition", labelHi: "पोषण", sortOrder: 1 },
+        { slug: "maternal-health", label: "Maternal Health", labelHi: "मातृ स्वास्थ्य", sortOrder: 2 },
+        { slug: "disability", label: "Disability", labelHi: "दिव्यांगजन", sortOrder: 3 },
+        { slug: "preventive-care", label: "Preventive Care", labelHi: "निवारक देखभाल", sortOrder: 4 },
+        { slug: "community-health", label: "Community Health", labelHi: "सामुदायिक स्वास्थ्य", sortOrder: 5 },
+      ],
+    },
+    {
+      slug: "sanitation", label: "Sanitation", labelHi: "स्वच्छता",
+      icon: "Droplets", color: "#0891b2", sortOrder: 3,
+      children: [
+        { slug: "open-defecation-free", label: "Open Defecation Free", labelHi: "खुले में शौच मुक्त", sortOrder: 0 },
+        { slug: "solid-waste", label: "Solid Waste Management", labelHi: "ठोस अपशिष्ट प्रबंधन", sortOrder: 1 },
+        { slug: "menstrual-hygiene", label: "Menstrual Hygiene", labelHi: "मासिक धर्म स्वच्छता", sortOrder: 2 },
+        { slug: "drinking-water", label: "Drinking Water", labelHi: "पेय जल", sortOrder: 3 },
+        { slug: "sewage-treatment", label: "Sewage Treatment", labelHi: "सीवेज उपचार", sortOrder: 4 },
+      ],
+    },
+    {
+      slug: "womens-empowerment", label: "Women's Empowerment", labelHi: "महिला सशक्तिकरण",
+      icon: "Users", color: "#7c3aed", sortOrder: 4,
+      children: [
+        { slug: "gender-based-violence", label: "Gender Based Violence", labelHi: "लिंग आधारित हिंसा", sortOrder: 0 },
+        { slug: "womens-livelihoods", label: "Women's Livelihoods", labelHi: "महिला आजीविका", sortOrder: 1 },
+        { slug: "legal-rights", label: "Legal Rights", labelHi: "कानूनी अधिकार", sortOrder: 2 },
+        { slug: "womens-leadership", label: "Women's Leadership", labelHi: "महिला नेतृत्व", sortOrder: 3 },
+        { slug: "self-help-groups", label: "Self Help Groups", labelHi: "स्वयं सहायता समूह", sortOrder: 4 },
+      ],
+    },
+    {
+      slug: "rural-development", label: "Rural Development", labelHi: "ग्रामीण विकास",
+      icon: "Home", color: "#d97706", sortOrder: 5,
+      children: [
+        { slug: "agriculture", label: "Agriculture", labelHi: "कृषि", sortOrder: 0 },
+        { slug: "rural-livelihoods", label: "Rural Livelihoods", labelHi: "ग्रामीण आजीविका", sortOrder: 1 },
+        { slug: "village-infrastructure", label: "Village Infrastructure", labelHi: "ग्राम अवसंरचना", sortOrder: 2 },
+        { slug: "digital-village", label: "Digital Village", labelHi: "डिजिटल गाँव", sortOrder: 3 },
+        { slug: "tribal-welfare", label: "Tribal Welfare", labelHi: "जनजातीय कल्याण", sortOrder: 4 },
+        { slug: "migration", label: "Migration & Displacement", labelHi: "प्रवासन", sortOrder: 5 },
+      ],
+    },
+  ];
+
+  const categoryIdMap: Record<string, string> = {};
+  for (const root of categoryTree) {
+    const [row] = await db.insert(categories).values({
+      slug: root.slug, label: root.label, labelHi: root.labelHi,
+      icon: root.icon, color: root.color, level: 0, sortOrder: root.sortOrder,
+    }).returning();
+    categoryIdMap[root.slug] = row.id;
+    console.log(`  Category: ${root.label} (${(root.children ?? []).length} sub-categories)`);
+
+    for (const child of root.children ?? []) {
+      const [childRow] = await db.insert(categories).values({
+        slug: child.slug, label: child.label, labelHi: child.labelHi,
+        parentId: row.id, level: 1, sortOrder: child.sortOrder,
+      }).returning();
+      categoryIdMap[child.slug] = childRow.id;
+    }
+  }
+
+  console.log("🗺️ Seeding India location hierarchy...");
+
+  // India
+  const [india] = await db.insert(locations).values({
+    type: "country", name: "India", nameHi: "भारत", code: "IN",
+  }).returning();
+
+  type StateSeed = { name: string; nameHi: string; code: string; cities: { name: string; nameHi: string }[] };
+
+  const states: StateSeed[] = [
+    { name: "Maharashtra", nameHi: "महाराष्ट्र", code: "IN-MH", cities: [
+      { name: "Mumbai", nameHi: "मुंबई" }, { name: "Pune", nameHi: "पुणे" },
+      { name: "Nagpur", nameHi: "नागपुर" }, { name: "Nashik", nameHi: "नासिक" },
+      { name: "Aurangabad", nameHi: "औरंगाबाद" }, { name: "Kolhapur", nameHi: "कोल्हापुर" },
+    ]},
+    { name: "Karnataka", nameHi: "कर्नाटक", code: "IN-KA", cities: [
+      { name: "Bengaluru", nameHi: "बेंगलुरु" }, { name: "Mysuru", nameHi: "मैसूरु" },
+      { name: "Hubballi", nameHi: "हुब्बल्ली" }, { name: "Mangaluru", nameHi: "मंगलुरु" },
+      { name: "Belagavi", nameHi: "बेलगावि" },
+    ]},
+    { name: "Tamil Nadu", nameHi: "तमिलनाडु", code: "IN-TN", cities: [
+      { name: "Chennai", nameHi: "चेन्नई" }, { name: "Coimbatore", nameHi: "कोयम्बटूर" },
+      { name: "Madurai", nameHi: "मदुरई" }, { name: "Tiruchirappalli", nameHi: "तिरुचिरापल्ली" },
+      { name: "Salem", nameHi: "सेलम" },
+    ]},
+    { name: "Telangana", nameHi: "तेलंगाना", code: "IN-TS", cities: [
+      { name: "Hyderabad", nameHi: "हैदराबाद" }, { name: "Warangal", nameHi: "वारंगल" },
+      { name: "Karimnagar", nameHi: "करीमनगर" }, { name: "Nizamabad", nameHi: "निजामाबाद" },
+    ]},
+    { name: "Gujarat", nameHi: "गुजरात", code: "IN-GJ", cities: [
+      { name: "Ahmedabad", nameHi: "अहमदाबाद" }, { name: "Surat", nameHi: "सूरत" },
+      { name: "Vadodara", nameHi: "वडोदरा" }, { name: "Rajkot", nameHi: "राजकोट" },
+      { name: "Bhavnagar", nameHi: "भावनगर" },
+    ]},
+    { name: "Rajasthan", nameHi: "राजस्थान", code: "IN-RJ", cities: [
+      { name: "Jaipur", nameHi: "जयपुर" }, { name: "Jodhpur", nameHi: "जोधपुर" },
+      { name: "Udaipur", nameHi: "उदयपुर" }, { name: "Ajmer", nameHi: "अजमेर" },
+      { name: "Kota", nameHi: "कोटा" },
+    ]},
+    { name: "Uttar Pradesh", nameHi: "उत्तर प्रदेश", code: "IN-UP", cities: [
+      { name: "Lucknow", nameHi: "लखनऊ" }, { name: "Kanpur", nameHi: "कानपुर" },
+      { name: "Varanasi", nameHi: "वाराणसी" }, { name: "Agra", nameHi: "आगरा" },
+      { name: "Prayagraj", nameHi: "प्रयागराज" }, { name: "Meerut", nameHi: "मेरठ" },
+    ]},
+    { name: "Madhya Pradesh", nameHi: "मध्य प्रदेश", code: "IN-MP", cities: [
+      { name: "Bhopal", nameHi: "भोपाल" }, { name: "Indore", nameHi: "इंदौर" },
+      { name: "Gwalior", nameHi: "ग्वालियर" }, { name: "Jabalpur", nameHi: "जबलपुर" },
+    ]},
+    { name: "West Bengal", nameHi: "पश्चिम बंगाल", code: "IN-WB", cities: [
+      { name: "Kolkata", nameHi: "कोलकाता" }, { name: "Howrah", nameHi: "हावड़ा" },
+      { name: "Durgapur", nameHi: "दुर्गापुर" }, { name: "Siliguri", nameHi: "सिलीगुड़ी" },
+    ]},
+    { name: "Kerala", nameHi: "केरल", code: "IN-KL", cities: [
+      { name: "Thiruvananthapuram", nameHi: "तिरुवनंतपुरम" }, { name: "Kochi", nameHi: "कोच्चि" },
+      { name: "Kozhikode", nameHi: "कोझिकोड" }, { name: "Thrissur", nameHi: "त्रिशूर" },
+    ]},
+    { name: "Andhra Pradesh", nameHi: "आंध्र प्रदेश", code: "IN-AP", cities: [
+      { name: "Visakhapatnam", nameHi: "विशाखापट्टनम" }, { name: "Vijayawada", nameHi: "विजयवाड़ा" },
+      { name: "Guntur", nameHi: "गुंटूर" }, { name: "Tirupati", nameHi: "तिरुपति" },
+    ]},
+    { name: "Punjab", nameHi: "पंजाब", code: "IN-PB", cities: [
+      { name: "Ludhiana", nameHi: "लुधियाना" }, { name: "Amritsar", nameHi: "अमृतसर" },
+      { name: "Jalandhar", nameHi: "जालंधर" }, { name: "Patiala", nameHi: "पटियाला" },
+    ]},
+    { name: "Haryana", nameHi: "हरियाणा", code: "IN-HR", cities: [
+      { name: "Gurugram", nameHi: "गुरुग्राम" }, { name: "Faridabad", nameHi: "फरीदाबाद" },
+      { name: "Panipat", nameHi: "पानीपत" }, { name: "Ambala", nameHi: "अंबाला" },
+    ]},
+    { name: "Bihar", nameHi: "बिहार", code: "IN-BR", cities: [
+      { name: "Patna", nameHi: "पटना" }, { name: "Gaya", nameHi: "गया" },
+      { name: "Bhagalpur", nameHi: "भागलपुर" }, { name: "Muzaffarpur", nameHi: "मुजफ्फरपुर" },
+    ]},
+    { name: "Odisha", nameHi: "ओडिशा", code: "IN-OR", cities: [
+      { name: "Bhubaneswar", nameHi: "भुवनेश्वर" }, { name: "Cuttack", nameHi: "कटक" },
+      { name: "Rourkela", nameHi: "राउरकेला" },
+    ]},
+    { name: "Jharkhand", nameHi: "झारखंड", code: "IN-JH", cities: [
+      { name: "Ranchi", nameHi: "रांची" }, { name: "Jamshedpur", nameHi: "जमशेदपुर" },
+      { name: "Dhanbad", nameHi: "धनबाद" },
+    ]},
+    { name: "Chhattisgarh", nameHi: "छत्तीसगढ़", code: "IN-CT", cities: [
+      { name: "Raipur", nameHi: "रायपुर" }, { name: "Bhilai", nameHi: "भिलाई" },
+      { name: "Bilaspur", nameHi: "बिलासपुर" },
+    ]},
+    { name: "Assam", nameHi: "असम", code: "IN-AS", cities: [
+      { name: "Guwahati", nameHi: "गुवाहाटी" }, { name: "Silchar", nameHi: "सिलचर" },
+      { name: "Dibrugarh", nameHi: "डिब्रूगढ़" },
+    ]},
+    { name: "Himachal Pradesh", nameHi: "हिमाचल प्रदेश", code: "IN-HP", cities: [
+      { name: "Shimla", nameHi: "शिमला" }, { name: "Dharamshala", nameHi: "धर्मशाला" },
+      { name: "Mandi", nameHi: "मंडी" },
+    ]},
+    { name: "Uttarakhand", nameHi: "उत्तराखंड", code: "IN-UT", cities: [
+      { name: "Dehradun", nameHi: "देहरादून" }, { name: "Haridwar", nameHi: "हरिद्वार" },
+      { name: "Roorkee", nameHi: "रुड़की" },
+    ]},
+    { name: "Goa", nameHi: "गोवा", code: "IN-GA", cities: [
+      { name: "Panaji", nameHi: "पणजी" }, { name: "Margao", nameHi: "मडगाव" },
+    ]},
+    { name: "Manipur", nameHi: "मणिपुर", code: "IN-MN", cities: [
+      { name: "Imphal", nameHi: "इंफाल" },
+    ]},
+    { name: "Meghalaya", nameHi: "मेघालय", code: "IN-ML", cities: [
+      { name: "Shillong", nameHi: "शिलांग" },
+    ]},
+    { name: "Tripura", nameHi: "त्रिपुरा", code: "IN-TR", cities: [
+      { name: "Agartala", nameHi: "अगरतला" },
+    ]},
+    // Union Territories
+    { name: "Delhi", nameHi: "दिल्ली", code: "IN-DL", cities: [
+      { name: "New Delhi", nameHi: "नई दिल्ली" }, { name: "Dwarka", nameHi: "द्वारका" },
+      { name: "Rohini", nameHi: "रोहिणी" }, { name: "Noida (NCR)", nameHi: "नोएडा" },
+    ]},
+    { name: "Chandigarh", nameHi: "चंडीगढ़", code: "IN-CH", cities: [
+      { name: "Chandigarh City", nameHi: "चंडीगढ़ शहर" },
+    ]},
+    { name: "Jammu & Kashmir", nameHi: "जम्मू और कश्मीर", code: "IN-JK", cities: [
+      { name: "Srinagar", nameHi: "श्रीनगर" }, { name: "Jammu", nameHi: "जम्मू" },
+    ]},
+    { name: "Ladakh", nameHi: "लद्दाख", code: "IN-LA", cities: [
+      { name: "Leh", nameHi: "लेह" },
+    ]},
+  ];
+
+  const locationIdMap: Record<string, string> = { "IN": india.id };
+  for (const state of states) {
+    const [stateRow] = await db.insert(locations).values({
+      parentId: india.id, type: "state",
+      name: state.name, nameHi: state.nameHi, code: state.code,
+    }).returning();
+    locationIdMap[state.code] = stateRow.id;
+
+    for (const city of state.cities) {
+      const [cityRow] = await db.insert(locations).values({
+        parentId: stateRow.id, type: "city",
+        name: city.name, nameHi: city.nameHi,
+      }).returning();
+      locationIdMap[`${state.code}:${city.name}`] = cityRow.id;
+    }
+    console.log(`  ${state.name}: ${state.cities.length} cities`);
+  }
+
+  console.log(`  ✓ ${Object.keys(locationIdMap).length} locations seeded (1 country, ${states.length} states, ${Object.keys(locationIdMap).length - states.length - 1} cities)`);
 
   console.log("✅ Comprehensive Seeding Complete!");
   process.exit(0);

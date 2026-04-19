@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { db, circles, circleMemberships } from '@platform/db/server';
+import { db, circles, circleMemberships, circleCategories, circleLocations } from '@platform/db/server';
 import { eq } from 'drizzle-orm';
 import type { InsertCircle, UpdateCircle } from '@platform/db';
 
@@ -15,6 +15,22 @@ export async function createCircleAction(data: InsertCircle) {
       userId: data.creatorId,
       role: 'creator',
     });
+
+    // Wire taxonomy junctions
+    if (data.primaryCategoryId) {
+      await db.insert(circleCategories).values({
+        circleId: circle.id,
+        categoryId: data.primaryCategoryId,
+        isPrimary: true,
+      });
+    }
+    if (data.primaryLocationId) {
+      await db.insert(circleLocations).values({
+        circleId: circle.id,
+        locationId: data.primaryLocationId,
+        isPrimary: true,
+      });
+    }
 
     revalidatePath('/circles');
     return { success: true, data: circle };

@@ -7,7 +7,8 @@ import { useAppConfig } from '@platform/config';
 export interface CircleFilter {
   category?: string;
   status?: string;
-  location?: string;
+  state?: string;
+  city?: string;
   limit?: number;
 }
 
@@ -42,8 +43,12 @@ export function useCircles(filter: CircleFilter = {}) {
         query = query.eq('category', filter.category);
       }
 
-      if (filter.location) {
-        query = query.or(`location.ilike.%${filter.location}%,city.ilike.%${filter.location}%,state.ilike.%${filter.location}%`);
+      if (filter.state) {
+        query = query.ilike('state', `%${filter.state}%`);
+      }
+
+      if (filter.city) {
+        query = query.ilike('city', `%${filter.city}%`);
       }
 
       if (filter.limit) {

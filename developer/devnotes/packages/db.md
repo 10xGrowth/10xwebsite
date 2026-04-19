@@ -25,7 +25,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 
 | File | Purpose | Size |
 |---|---|---|
-| `schema.ts` | All 37 table definitions, enums, relations | ~770 lines |
+| `schema.ts` | All 49 table definitions, enums, relations | ~960 lines |
 | `db.ts` | Drizzle client initialization (`DATABASE_URL`) | Small |
 | `storage.ts` | Supabase file storage helpers | Small |
 | `seed.ts` | Seed data for apps, profile types, permissions | ~14KB |
@@ -33,7 +33,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 | `server.ts` | Barrel export for server-only code | Small |
 | `index.ts` | Barrel export for client-safe code | Small |
 
-## Tables (37)
+## Tables (49)
 
 ### Legacy
 
@@ -56,7 +56,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 
 | Table | Columns | Notes |
 |---|---|---|
-| `posts` | id, userId, appId, parentPostId, title, description, imageUrl, linkUrl, postType, visibility, metadata, profileTypeId, userProfileId, isCrossApp, slug, likesCount, sharesCount, commentsCount, **responsesEnabled**, **responsesCount**, **isJourney** | Supports 12 post types |
+| `posts` | id, userId, appId, parentPostId, **relationshipType**, **circleId**, title, description, imageUrl, linkUrl, postType, visibility, metadata, profileTypeId, userProfileId, isCrossApp, slug, likesCount, sharesCount, commentsCount, responsesEnabled, responsesCount, isJourney | Supports 12 post types. `circleId` ties circle_update posts to their circle; `relationshipType` (solves/responds/forks/repost) links parent↔child posts |
 | `comments` | id, postId, userId, commentText | Cascade delete on post |
 | `likes` | id, postId, userId | Cascade delete on post |
 | `shares` | id, postId, userId, appId | Cross-app sharing support |
@@ -76,7 +76,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 
 | Table | Columns | Notes |
 |---|---|---|
-| `circles` | id, appId, creatorId, title, description, category, status, location, state, city, targetMembers, imageUrl, metadata | Collective action groups |
+| `circles` | id, appId, creatorId, title, description, category, status, location, state, city, targetMembers, imageUrl, metadata, **primaryCategoryId**, **primaryLocationId** | Collective action groups. `primaryCategoryId`/`primaryLocationId` are denormalised FKs to taxonomy tables (FK constraints managed in Supabase) |
 | `circleMemberships` | id, circleId, userId, role | Member roles within circles |
 | `circleMilestones` | id, circleId, title, description, targetDate, status, sortOrder | Milestone tracking |
 | `circleFunds` | id, circleId, targetAmount, raisedAmount, currency, isActive | Fundraising targets |
@@ -89,6 +89,38 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 |---|---|---|
 | `wallets` | id, userId, balance (default 4), plan | User wallet with credits |
 | `walletTransactions` | id, walletId, amount, type, description | Credit/debit history |
+
+### Taxonomy
+
+| Table | Columns | Notes |
+|---|---|---|
+| `categories` | id, parentId, slug, label, labelHi, icon, color, level, sortOrder, isActive | Self-referential tree (level 0=root, 1=sub, 2=tertiary). `parentId` FK managed in Supabase |
+| `locations` | id, parentId, type, name, nameHi, code, lat, lng | Self-referential hierarchy (country → state → district → city → ward). `parentId` FK managed in Supabase |
+| `circleCategories` | circleId + categoryId (composite PK), isPrimary | M2M: circles ↔ categories |
+| `circleLocations` | circleId + locationId (composite PK), isPrimary | M2M: circles ↔ locations |
+| `postCategories` | postId + categoryId (composite PK), isPrimary | M2M: posts ↔ categories |
+| `postLocations` | postId + locationId (composite PK), isPrimary | M2M: posts ↔ locations |
+
+### Tags
+
+| Table | Columns | Notes |
+|---|---|---|
+| `tags` | id, slug (UNIQUE), label, kind, useCount | Shared tag dictionary (general/skill/cause/topic) |
+| `postTags` | postId + tagId (composite PK) | M2M: posts ↔ tags |
+| `circleTags` | circleId + tagId (composite PK) | M2M: circles ↔ tags |
+
+### Impact Tracking
+
+| Table | Columns | Notes |
+|---|---|---|
+| `impactMetrics` | id, circleId, milestoneId?, metricType, value, unit, recordedDate, proofUrl, notes, recordedBy | Quantified outcomes per circle/milestone (beneficiaries_count, volunteer_hours, trees_planted, waste_kg, funds_distributed) |
+| `milestoneProofs` | id, milestoneId, type, url, storagePath, caption, uploadedBy, verifiedBy? | Photo/video/doc evidence attached to milestones |
+
+### Follow Graph
+
+| Table | Columns | Notes |
+|---|---|---|
+| `follows` | followerId + targetType + targetId (composite PK) | Polymorphic: follow a user, circle, category, or location |
 
 ### Changemaker Interviews
 
@@ -121,6 +153,9 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 | **`responseStatusEnum`** | pending, confirmed, cancelled |
 | **`journeyStageEnum`** | draft, active, in_progress, completed, archived |
 | **`notificationTypeEnum`** | new_response, response_confirmed, journey_stage_change |
+| **`locationTypeEnum`** | country, state, district, city, ward |
+| **`tagKindEnum`** | general, skill, cause, topic |
+| **`followTargetTypeEnum`** | user, circle, category, location |
 
 ## Zod Schemas
 
@@ -147,6 +182,23 @@ Each post type defines its own metadata shape:
 | `learningMetadata` | topic, resourceType, level |
 | `problemMetadata` | domain, severity, scope |
 | `circleUpdateMetadata` | circleId, milestoneId, updateType |
+
+### Taxonomy Schemas
+
+| Schema | Key Fields |
+|---|---|
+| `insertCategorySchema` / `updateCategorySchema` | parentId?, slug, label, labelHi?, icon?, color?, level, sortOrder |
+| `insertLocationSchema` / `updateLocationSchema` | parentId?, type, name, nameHi?, code?, lat?, lng? |
+| `insertCircleCategorySchema` | circleId, categoryId, isPrimary |
+| `insertCircleLocationSchema` | circleId, locationId, isPrimary |
+| `insertPostCategorySchema` | postId, categoryId, isPrimary |
+| `insertPostLocationSchema` | postId, locationId, isPrimary |
+| `insertTagSchema` | slug, label, kind |
+| `insertPostTagSchema` | postId, tagId |
+| `insertCircleTagSchema` | circleId, tagId |
+| `insertImpactMetricSchema` | circleId, milestoneId?, metricType, value, unit?, recordedDate?, proofUrl?, notes?, recordedBy? |
+| `insertMilestoneProofSchema` | milestoneId, type, url, storagePath?, caption?, uploadedBy, verifiedBy? |
+| `insertFollowSchema` | followerId, targetType, targetId |
 
 ### Response / Journey / Notification Schemas
 

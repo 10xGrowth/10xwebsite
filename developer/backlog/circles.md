@@ -1,6 +1,6 @@
 ---
 title: "Circles Backlog"
-updated: "2026-04-05"
+updated: "2026-04-19"
 ---
 
 # Circles Backlog
@@ -22,8 +22,8 @@ updated: "2026-04-05"
 ### Location-Based Filtering
 - **Priority:** high
 - **Status:** not-started
-- **Description:** Add state/city dropdowns to circle browse page. Schema has location, state, city fields.
-- **Scope:** `packages/circles/src/components/CircleFeed.tsx`, `packages/circles/src/hooks/use-circles.ts`
+- **Description:** Add state/city dropdowns to circle browse page. Now backed by the normalised `locations` table (country→state→district→city). Requires seeding taxonomy data first.
+- **Scope:** `packages/circles/src/components/CircleFeed.tsx`, `packages/circles/src/hooks/use-circles.ts`, `packages/db/src/seed.ts`
 
 ## Medium Priority
 
@@ -42,13 +42,25 @@ updated: "2026-04-05"
 ### Circle Activity Feed (circleId filter)
 - **Priority:** medium
 - **Status:** not-started
-- **Description:** Extend `usePosts` to accept optional circleId filter for showing circle_update posts within a circle detail page.
+- **Description:** Extend `usePosts` to accept optional circleId filter for showing circle_update posts within a circle detail page. Schema now has `posts.circle_id` FK column — just needs the query filter.
 - **Scope:** `packages/community/src/hooks/use-posts.ts`
+
+### Impact Metrics UI
+- **Priority:** medium
+- **Status:** not-started
+- **Description:** Allow circle admins to log quantified outcomes (beneficiaries, volunteer hours, trees planted, etc.) via new `impact_metrics` table. Show summary card on CircleDetail.
+- **Scope:** `packages/circles/src/components/CircleDetail.tsx`, new `impactMetrics` actions
+
+### Milestone Proofs
+- **Priority:** medium
+- **Status:** not-started
+- **Description:** Allow uploading photo/video/doc evidence per milestone using `milestone_proofs` table. Supabase storage for media.
+- **Scope:** `packages/circles/src/components/MilestoneTracker.tsx`, new `milestoneProofs` actions
 
 ## Low Priority
 
 ### Photo Proof for Updates
 - **Priority:** low
 - **Status:** not-started
-- **Description:** Allow circle update posts to include photo evidence (Supabase storage uploads).
+- **Description:** Allow circle update posts to include photo evidence (Supabase storage uploads). `milestone_proofs` table is available; needs UI + upload hooks.
 - **Scope:** `packages/community/`, Supabase storage bucket

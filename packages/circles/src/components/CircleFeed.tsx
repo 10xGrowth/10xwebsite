@@ -2,36 +2,80 @@
 
 import { useState } from 'react';
 import { useAppConfig } from '@platform/config';
-import { Search } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useCircles } from '../hooks/use-circles';
+import { useLocations, useCities } from '../hooks/use-locations';
 import { CircleCard } from './CircleCard';
 import { getAvailableCircleCategories } from '../lib/categories';
 
 export function CircleFeed() {
   const appConfig = useAppConfig();
   const categories = getAvailableCircleCategories(appConfig);
+
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
-  const [searchLocation, setSearchLocation] = useState('');
+  const [selectedStateId, setSelectedStateId] = useState<string | undefined>();
+  const [selectedStateName, setSelectedStateName] = useState<string | undefined>();
+  const [selectedCityName, setSelectedCityName] = useState<string | undefined>();
+
+  const { data: states = [], isLoading: statesLoading } = useLocations();
+  const { data: cities = [] } = useCities(selectedStateId);
 
   const { data: circles, isLoading } = useCircles({
     category: selectedCategory,
-    location: searchLocation || undefined,
+    state: selectedStateName,
+    city: selectedCityName,
   });
+
+  function handleStateChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const stateId = e.target.value || undefined;
+    const state = states.find((s) => s.id === stateId);
+    setSelectedStateId(stateId);
+    setSelectedStateName(state?.name);
+    setSelectedCityName(undefined);
+  }
+
+  function handleCityChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const cityName = e.target.value || undefined;
+    setSelectedCityName(cityName);
+  }
+
+  const hasFilters = selectedCategory || selectedStateName || selectedCityName;
 
   return (
     <div className="space-y-6">
       {/* Filters */}
       <div className="space-y-4">
-        {/* Location search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search by location..."
-            value={searchLocation}
-            onChange={(e) => setSearchLocation(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-          />
+        {/* Location dropdowns */}
+        <div className="flex gap-3">
+          <div className="relative flex-1">
+            <select
+              value={selectedStateId ?? ''}
+              onChange={handleStateChange}
+              disabled={statesLoading}
+              className="w-full appearance-none pl-4 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground disabled:opacity-50"
+            >
+              <option value="">All States</option>
+              {states.map((s) => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          </div>
+
+          <div className="relative flex-1">
+            <select
+              value={selectedCityName ?? ''}
+              onChange={handleCityChange}
+              disabled={!selectedStateId || cities.length === 0}
+              className="w-full appearance-none pl-4 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground disabled:opacity-50"
+            >
+              <option value="">All Cities</option>
+              {cities.map((c) => (
+                <option key={c.id} value={c.name}>{c.name}</option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          </div>
         </div>
 
         {/* Category pills */}
@@ -74,9 +118,7 @@ export function CircleFeed() {
         <div className="text-center py-16">
           <p className="text-muted-foreground mb-2">No circles found.</p>
           <p className="text-sm text-muted-foreground">
-            {selectedCategory || searchLocation
-              ? 'Try adjusting your filters.'
-              : 'Be the first to start a circle!'}
+            {hasFilters ? 'Try adjusting your filters.' : 'Be the first to start a circle!'}
           </p>
         </div>
       )}

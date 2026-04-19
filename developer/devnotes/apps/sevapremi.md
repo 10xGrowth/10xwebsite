@@ -76,18 +76,29 @@ Home, Changemakers (/changemakers), Circles (/circles), Community (/community), 
 
 ## Implementation Status
 
-**Circles Phase 1: COMPLETE** (build passes)
+**Circles Phase 1: COMPLETE** (build passes, schema pushed to both DBs)
 - App scaffold, circle schema, @platform/circles package, seed data, all routes, landing page, AI co-creator
-- Pending: `pnpm db:push` + `pnpm db:seed`, manual testing
+- Pending: `pnpm db:seed`, manual testing
 
 **Changemakers Phase 1: COMPLETE** (build passes)
 - @platform/interviews package, 12 new DB tables, all routes (public/dashboard/invite), email API
-- Pending: `pnpm db:push` + `pnpm db:seed`, create `changemaker-media` Supabase bucket, apply RLS policies
+- Pending: create `changemaker-media` Supabase bucket, apply RLS policies
 
-**Phase 2: NOT STARTED**
+**Schema Phase 2: COMPLETE** (2026-04-19 — both DBs updated)
+New tables: `categories` (tree), `locations` (tree), `circle_categories`, `circle_locations`, `post_categories`, `post_locations`, `tags`, `post_tags`, `circle_tags`, `impact_metrics`, `milestone_proofs`, `follows`
+New columns: `posts.circle_id`, `posts.relationship_type`, `circles.primary_category_id`, `circles.primary_location_id`
+Next: seed taxonomy data (India states/districts, 6 root categories), wire hooks to new tables
+
+**Phase 2 features: NOT STARTED**
 - Razorpay payment integration for donations
-- Simple points/gamification system
-- Location-based filtering (state/city dropdowns)
+- Points/gamification triggers (award on circle_created, joined, milestone_completed, donation_made)
+- Location-based filtering UI (state/city dropdowns backed by `locations` table)
+- Category filtering UI backed by `categories` table
+- Problem↔Solution linking UI (uses `posts.parent_post_id` + `relationship_type`)
+- Circle-scoped activity feed (uses `posts.circle_id`)
+- Tags UX (post/circle tagging backed by `post_tags`/`circle_tags`)
+- Impact metric logging per circle/milestone
+- Milestone proof uploads
 
 **Changemakers Phase 2 (deferred):**
 - Transcription for uploaded audio/video (schema column `transcript_text` reserved)
@@ -97,9 +108,9 @@ Home, Changemakers (/changemakers), Circles (/circles), Community (/community), 
 **Phase 3+: FUTURE**
 - Translation (next-intl + LLM)
 - Voice input (Web Speech API)
-- Photo proof uploads
 - AI execution coach
 - Advanced gamification (levels, badges, leaderboard)
+- Full-text search with tsvector indexes (apply via Supabase SQL editor)
 
 ## Brand
 
