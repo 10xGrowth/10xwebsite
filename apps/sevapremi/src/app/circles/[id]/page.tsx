@@ -10,7 +10,7 @@ export default async function CirclePage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   return (
     <main className="min-h-screen pt-28 pb-16 px-6">
-      <CircleDetailPage circleId={id} />
+      <CircleDetailPage idOrSlug={id} />
     </main>
   );
 }

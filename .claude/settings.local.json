@@ -72,7 +72,21 @@
       "Bash(find /c/Users/ajay/OneDrive/Desktop/Happy-Coder/10xwebsite/.claude -maxdepth 2 -type f \\\\\\(-name *.json -o -name *.md \\\\\\))",
       "Bash(git push:*)",
       "Bash(git commit:*)",
-      "Bash(git merge:*)"
+      "Bash(git merge:*)",
+      "Bash(findstr \"sourceLabel\\\\|staleDays\")",
+      "Bash(python3)",
+      "Bash(awk -F: '{sum+=$2} END {print \"Total input tokens:\", sum}')",
+      "Bash(awk -F: '{sum+=$2} END {print \"Total output tokens:\", sum}')",
+      "Bash(awk -F: '{sum+=$2} END {print \"Total cache creation tokens:\", sum}')",
+      "Bash(awk -F: '{sum+=$2} END {print \"Total cache read tokens:\", sum}')",
+      "Bash(awk ' *)",
+      "mcp__30349901-92fa-4801-8ce2-0aa500c990ae__list_projects",
+      "mcp__30349901-92fa-4801-8ce2-0aa500c990ae__execute_sql",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); [print\\(c['name']\\) for c in d['components']]\")",
+      "Bash(python3 -c \"import sys,json; items=json.load\\(sys.stdin\\); [print\\(f'{i[\\\\\"sourceLabel\\\\\"]}: {i[\\\\\"staleDays\\\\\"]}d stale - {i[\\\\\"docPath\\\\\"]}'\\) for i in items]\")",
+      "mcp__30349901-92fa-4801-8ce2-0aa500c990ae__apply_migration",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(yes \"\")"
     ]
   },
   "hooks": {

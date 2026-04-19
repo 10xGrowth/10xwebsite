@@ -225,6 +225,7 @@ export function useLocalityProblems(
 
 export interface LocalityCircle {
   id: string;
+  slug: string | null;
   title: string;
   description: string | null;
   category: string;
@@ -254,7 +255,7 @@ export function useLocalityCircles(
       let q = supabase
         .from('circles')
         .select(
-          'id,title,description,category,status,location,city,state,created_at,circle_memberships(count)',
+          'id,slug,title,description,category,status,location,city,state,created_at,circle_memberships(count)',
         )
         .eq('status', circleStatus)
         .eq('primary_location_id', locationId)
@@ -285,6 +286,7 @@ export function useLocalityCircles(
 
         return {
           id: row.id,
+          slug: (row as any).slug ?? null,
           title: row.title,
           description: row.description ?? null,
           category: row.category,

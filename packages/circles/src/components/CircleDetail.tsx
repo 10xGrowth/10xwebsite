@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useAuth } from '@platform/auth';
 import { cn, useToast } from '@platform/ui';
 import { Button } from '@platform/ui/components/button';
@@ -61,13 +62,13 @@ interface CircleData {
 }
 
 interface CircleDetailProps {
-  circleId: string;
+  idOrSlug: string;
 }
 
-export function CircleDetail({ circleId }: CircleDetailProps) {
+export function CircleDetail({ idOrSlug }: CircleDetailProps) {
   const { user } = useAuth();
   const { toast } = useToast();
-  const { data, isLoading } = useCircleDetail(circleId);
+  const { data, isLoading } = useCircleDetail(idOrSlug);
   const circle = data as CircleData | null | undefined;
   const [showAllMembers, setShowAllMembers] = useState(false);
 
@@ -166,7 +167,7 @@ export function CircleDetail({ circleId }: CircleDetailProps) {
 
       {/* Action bar */}
       <div className="flex items-center gap-3 subscribe-button-container">
-        <JoinCircleButton circleId={circleId} isMember={isMember} />
+        <JoinCircleButton circleId={circle.id} isMember={isMember} />
         <Button variant="outline" onClick={handleInvite} className="gap-2 group">
           <Share2 className="h-4 w-4 transition-transform group-hover:scale-110" />
           Invite others
@@ -227,14 +228,19 @@ export function CircleDetail({ circleId }: CircleDetailProps) {
             <div className="space-y-3">
               {(showAllMembers ? circle.members : circle.members.slice(0, 5)).map((member) => (
                 <div key={member.id} className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-xs font-medium text-muted-foreground">
+                  <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-xs font-medium text-muted-foreground shrink-0">
                     {member.user.fullName?.charAt(0).toUpperCase() ?? '?'}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-foreground truncate">{member.user.fullName ?? 'Anonymous'}</p>
+                    <Link
+                      href={`/profile/${member.userId}`}
+                      className="text-sm text-foreground truncate hover:text-primary hover:underline transition-colors block"
+                    >
+                      {member.user.fullName ?? 'Anonymous'}
+                    </Link>
                   </div>
                   {member.role !== 'member' && (
-                    <span className="text-[10px] font-medium text-primary capitalize px-1.5 py-0.5 rounded bg-primary/10">
+                    <span className="text-[10px] font-medium text-primary capitalize px-1.5 py-0.5 rounded bg-primary/10 shrink-0">
                       {member.role}
                     </span>
                   )}
@@ -264,12 +270,14 @@ export function CircleDetail({ circleId }: CircleDetailProps) {
           {/* Creator */}
           <div className="bg-card rounded-2xl border border-border p-5">
             <h3 className="text-sm font-semibold text-foreground mb-3">Created by</h3>
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-sm font-medium text-primary">
+            <Link href={`/profile/${circle.creatorId}`} className="flex items-center gap-2.5 group">
+              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-sm font-medium text-primary shrink-0">
                 {circle.creator.fullName.charAt(0).toUpperCase()}
               </div>
-              <p className="text-sm text-foreground">{circle.creator.fullName}</p>
-            </div>
+              <p className="text-sm text-foreground group-hover:text-primary group-hover:underline transition-colors">
+                {circle.creator.fullName}
+              </p>
+            </Link>
           </div>
         </div>
       </div>

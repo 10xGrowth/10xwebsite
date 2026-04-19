@@ -59,14 +59,14 @@ async function seed() {
 
   // 3. Ensure Profile Types Exist
   const typesToSeed = [
-    { slug: "entrepreneur", label: "Entrepreneur" },
-    { slug: "investor", label: "Investor" },
-    { slug: "student", label: "Student" },
-    { slug: "professional", label: "Professional" },
+    { slug: "change-leader", label: "ChangeLeader" },
     { slug: "volunteer", label: "Volunteer" },
-    { slug: "organizer", label: "Organizer" },
     { slug: "donor", label: "Donor" },
-    { slug: "ngo", label: "NGO" },
+    { slug: "expert", label: "Expert" },
+    { slug: "innovator", label: "Innovator" },
+    { slug: "ngo-founder", label: "NGO Founder" },
+    { slug: "ngo-staff", label: "NGO Staff" },
+    { slug: "sevapremi-member", label: "SevaPremi Member" },
   ];
 
   const typeMap: Record<string, string> = {};
@@ -714,6 +714,10 @@ async function seed() {
   }
 
   // Helper: insert a circle + memberships + link to Mumbai + category
+  function toCircleSlug(title: string) {
+    return title.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').trim();
+  }
+
   async function seedCircle(opts: {
     creatorId: string; title: string; description: string;
     category: string; status: string; targetMembers: number;
@@ -723,6 +727,7 @@ async function seed() {
     const [circle] = await db.insert(circles).values({
       appId: sevaAppId, creatorId: opts.creatorId,
       title: opts.title, description: opts.description,
+      slug: toCircleSlug(opts.title),
       category: opts.category as any, status: opts.status as any,
       location: "Mumbai, Maharashtra", state: "Maharashtra", city: "Mumbai",
       targetMembers: opts.targetMembers,

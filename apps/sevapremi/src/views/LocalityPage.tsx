@@ -363,7 +363,7 @@ function LocalityCircleCard({ circle }: { circle: LocalityCircle }) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      <Link href={`/circles/${circle.id}`} className="block group">
+      <Link href={`/circles/${circle.slug ?? circle.id}`} className="block group">
         <div className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-slate-300 hover:shadow-sm transition-all duration-200">
           <div className="flex items-start justify-between gap-3 mb-2">
             <div className="flex items-center gap-2 flex-wrap">

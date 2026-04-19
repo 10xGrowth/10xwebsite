@@ -3,13 +3,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@platform/auth';
 
-export function useCircleDetail(circleId: string | null) {
-  return useQuery({
-    queryKey: ['circle', circleId],
-    enabled: !!circleId,
-    queryFn: async () => {
-      if (!circleId) return null;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export function useCircleDetail(idOrSlug: string | null) {
+  return useQuery({
+    queryKey: ['circle', idOrSlug],
+    enabled: !!idOrSlug,
+    queryFn: async () => {
+      if (!idOrSlug) return null;
+
+      const isUUID = UUID_RE.test(idOrSlug);
       const { data, error } = await supabase
         .from('circles')
         .select(`
@@ -22,7 +25,7 @@ export function useCircleDetail(circleId: string | null) {
           milestones:circle_milestones (id, title, description, target_date, status, sort_order, created_at),
           funds:circle_funds (id, target_amount, raised_amount, currency, is_active)
         `)
-        .eq('id', circleId)
+        .eq(isUUID ? 'id' : 'slug', idOrSlug)
         .single();
 
       if (error) {

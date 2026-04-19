@@ -201,6 +201,7 @@ export const circles = pgTable("circles", {
   appId: uuid("app_id").notNull().references(() => apps.id),
   creatorId: uuid("creator_id").notNull().references(() => globalProfiles.id),
   title: text("title").notNull(),
+  slug: text("slug").unique(),
   description: text("description").notNull(),
   category: text("category").notNull(), // environment, education, health, sanitation, womens_empowerment, rural_development
   status: text("status").default("active").notNull(), // draft, active, completed, archived
