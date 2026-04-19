@@ -5,9 +5,19 @@ import { db, circles, circleMemberships, circleCategories, circleLocations } fro
 import { eq } from 'drizzle-orm';
 import type { InsertCircle, UpdateCircle } from '@platform/db';
 
+function generateSlug(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .trim();
+}
+
 export async function createCircleAction(data: InsertCircle) {
   try {
-    const [circle] = await db.insert(circles).values(data).returning();
+    const slug = generateSlug(data.title);
+    const [circle] = await db.insert(circles).values({ ...data, slug }).returning();
 
     // Auto-add creator as member with "creator" role
     await db.insert(circleMemberships).values({

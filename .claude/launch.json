@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "10xGrowth",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "dev:10x"],
+      "port": 3000
+    },
+    {
+      "name": "SaSarjan",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "dev:sasarjan"],
+      "port": 3001
+    },
+    {
+      "name": "SevaPremi",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "dev:sevapremi"],
+      "port": 3002
+    },
+    {
+      "name": "DevTools",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "dev:devtools"],
+      "port": 3003
+    },
+    {
+      "name": "LogoPreview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "temp-preview", "-p", "4444", "--no-clipboard"],
+      "port": 4444
+    }
+  ]
+}

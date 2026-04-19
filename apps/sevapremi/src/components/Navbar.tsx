@@ -1,21 +1,81 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { X, MapPin, ChevronDown } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { getVisibleNavLinks, useAppConfig } from '@platform/config';
 import { UserMenu, useAuth } from '@platform/auth';
-import Image from 'next/image';
+import { useFeaturedLocations } from '@platform/circles';
+import type { FeaturedLocation } from '@platform/circles';
+
+const TIER_ORDER = ['Metro Cities', 'Cities', 'Towns', 'Villages'];
+
+const CHANGEMAKER_ROLES = [
+  { label: 'ChangeLeader',      slug: 'change-leader' },
+  { label: 'Volunteer',         slug: 'volunteer' },
+  { label: 'Donor',             slug: 'donor' },
+  { label: 'Expert',            slug: 'expert' },
+  { label: 'Innovator',         slug: 'innovator' },
+  { label: 'NGO Founder',       slug: 'ngo-founder' },
+  { label: 'NGO Staff',         slug: 'ngo-staff' },
+  { label: 'SevaPremi Member',  slug: 'sevapremi-member' },
+] as const;
+
+function SevaPremiLogo({ name }: { name: string }) {
+  return (
+    <Link href="/" className="flex items-baseline gap-1 group">
+      <span
+        style={{
+          fontFamily: "'Cormorant Garamond', serif",
+          fontSize: '24px',
+          fontWeight: 700,
+          color: '#FF9933',
+          letterSpacing: '-0.01em',
+          lineHeight: 1,
+          WebkitFontSmoothing: 'antialiased',
+        }}
+        className="transition-opacity group-hover:opacity-80"
+      >
+        {name}
+      </span>
+      <span
+        style={{
+          fontFamily: "'Noto Sans Devanagari', sans-serif",
+          fontSize: '17px',
+          fontWeight: 600,
+          color: '#138808',
+          lineHeight: 1,
+          WebkitFontSmoothing: 'antialiased',
+        }}
+        className="transition-opacity group-hover:opacity-80"
+      >
+        सेवाप्रेमी
+      </span>
+    </Link>
+  );
+}
 
 const Navbar = () => {
   const appConfig = useAppConfig();
   const { user } = useAuth();
   const { name } = appConfig;
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const router = useRouter();
+
+  const [scrolled, setScrolled]                   = useState(false);
+  const [mobileOpen, setMobileOpen]               = useState(false);
+  const [locationOpen, setLocationOpen]           = useState(false);
+  const [selectedLocation, setSelectedLocation]   = useState('India');
+  const [changemakerOpen, setChangemakerOpen]     = useState(false);
+  const [mobileChangemakerOpen, setMobileChangemakerOpen] = useState(false);
+
+  const { data: featuredGroups = {} } = useFeaturedLocations();
+
+  const locationRef    = useRef<HTMLDivElement>(null);
+  const changemakerRef = useRef<HTMLDivElement>(null);
 
   const isHome = pathname === '/';
   const shouldShowSolid = scrolled || !isHome;
@@ -36,6 +96,21 @@ const Navbar = () => {
     return () => { document.body.style.overflow = ''; };
   }, [mobileOpen]);
 
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (locationRef.current && !locationRef.current.contains(e.target as Node)) {
+        setLocationOpen(false);
+      }
+      if (changemakerRef.current && !changemakerRef.current.contains(e.target as Node)) {
+        setChangemakerOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const isChangemakerActive = pathname === '/changemakers' || pathname?.startsWith('/changemakers/');
+
   return (
     <>
       <nav
@@ -46,24 +121,156 @@ const Navbar = () => {
         `}
       >
         <div className="w-full px-4 sm:px-8 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="text-xl font-bold font-serif text-seva-charcoal tracking-tight group-hover:text-leaf-blue transition-colors">
-              {name}
-            </span>
-            <Image
-              src="/sevapremi-logo.jpg"
-              alt={name}
-              height={44}
-              width={44}
-              className="h-11 w-auto rounded-xl group-hover:scale-105 transition-transform"
-            />
-          </Link>
 
+          {/* ── Left: Logo + Location dropdown ── */}
+          <div className="flex items-center gap-3">
+            <SevaPremiLogo name={name} />
+
+            {/* Location pill — desktop only */}
+            <div ref={locationRef} className="relative hidden md:block">
+              <button
+                onClick={() => setLocationOpen((v) => !v)}
+                className="flex items-center gap-1 text-xs font-medium text-seva-charcoal-soft hover:text-seva-charcoal transition-colors border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 bg-white/60 hover:bg-white/90"
+              >
+                <MapPin size={11} className="text-[#FF9933] shrink-0" />
+                <span className="max-w-[100px] truncate">{selectedLocation}</span>
+                <ChevronDown
+                  size={11}
+                  className={`shrink-0 transition-transform duration-200 ${locationOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {locationOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute top-full left-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-[100]"
+                  >
+                    <div className="px-3 pt-3 pb-2 border-b border-slate-50">
+                      <button
+                        onClick={() => { setSelectedLocation('India'); setLocationOpen(false); router.push('/'); }}
+                        className={`w-full text-left px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                          selectedLocation === 'India'
+                            ? 'bg-orange-50 text-[#FF9933]'
+                            : 'text-seva-charcoal hover:bg-slate-50'
+                        }`}
+                      >
+                        🇮🇳 All India
+                      </button>
+                    </div>
+
+                    <div className="max-h-72 overflow-y-auto px-3 py-3 space-y-4">
+                      {(Object.keys(featuredGroups).length === 0
+                        ? TIER_ORDER.map(t => [t, []] as [string, FeaturedLocation[]])
+                        : TIER_ORDER.filter(t => featuredGroups[t]?.length).map(t => [t, featuredGroups[t]] as [string, FeaturedLocation[]])
+                      ).map(([group, places]) => (
+                        <div key={group}>
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1 mb-2">
+                            {group}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {(places as FeaturedLocation[]).map((loc) => (
+                              <button
+                                key={loc.id}
+                                onClick={() => {
+                                  setSelectedLocation(loc.name);
+                                  setLocationOpen(false);
+                                  router.push(`/locality/${loc.slug}`);
+                                }}
+                                className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
+                                  selectedLocation === loc.name
+                                    ? 'bg-[#FF9933] text-white font-medium'
+                                    : 'bg-slate-50 text-seva-charcoal hover:bg-orange-50 hover:text-[#FF9933]'
+                                }`}
+                              >
+                                {loc.name}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="px-3 py-2 border-t border-slate-50 text-center">
+                      <span className="text-[10px] text-slate-400">
+                        {Object.values(featuredGroups).flat().length || '50'} locations across India
+                      </span>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* ── Right: Nav links (desktop) ── */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => {
-              const isActive = link.href === "/"
-                ? pathname === "/"
-                : pathname === link.href || pathname?.startsWith(link.href + "/");
+              if (link.name === 'Changemakers') {
+                return (
+                  <div key="changemakers" ref={changemakerRef} className="relative">
+                    <button
+                      onClick={() => setChangemakerOpen((v) => !v)}
+                      className={`flex items-center gap-1 text-sm font-medium transition-colors duration-300 relative py-1
+                        ${isChangemakerActive
+                          ? 'text-seva-charcoal'
+                          : 'text-seva-charcoal-soft hover:text-seva-charcoal'}
+                      `}
+                    >
+                      Changemakers
+                      <ChevronDown
+                        size={13}
+                        className={`shrink-0 transition-transform duration-200 ${changemakerOpen ? 'rotate-180' : ''}`}
+                      />
+                      {isChangemakerActive && (
+                        <motion.div
+                          layoutId="activeNavSeva"
+                          className="absolute -bottom-1 left-0 right-0 h-0.5 bg-leaf-blue rounded-full"
+                        />
+                      )}
+                    </button>
+
+                    <AnimatePresence>
+                      {changemakerOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                          transition={{ duration: 0.15 }}
+                          className="absolute top-full right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-[100]"
+                        >
+                          <div className="py-2">
+                            {CHANGEMAKER_ROLES.map((role) => (
+                              <Link
+                                key={role.slug}
+                                href={`/changemakers?type=${role.slug}`}
+                                onClick={() => setChangemakerOpen(false)}
+                                className="block px-4 py-2 text-sm text-seva-charcoal hover:bg-orange-50 hover:text-[#FF9933] transition-colors"
+                              >
+                                {role.label}
+                              </Link>
+                            ))}
+                            <div className="my-1 border-t border-slate-100" />
+                            <Link
+                              href="/changemakers"
+                              onClick={() => setChangemakerOpen(false)}
+                              className="block px-4 py-2 text-sm text-leaf-blue hover:bg-blue-50 transition-colors font-medium"
+                            >
+                              Self-Interview
+                            </Link>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              }
+
+              const isActive = link.href === '/'
+                ? pathname === '/'
+                : pathname === link.href || pathname?.startsWith(link.href + '/');
 
               return (
                 <Link
@@ -90,6 +297,7 @@ const Navbar = () => {
             {user && <UserMenu />}
           </div>
 
+          {/* ── Right: Mobile hamburger ── */}
           <div className="md:hidden flex items-center gap-2">
             {user && (
               <div className="relative z-[60]">
@@ -109,6 +317,7 @@ const Navbar = () => {
         </div>
       </nav>
 
+      {/* ── Mobile drawer ── */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -120,26 +329,114 @@ const Navbar = () => {
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
-              className="fixed top-0 right-0 z-[70] h-full w-72 bg-white border-l border-slate-200 shadow-2xl"
+              className="fixed top-0 right-0 z-[70] h-full w-72 bg-white border-l border-slate-200 shadow-2xl overflow-y-auto"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 250 }}
             >
-              <div className="flex items-center justify-end p-6">
+              <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
+                <SevaPremiLogo name={name} />
                 <button
                   onClick={() => setMobileOpen(false)}
                   className="text-seva-charcoal-soft hover:text-seva-charcoal transition-colors"
                   aria-label="Close menu"
                 >
-                  <X className="w-6 h-6" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="flex flex-col gap-2 px-6">
+
+              {/* Mobile location picker */}
+              <div className="px-6 py-4 border-b border-slate-50">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Location</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    onClick={() => { setSelectedLocation('India'); setMobileOpen(false); router.push('/'); }}
+                    className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
+                      selectedLocation === 'India' ? 'bg-[#FF9933] text-white font-medium' : 'bg-slate-50 text-seva-charcoal'
+                    }`}
+                  >
+                    🇮🇳 All India
+                  </button>
+                  {Object.values(featuredGroups).flat().map((loc: FeaturedLocation) => (
+                    <button
+                      key={loc.id}
+                      onClick={() => {
+                        setSelectedLocation(loc.name);
+                        setMobileOpen(false);
+                        router.push(`/locality/${loc.slug}`);
+                      }}
+                      className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
+                        selectedLocation === loc.name
+                          ? 'bg-[#FF9933] text-white font-medium'
+                          : 'bg-slate-50 text-seva-charcoal hover:bg-orange-50 hover:text-[#FF9933]'
+                      }`}
+                    >
+                      {loc.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Mobile nav links */}
+              <div className="flex flex-col gap-1 px-6 pt-4">
                 {navLinks.map((link) => {
-                  const isActive = link.href === "/"
-                    ? pathname === "/"
-                    : pathname === link.href || pathname?.startsWith(link.href + "/");
+                  if (link.name === 'Changemakers') {
+                    return (
+                      <div key="changemakers-mobile">
+                        <button
+                          onClick={() => setMobileChangemakerOpen((v) => !v)}
+                          className={`w-full flex items-center justify-between text-lg font-medium rounded-xl px-4 py-3 transition-all duration-200 ${
+                            isChangemakerActive
+                              ? 'text-seva-charcoal bg-leaf-blue/8'
+                              : 'text-seva-charcoal-soft hover:text-seva-charcoal hover:bg-slate-50'
+                          }`}
+                        >
+                          Changemakers
+                          <ChevronDown
+                            size={16}
+                            className={`transition-transform duration-200 ${mobileChangemakerOpen ? 'rotate-180' : ''}`}
+                          />
+                        </button>
+                        <AnimatePresence>
+                          {mobileChangemakerOpen && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="pl-4 pb-2 space-y-0.5">
+                                {CHANGEMAKER_ROLES.map((role) => (
+                                  <Link
+                                    key={role.slug}
+                                    href={`/changemakers?type=${role.slug}`}
+                                    onClick={() => setMobileOpen(false)}
+                                    className="block px-4 py-2 text-sm text-seva-charcoal-soft hover:text-seva-charcoal hover:bg-slate-50 rounded-lg transition-colors"
+                                  >
+                                    {role.label}
+                                  </Link>
+                                ))}
+                                <div className="my-1 border-t border-slate-100" />
+                                <Link
+                                  href="/changemakers"
+                                  onClick={() => setMobileOpen(false)}
+                                  className="block px-4 py-2 text-sm text-leaf-blue font-medium hover:bg-blue-50 rounded-lg transition-colors"
+                                >
+                                  Self-Interview
+                                </Link>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  }
+
+                  const isActive = link.href === '/'
+                    ? pathname === '/'
+                    : pathname === link.href || pathname?.startsWith(link.href + '/');
                   return (
                     <Link
                       key={link.name}
@@ -155,7 +452,6 @@ const Navbar = () => {
                     </Link>
                   );
                 })}
-
               </div>
             </motion.div>
           </>

@@ -2,6 +2,6 @@
 
 import { CircleDetail } from '@platform/circles';
 
-export function CircleDetailPage({ circleId }: { circleId: string }) {
-  return <CircleDetail circleId={circleId} />;
+export function CircleDetailPage({ idOrSlug }: { idOrSlug: string }) {
+  return <CircleDetail idOrSlug={idOrSlug} />;
 }

@@ -70,6 +70,7 @@ export function useCircles(filter: CircleFilter = {}) {
 export function mapCircle(row: any) {
   return {
     id: row.id,
+    slug: (row.slug as string | null) ?? null,
     title: row.title,
     description: row.description,
     category: row.category,

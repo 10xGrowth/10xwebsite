@@ -9,6 +9,7 @@ import {
   interviewMedia, interviewLinks, interviewTags, interviewTagMap,
   interviewAmaQuestions, interviewAmaUpvotes,
   categories, locations,
+  circleCategories, circleLocations, postCategories, postLocations,
 } from "./schema";
 import { eq, and, sql } from "drizzle-orm";
 
@@ -58,14 +59,14 @@ async function seed() {
 
   // 3. Ensure Profile Types Exist
   const typesToSeed = [
-    { slug: "entrepreneur", label: "Entrepreneur" },
-    { slug: "investor", label: "Investor" },
-    { slug: "student", label: "Student" },
-    { slug: "professional", label: "Professional" },
+    { slug: "change-leader", label: "ChangeLeader" },
     { slug: "volunteer", label: "Volunteer" },
-    { slug: "organizer", label: "Organizer" },
     { slug: "donor", label: "Donor" },
-    { slug: "ngo", label: "NGO" },
+    { slug: "expert", label: "Expert" },
+    { slug: "innovator", label: "Innovator" },
+    { slug: "ngo-founder", label: "NGO Founder" },
+    { slug: "ngo-staff", label: "NGO Staff" },
+    { slug: "sevapremi-member", label: "SevaPremi Member" },
   ];
 
   const typeMap: Record<string, string> = {};
@@ -481,12 +482,33 @@ async function seed() {
 
   console.log("🗺️ Seeding India location hierarchy...");
 
+  // Slug helper
+  function toSlug(name: string): string {
+    return name.toLowerCase()
+      .replace(/\s*\(.*?\)/g, '') // strip parenthetical notes like "(NCR)"
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+  }
+
+  // Tier + featured lookup (drives navbar grouping)
+  const METRO_CITIES    = new Set(['Mumbai','Delhi','Bengaluru','Hyderabad','Chennai','Kolkata','Ahmedabad','Pune']);
+  const FEATURED_CITIES = new Set(['Jaipur','Surat','Lucknow','Kanpur','Nagpur','Indore','Bhopal','Visakhapatnam','Patna','Vadodara','Ludhiana','Agra','Nashik','Faridabad','Meerut','Rajkot']);
+  const FEATURED_TOWNS  = new Set(['Varanasi','Amritsar','Jodhpur','Raipur','Kochi','Coimbatore','Mysuru','Guwahati','Dehradun','Chandigarh City','Ranchi','Srinagar','Thiruvananthapuram','Bhubaneswar','Leh']);
+
+  function cityTier(name: string): string | null {
+    if (METRO_CITIES.has(name))    return 'metro';
+    if (FEATURED_CITIES.has(name)) return 'city';
+    if (FEATURED_TOWNS.has(name))  return 'town';
+    return null;
+  }
+
   // India
   const [india] = await db.insert(locations).values({
-    type: "country", name: "India", nameHi: "भारत", code: "IN",
+    type: "country", name: "India", nameHi: "भारत", code: "IN", slug: "india",
   }).returning();
 
-  type StateSeed = { name: string; nameHi: string; code: string; cities: { name: string; nameHi: string }[] };
+  type StateSeed = { name: string; nameHi: string; code: string; cities: { name: string; nameHi: string; slugOverride?: string }[] };
 
   const states: StateSeed[] = [
     { name: "Maharashtra", nameHi: "महाराष्ट्र", code: "IN-MH", cities: [
@@ -589,7 +611,7 @@ async function seed() {
     ]},
     // Union Territories
     { name: "Delhi", nameHi: "दिल्ली", code: "IN-DL", cities: [
-      { name: "New Delhi", nameHi: "नई दिल्ली" }, { name: "Dwarka", nameHi: "द्वारका" },
+      { name: "Delhi", nameHi: "दिल्ली", slugOverride: "delhi" }, { name: "Dwarka", nameHi: "द्वारका" },
       { name: "Rohini", nameHi: "रोहिणी" }, { name: "Noida (NCR)", nameHi: "नोएडा" },
     ]},
     { name: "Chandigarh", nameHi: "चंडीगढ़", code: "IN-CH", cities: [
@@ -608,20 +630,303 @@ async function seed() {
     const [stateRow] = await db.insert(locations).values({
       parentId: india.id, type: "state",
       name: state.name, nameHi: state.nameHi, code: state.code,
+      // no slug on states — slugs are only for city/town/village (featured nav destinations)
     }).returning();
     locationIdMap[state.code] = stateRow.id;
 
     for (const city of state.cities) {
+      const tier     = cityTier(city.name);
+      const featured = tier !== null;
+      const slug     = city.slugOverride ?? toSlug(city.name);
       const [cityRow] = await db.insert(locations).values({
         parentId: stateRow.id, type: "city",
         name: city.name, nameHi: city.nameHi,
+        slug, tier: tier ?? undefined, featured,
       }).returning();
       locationIdMap[`${state.code}:${city.name}`] = cityRow.id;
     }
     console.log(`  ${state.name}: ${state.cities.length} cities`);
   }
 
-  console.log(`  ✓ ${Object.keys(locationIdMap).length} locations seeded (1 country, ${states.length} states, ${Object.keys(locationIdMap).length - states.length - 1} cities)`);
+  // ── Featured villages (not in city list above) ────────────────────────────
+  const featuredVillages: { name: string; nameHi: string; stateCode: string }[] = [
+    { name: "Dholavira",     nameHi: "धोलावीरा",       stateCode: "IN-GJ" },
+    { name: "Chitrakoot",    nameHi: "चित्रकूट",        stateCode: "IN-UP" },
+    { name: "Majuli",        nameHi: "माजुली",          stateCode: "IN-AS" },
+    { name: "Koraput",       nameHi: "कोरापुट",         stateCode: "IN-OR" },
+    { name: "Sunderbans",    nameHi: "सुंदरबन",         stateCode: "IN-WB" },
+    { name: "Anandpur Sahib",nameHi: "आनंदपुर साहिब",  stateCode: "IN-PB" },
+    { name: "Spiti Valley",  nameHi: "स्पीति घाटी",     stateCode: "IN-HP" },
+    { name: "Hampi",         nameHi: "हम्पी",           stateCode: "IN-KA" },
+    { name: "Alibag",        nameHi: "अलीबाग",          stateCode: "IN-MH" },
+    { name: "Malegaon",      nameHi: "मालेगांव",        stateCode: "IN-MH" },
+    { name: "Binsar",        nameHi: "बिंसर",           stateCode: "IN-UT" },
+  ];
+  for (const v of featuredVillages) {
+    const parentId = locationIdMap[v.stateCode];
+    if (!parentId) { console.warn(`  ⚠️  No state for village ${v.name}`); continue; }
+    const [vRow] = await db.insert(locations).values({
+      parentId, type: "village",
+      name: v.name, nameHi: v.nameHi,
+      slug: toSlug(v.name), tier: "village", featured: true,
+    }).returning();
+    locationIdMap[`${v.stateCode}:${v.name}`] = vRow.id;
+  }
+  console.log(`  ✓ ${featuredVillages.length} featured villages seeded`);
+  console.log(`  ✓ ${Object.keys(locationIdMap).length} total locations seeded`);
+
+  // ── 9. Mumbai sample data — problems, circles, solutions ─────────────────
+  console.log("🏙️ Seeding Mumbai sample data...");
+
+  const mumbaiId  = locationIdMap["IN-MH:Mumbai"];
+  const sevaAppId = appMap["sevapremi"];
+
+  // Sevapremi users available as circle creators / problem reporters
+  const u = {
+    tanvi:   "00000000-0000-0000-0000-000000000014", // Tanvi Shah, Mumbai, volunteer
+    sanya:   "00000000-0000-0000-0000-000000000006", // Sanya Kapoor, Hyderabad, organizer+volunteer
+    sameer:  "00000000-0000-0000-0000-000000000019", // Sameer Joshi, Pune, organizer
+    priya:   "00000000-0000-0000-0000-000000000008", // Priyanka Das, Kolkata, volunteer+donor
+    meera:   "00000000-0000-0000-0000-000000000010", // Meera Venkatesh, Chennai, ngo
+    sneha:   "00000000-0000-0000-0000-000000000012", // Sneha Reddy, Hyderabad, student
+    divya:   "00000000-0000-0000-0000-000000000016", // Divya Chauhan, Jaipur, ngo
+    latika:  "00000000-0000-0000-0000-000000000020", // Latika Murthy, Kochi, donor+volunteer
+    ishani:  "00000000-0000-0000-0000-000000000002", // Ishani Nair, Bangalore, ngo+organizer
+  };
+
+  // Helper: insert a problem post + link to Mumbai + category
+  async function seedProblem(opts: {
+    userId: string; title: string; description: string;
+    categorySlug: string; problemStatus: string; daysAgo: number;
+  }) {
+    const [post] = await db.insert(posts).values({
+      userId: opts.userId, appId: sevaAppId,
+      title: opts.title, description: opts.description,
+      postType: "problem", problemStatus: opts.problemStatus as any,
+      visibility: "public",
+      slug: opts.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
+      createdAt: new Date(Date.now() - opts.daysAgo * 86400000),
+    }).returning();
+    await db.insert(postLocations).values({ postId: post.id, locationId: mumbaiId, isPrimary: true });
+    const catId = categoryIdMap[opts.categorySlug];
+    if (catId) await db.insert(postCategories).values({ postId: post.id, categoryId: catId, isPrimary: true });
+    return post;
+  }
+
+  // Helper: insert a circle + memberships + link to Mumbai + category
+  function toCircleSlug(title: string) {
+    return title.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').trim();
+  }
+
+  async function seedCircle(opts: {
+    creatorId: string; title: string; description: string;
+    category: string; status: string; targetMembers: number;
+    members: string[]; milestones: { title: string; description: string; status: string }[];
+    daysAgo: number;
+  }) {
+    const [circle] = await db.insert(circles).values({
+      appId: sevaAppId, creatorId: opts.creatorId,
+      title: opts.title, description: opts.description,
+      slug: toCircleSlug(opts.title),
+      category: opts.category as any, status: opts.status as any,
+      location: "Mumbai, Maharashtra", state: "Maharashtra", city: "Mumbai",
+      targetMembers: opts.targetMembers,
+      primaryLocationId: mumbaiId,
+      primaryCategoryId: categoryIdMap[opts.category] ?? undefined,
+      createdAt: new Date(Date.now() - opts.daysAgo * 86400000),
+    }).returning();
+    // Creator membership
+    await db.insert(circleMemberships).values({ circleId: circle.id, userId: opts.creatorId, role: "creator" });
+    // Member memberships
+    for (const memberId of opts.members) {
+      await db.insert(circleMemberships).values({ circleId: circle.id, userId: memberId, role: "member" });
+    }
+    // Location & category junctions
+    await db.insert(circleLocations).values({ circleId: circle.id, locationId: mumbaiId, isPrimary: true });
+    const catId = categoryIdMap[opts.category];
+    if (catId) await db.insert(circleCategories).values({ circleId: circle.id, categoryId: catId, isPrimary: true });
+    // Milestones
+    for (let i = 0; i < opts.milestones.length; i++) {
+      const m = opts.milestones[i];
+      await db.insert(circleMilestones).values({
+        circleId: circle.id, title: m.title, description: m.description,
+        status: m.status as any, sortOrder: i,
+      });
+    }
+    return circle;
+  }
+
+  // ── Problems ───────────────────────────────────────────────────────────────
+
+  const [p1, p2, p3, p4, p5] = await Promise.all([
+    seedProblem({
+      userId: u.tanvi,
+      title: "Plastic waste and open dumping on Juhu Beach",
+      description: "Every monsoon, thousands of tonnes of plastic and organic waste wash up or are dumped directly on Juhu and Versova beaches. Despite MCGM cleanups, the root cause — lack of segregated waste collection in nearby colonies — remains unaddressed. Tourists and local vendors leave behind styrofoam, bottles, and polythene bags that choke the shoreline and harm marine life.",
+      categorySlug: "environment", problemStatus: "solving", daysAgo: 45,
+    }),
+    seedProblem({
+      userId: u.meera,
+      title: "High dropout rates among girls in Dharavi secondary schools",
+      description: "Over 38% of girls in Dharavi do not complete secondary education due to early marriage, family financial pressure, and lack of sanitation facilities in schools. The area has 12 secondary schools but only 3 have functional girls' toilets. Dropout rates spike every year between grades 8 and 9.",
+      categorySlug: "education", problemStatus: "solving", daysAgo: 60,
+    }),
+    seedProblem({
+      userId: u.ishani,
+      title: "Chronic air pollution from Chembur and Trombay industrial belt",
+      description: "Residents of Chembur, Govandi, and Mankhurd face AQI levels consistently above 250 due to refineries, thermal power plants, and the Deonar garbage dumping ground. Respiratory disease hospitalisation in this belt is 3× the Mumbai average. Children under 12 are most affected. Local MPCB offices rarely respond to complaints.",
+      categorySlug: "environment", problemStatus: "solving", daysAgo: 30,
+    }),
+    seedProblem({
+      userId: u.divya,
+      title: "No accessible mental health services in M-East Ward (Govandi, Mankhurd)",
+      description: "M-East Ward, one of Mumbai's most deprived wards, has zero dedicated mental health clinics for its 700,000+ residents. The nearest NIMHANS-affiliated facility is over 18 km away. Suicide rates and substance abuse are rising, especially among young men aged 18–30 who returned from lockdown job losses.",
+      categorySlug: "health", problemStatus: "open", daysAgo: 15,
+    }),
+    seedProblem({
+      userId: u.sanya,
+      title: "Open drains and seasonal flooding in Malvani and Malad West",
+      description: "Malvani ward's primary drainage network was laid in 1978 and has never been upgraded. Every July–August, 6–8 feet of water floods homes, destroys small businesses, and causes outbreaks of leptospirosis. BMC has not acted despite 3 RTI applications. A coordinated community pressure campaign is needed.",
+      categorySlug: "sanitation", problemStatus: "solved", daysAgo: 120,
+    }),
+  ]);
+
+  console.log("  ✓ 5 Mumbai problems seeded");
+
+  // ── Active Circles (Solving) ──────────────────────────────────────────────
+
+  const c1 = await seedCircle({
+    creatorId: u.tanvi, title: "Clean Juhu Circle",
+    description: "We are a group of 40+ residents, students, and marine enthusiasts committed to ending plastic pollution on Juhu and Versova beaches. Our approach combines weekly cleanups, colony-level waste segregation drives, and advocacy with the MCGM's Solid Waste Management department to install more segregated bins on the coastline.",
+    category: "environment", status: "active", targetMembers: 50,
+    members: [u.sanya, u.latika, u.priya, u.sneha],
+    milestones: [
+      { title: "First community cleanup — Juhu Beach (North section)", description: "Organized 42 volunteers, collected 680 kg of waste in 4 hours.", status: "completed" },
+      { title: "Partner with 10 coastal restaurants for no-plastic pledge", description: "Get 10 beachside vendors to switch to biodegradable packaging.", status: "completed" },
+      { title: "Install 20 segregated waste bins on Juhu promenade", description: "Coordinating with MCGM Ward H/W for sanctioned bin placement.", status: "in_progress" },
+      { title: "Launch colony-level composting pilot (5 housing societies)", description: "Train RWA volunteers and set up composting units.", status: "pending" },
+    ],
+    daysAgo: 40,
+  });
+
+  const c2 = await seedCircle({
+    creatorId: u.meera, title: "Dharavi Learning Hub",
+    description: "We run after-school tutoring, mentorship, and skill-building sessions for girls in grades 7–10 in Dharavi. Our community educators visit homes to address family concerns around continuing education. We also partner with local women's self-help groups to provide a safe study space and basic nutrition support on school days.",
+    category: "education", status: "active", targetMembers: 30,
+    members: [u.divya, u.tanvi, u.sneha, u.sameer],
+    milestones: [
+      { title: "Baseline assessment of 80 at-risk girls", description: "Survey family income, school attendance, and barriers to education.", status: "completed" },
+      { title: "Set up study centre in Dharavi Sector 3 community hall", description: "Negotiate space, arrange furniture, and train 5 local educators.", status: "completed" },
+      { title: "Enrol 50 girls into weekly tutoring sessions", description: "Active enrolment drive in progress.", status: "in_progress" },
+      { title: "Advocate for MCGM to repair all school toilets in 3 months", description: "File formal complaint and follow-up with Ward Education Officer.", status: "pending" },
+    ],
+    daysAgo: 55,
+  });
+
+  const c3 = await seedCircle({
+    creatorId: u.sameer, title: "Breathe Clean Mumbai",
+    description: "Breathe Clean Mumbai uses citizen science to document air quality in the M-East Ward industrial belt. We deploy low-cost sensors, aggregate AQI data, and publish weekly reports that we submit to the Maharashtra Pollution Control Board and Maharashtra Environment Minister's office. We believe data-driven advocacy is the fastest path to enforceable action.",
+    category: "environment", status: "active", targetMembers: 25,
+    members: [u.ishani, u.priya, u.meera],
+    milestones: [
+      { title: "Deploy 8 low-cost air quality sensors across Chembur–Govandi belt", description: "Procure sensors and identify community volunteers to host them.", status: "completed" },
+      { title: "Publish first monthly AQI report with source attribution", description: "Analyse 30 days of data and publish accessible citizen report.", status: "in_progress" },
+      { title: "Submit formal complaint to MPCB with supporting data", description: "Legal review and submission with 500-signature petition.", status: "pending" },
+    ],
+    daysAgo: 28,
+  });
+
+  console.log("  ✓ 3 active circles seeded");
+
+  // ── Completed Circle (Solved) ─────────────────────────────────────────────
+
+  const c4 = await seedCircle({
+    creatorId: u.sanya, title: "Malvani Drain-Free Circle",
+    description: "Over 18 months, our circle coordinated 6 community townhalls, 3 RTI applications, and sustained media pressure that finally resulted in BMC awarding a ₹4.2 Cr contract to upgrade Malvani ward's primary drainage. Work completed in October 2025. Flooding in the ward reduced by 80% in the 2025 monsoon season.",
+    category: "sanitation", status: "completed", targetMembers: 20,
+    members: [u.tanvi, u.divya, u.latika],
+    milestones: [
+      { title: "Document flood-affected households and map drain network", description: "Field survey of 340 households, GIS mapping of 12 km of drain lines.", status: "completed" },
+      { title: "File 3 RTI applications to BMC and receive responses", description: "RTIs filed under RTI Act 2005; all three responded within 30 days.", status: "completed" },
+      { title: "Organise community townhall with local corporator", description: "200+ residents attended; media coverage in Maharashtra Times.", status: "completed" },
+      { title: "BMC awards drainage upgrade contract (₹4.2 Cr)", description: "BMC tender awarded to contractor; work commenced.", status: "completed" },
+      { title: "Monitor construction quality and handover", description: "Community oversight committee verified 94% work completion.", status: "completed" },
+    ],
+    daysAgo: 200,
+  });
+
+  console.log("  ✓ 1 completed circle seeded");
+
+  // ── Link circles → problems (relationship_type = 'solves') ────────────────
+
+  // Circle update posts that link circles to problems
+  await db.insert(posts).values([
+    {
+      userId: u.tanvi, appId: sevaAppId,
+      parentPostId: p1.id, relationshipType: "solves", circleId: c1.id,
+      title: "Clean Juhu Circle is tackling the Juhu Beach plastic problem",
+      description: "The Clean Juhu Circle was formed directly in response to the Juhu Beach plastic waste crisis. We have 40+ members and have already completed 2 major cleanups.",
+      postType: "circle_update", visibility: "public",
+    },
+    {
+      userId: u.meera, appId: sevaAppId,
+      parentPostId: p2.id, relationshipType: "solves", circleId: c2.id,
+      title: "Dharavi Learning Hub is addressing the school dropout problem",
+      description: "Our circle has enrolled 35 girls into weekly tutoring and is working on getting MCGM to fix school sanitation. 3 girls who had dropped out have re-enrolled.",
+      postType: "circle_update", visibility: "public",
+    },
+    {
+      userId: u.sameer, appId: sevaAppId,
+      parentPostId: p3.id, relationshipType: "solves", circleId: c3.id,
+      title: "Breathe Clean Mumbai is documenting the Chembur air crisis",
+      description: "We now have 8 AQI sensors running and have published our first data report. Filing with MPCB next week.",
+      postType: "circle_update", visibility: "public",
+    },
+    {
+      userId: u.sanya, appId: sevaAppId,
+      parentPostId: p5.id, relationshipType: "solves", circleId: c4.id,
+      title: "SOLVED: Malvani drains upgraded after 18 months of community advocacy",
+      description: "The Malvani Drain-Free Circle successfully pressured BMC to upgrade the ward's drainage network. Flooding reduced 80% in 2025 monsoon. This problem is CLOSED.",
+      postType: "circle_update", visibility: "public",
+    },
+  ]);
+
+  // ── Solution Templates ────────────────────────────────────────────────────
+
+  await db.insert(posts).values([
+    {
+      userId: u.ishani, appId: sevaAppId,
+      title: "🧹 SOP: How to organise a coastal cleanup in Mumbai",
+      description: `A step-by-step playbook for organising an effective beach or riverbank cleanup in Mumbai.\n\n**Before the event**\n- File an event notice with MCGM Ward office 7 days in advance\n- Book a municipal waste vehicle (MCGM helpline: 1916)\n- Recruit 20–60 volunteers via WhatsApp groups and college NSS units\n- Arrange materials: thick gloves, biodegradable bags, waste segregation labels\n\n**On the day**\n- Arrive 30 min early; divide volunteers into zones (50m each)\n- Segregate: plastics vs organics vs hazardous (e-waste, medicine)\n- Document weight and type of waste collected\n- Hand over to MCGM vehicle — obtain a receipt\n\n**After the event**\n- Post data to SevaPremi as a circle_update\n- Share photos and impact numbers on social media\n- Follow up with MCGM if bins/infrastructure need repair`,
+      postType: "solution", visibility: "public",
+      metadata: { templateFor: "coastal-cleanup", city: "Mumbai", estimatedVolunteers: "20-60", estimatedDuration: "4-6 hours" },
+    },
+    {
+      userId: u.meera, appId: sevaAppId,
+      title: "📚 Template: Community Education Drive for Dropout Prevention",
+      description: `A reusable framework for reducing school dropout rates in urban slum communities.\n\n**Step 1 — Mapping (Week 1–2)**\n- Survey 50–100 households to identify at-risk children (age 10–16)\n- Map reasons: financial pressure, early marriage, school distance, safety\n\n**Step 2 — Build trust with families (Week 2–4)**\n- Partner with local women's SHGs or mahila mandals\n- Host one community meal + information session per week\n- Identify 3–5 local youth as "education champions"\n\n**Step 3 — Study centre setup (Week 3–5)**\n- Negotiate a community hall, shop room, or NGO space\n- Minimum: 20 sq meters, lighting, fans, 2 tables\n- Sourcing: apply to Rotary Club / local CSR for furniture grants\n\n**Step 4 — Enrolment and retention**\n- Set a 3-month target for each child\n- Weekly check-in with family; address barriers immediately\n- Celebrate milestones (exam results, attendance streaks) publicly\n\n**Estimated cost**: ₹800–₹1,200 per child per month for materials and educator stipend`,
+      postType: "solution", visibility: "public",
+      metadata: { templateFor: "education-dropout-prevention", targetAge: "10-16", costPerChild: "800-1200" },
+    },
+    {
+      userId: u.sameer, appId: sevaAppId,
+      title: "📊 Template: Citizen Air Quality Monitoring Campaign",
+      description: `How to set up a community-led AQI monitoring network and turn data into policy action.\n\n**Sensors to use**\n- PurpleAir PA-II (₹15,000) or Plantower PMS5003-based DIY (₹3,000)\n- Deploy 1 sensor per 1–2 km² ideally\n- Host sensors with trusted community members who have power outlets\n\n**Data collection**\n- Use AirGradient or ThingSpeak for free dashboards\n- Record hourly PM2.5, PM10, NO₂ if possible\n- Keep a Google Sheet log with geo-coordinates and timestamps\n\n**Publishing reports**\n- Monthly PDF report with charts, hotspot maps, trend analysis\n- Plain-language summary in Hindi + regional language\n- Share with MPCB, district collector office, and local press\n\n**Escalation path**\n1. Formal complaint to MPCB (online: mpcb.gov.in)\n2. RTI to understand action taken\n3. Media pitch with data if MPCB silent after 60 days\n4. PIL if necessary (contact National Green Tribunal help desk)`,
+      postType: "solution", visibility: "public",
+      metadata: { templateFor: "air-quality-monitoring", minSensors: 4, costRange: "₹12,000–₹60,000" },
+    },
+  ]);
+
+  // Link solution template posts to Mumbai location
+  const solutionPosts = await db.query.posts.findMany({
+    where: sql`app_id = ${sevaAppId} AND post_type = 'solution' AND user_id IN (${u.ishani}, ${u.meera}, ${u.sameer})`,
+  });
+  for (const sp of solutionPosts) {
+    await db.insert(postLocations).values({ postId: sp.id, locationId: mumbaiId, isPrimary: true }).onConflictDoNothing();
+  }
+
+  console.log("  ✓ 3 solution templates seeded");
+  console.log("  ✓ Mumbai sample data complete (5 problems · 4 circles · 3 solution templates)");
 
   console.log("✅ Comprehensive Seeding Complete!");
   process.exit(0);
