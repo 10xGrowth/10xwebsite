@@ -1,20 +1,82 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { X, MapPin, ChevronDown } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { getVisibleNavLinks, useAppConfig } from '@platform/config';
 import { UserMenu, useAuth } from '@platform/auth';
+
+// ── 50 locations across India ─────────────────────────────────────────────────
+const LOCATIONS: Record<string, string[]> = {
+  'Metro Cities': [
+    'Mumbai', 'Delhi', 'Bengaluru', 'Hyderabad',
+    'Chennai', 'Kolkata', 'Pune', 'Ahmedabad',
+  ],
+  'Cities': [
+    'Jaipur', 'Surat', 'Lucknow', 'Kanpur', 'Nagpur', 'Indore',
+    'Bhopal', 'Visakhapatnam', 'Patna', 'Vadodara', 'Ludhiana',
+    'Agra', 'Nashik', 'Faridabad', 'Meerut', 'Rajkot',
+  ],
+  'Towns': [
+    'Varanasi', 'Amritsar', 'Jodhpur', 'Raipur', 'Kochi',
+    'Coimbatore', 'Mysuru', 'Guwahati', 'Dehradun', 'Chandigarh',
+    'Ranchi', 'Srinagar', 'Thiruvananthapuram', 'Bhubaneswar',
+  ],
+  'Villages': [
+    'Dholavira', 'Chitrakoot', 'Majuli', 'Koraput', 'Sunderbans',
+    'Anandpur', 'Spiti Valley', 'Leh', 'Hampi', 'Alibag', 'Malgaon', 'Binsar',
+  ],
+};
+
+// ── Logo sub-component (reused in mobile drawer) ──────────────────────────────
+function SevaPremiLogo({ name }: { name: string }) {
+  return (
+    <Link href="/" className="flex items-baseline gap-1 group">
+      <span
+        style={{
+          fontFamily: "'Cormorant Garamond', serif",
+          fontSize: '24px',
+          fontWeight: 700,
+          color: '#FF9933',
+          letterSpacing: '-0.01em',
+          lineHeight: 1,
+          WebkitFontSmoothing: 'antialiased',
+        }}
+        className="transition-opacity group-hover:opacity-80"
+      >
+        {name}
+      </span>
+      <span
+        style={{
+          fontFamily: "'Noto Sans Devanagari', sans-serif",
+          fontSize: '17px',
+          fontWeight: 600,
+          color: '#138808',
+          lineHeight: 1,
+          WebkitFontSmoothing: 'antialiased',
+        }}
+        className="transition-opacity group-hover:opacity-80"
+      >
+        सेवाप्रेमी
+      </span>
+    </Link>
+  );
+}
 
 const Navbar = () => {
   const appConfig = useAppConfig();
   const { user } = useAuth();
   const { name } = appConfig;
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const [scrolled, setScrolled]               = useState(false);
+  const [mobileOpen, setMobileOpen]           = useState(false);
+  const [locationOpen, setLocationOpen]       = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState('India');
+
+  const locationRef = useRef<HTMLDivElement>(null);
 
   const isHome = pathname === '/';
   const shouldShowSolid = scrolled || !isHome;
@@ -35,6 +97,17 @@ const Navbar = () => {
     return () => { document.body.style.overflow = ''; };
   }, [mobileOpen]);
 
+  // Close location dropdown on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (locationRef.current && !locationRef.current.contains(e.target as Node)) {
+        setLocationOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
   return (
     <>
       <nav
@@ -45,26 +118,89 @@ const Navbar = () => {
         `}
       >
         <div className="w-full px-4 sm:px-8 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-1 group">
-            <span
-              style={{ fontFamily: "'Playfair Display', serif", fontSize: '22px', fontWeight: 700, color: '#FF9933', letterSpacing: '-0.01em', lineHeight: 1 }}
-              className="transition-opacity group-hover:opacity-80"
-            >
-              {name}
-            </span>
-            <span
-              style={{ fontFamily: "'Noto Sans Devanagari', sans-serif", fontSize: '17px', fontWeight: 600, color: '#138808', lineHeight: 1 }}
-              className="transition-opacity group-hover:opacity-80"
-            >
-              सेवाप्रेमी
-            </span>
-          </Link>
 
+          {/* ── Left: Logo + Location dropdown ── */}
+          <div className="flex items-center gap-3">
+            <SevaPremiLogo name={name} />
+
+            {/* Location pill — desktop only */}
+            <div ref={locationRef} className="relative hidden md:block">
+              <button
+                onClick={() => setLocationOpen((v) => !v)}
+                className="flex items-center gap-1 text-xs font-medium text-seva-charcoal-soft hover:text-seva-charcoal transition-colors border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 bg-white/60 hover:bg-white/90"
+              >
+                <MapPin size={11} className="text-[#FF9933] shrink-0" />
+                <span className="max-w-[100px] truncate">{selectedLocation}</span>
+                <ChevronDown
+                  size={11}
+                  className={`shrink-0 transition-transform duration-200 ${locationOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {locationOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute top-full left-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-[100]"
+                  >
+                    {/* All India */}
+                    <div className="px-3 pt-3 pb-2 border-b border-slate-50">
+                      <button
+                        onClick={() => { setSelectedLocation('India'); setLocationOpen(false); }}
+                        className={`w-full text-left px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                          selectedLocation === 'India'
+                            ? 'bg-orange-50 text-[#FF9933]'
+                            : 'text-seva-charcoal hover:bg-slate-50'
+                        }`}
+                      >
+                        🇮🇳 All India
+                      </button>
+                    </div>
+
+                    {/* Location groups */}
+                    <div className="max-h-72 overflow-y-auto px-3 py-3 space-y-4">
+                      {Object.entries(LOCATIONS).map(([group, places]) => (
+                        <div key={group}>
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1 mb-2">
+                            {group}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {places.map((place) => (
+                              <button
+                                key={place}
+                                onClick={() => { setSelectedLocation(place); setLocationOpen(false); }}
+                                className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
+                                  selectedLocation === place
+                                    ? 'bg-[#FF9933] text-white font-medium'
+                                    : 'bg-slate-50 text-seva-charcoal hover:bg-orange-50 hover:text-[#FF9933]'
+                                }`}
+                              >
+                                {place}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="px-3 py-2 border-t border-slate-50 text-center">
+                      <span className="text-[10px] text-slate-400">50 locations across India</span>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* ── Right: Nav links (desktop) ── */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => {
-              const isActive = link.href === "/"
-                ? pathname === "/"
-                : pathname === link.href || pathname?.startsWith(link.href + "/");
+              const isActive = link.href === '/'
+                ? pathname === '/'
+                : pathname === link.href || pathname?.startsWith(link.href + '/');
 
               return (
                 <Link
@@ -91,6 +227,7 @@ const Navbar = () => {
             {user && <UserMenu />}
           </div>
 
+          {/* ── Right: Mobile hamburger ── */}
           <div className="md:hidden flex items-center gap-2">
             {user && (
               <div className="relative z-[60]">
@@ -110,6 +247,7 @@ const Navbar = () => {
         </div>
       </nav>
 
+      {/* ── Mobile drawer ── */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -121,26 +259,57 @@ const Navbar = () => {
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
-              className="fixed top-0 right-0 z-[70] h-full w-72 bg-white border-l border-slate-200 shadow-2xl"
+              className="fixed top-0 right-0 z-[70] h-full w-72 bg-white border-l border-slate-200 shadow-2xl overflow-y-auto"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 250 }}
             >
-              <div className="flex items-center justify-end p-6">
+              <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
+                <SevaPremiLogo name={name} />
                 <button
                   onClick={() => setMobileOpen(false)}
                   className="text-seva-charcoal-soft hover:text-seva-charcoal transition-colors"
                   aria-label="Close menu"
                 >
-                  <X className="w-6 h-6" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="flex flex-col gap-2 px-6">
+
+              {/* Mobile location picker */}
+              <div className="px-6 py-4 border-b border-slate-50">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Location</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    onClick={() => setSelectedLocation('India')}
+                    className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
+                      selectedLocation === 'India' ? 'bg-[#FF9933] text-white font-medium' : 'bg-slate-50 text-seva-charcoal'
+                    }`}
+                  >
+                    🇮🇳 All India
+                  </button>
+                  {Object.values(LOCATIONS).flat().map((place) => (
+                    <button
+                      key={place}
+                      onClick={() => setSelectedLocation(place)}
+                      className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
+                        selectedLocation === place
+                          ? 'bg-[#FF9933] text-white font-medium'
+                          : 'bg-slate-50 text-seva-charcoal hover:bg-orange-50 hover:text-[#FF9933]'
+                      }`}
+                    >
+                      {place}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Mobile nav links */}
+              <div className="flex flex-col gap-1 px-6 pt-4">
                 {navLinks.map((link) => {
-                  const isActive = link.href === "/"
-                    ? pathname === "/"
-                    : pathname === link.href || pathname?.startsWith(link.href + "/");
+                  const isActive = link.href === '/'
+                    ? pathname === '/'
+                    : pathname === link.href || pathname?.startsWith(link.href + '/');
                   return (
                     <Link
                       key={link.name}
@@ -156,7 +325,6 @@ const Navbar = () => {
                     </Link>
                   );
                 })}
-
               </div>
             </motion.div>
           </>

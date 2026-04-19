@@ -100,7 +100,36 @@ export function Footer() {
           {/* ── Brand column ── */}
           <div className="md:col-span-4 space-y-6">
             <Link href="/" className="inline-block group">
-              {logo ? (
+              {slug === 'sevapremi' ? (
+                /* Bilingual text logo — no image */
+                <span className="flex items-baseline gap-1 group-hover:opacity-80 transition-opacity">
+                  <span
+                    style={{
+                      fontFamily: "'Cormorant Garamond', serif",
+                      fontSize: '28px',
+                      fontWeight: 700,
+                      color: '#FF9933',
+                      letterSpacing: '-0.01em',
+                      lineHeight: 1,
+                      WebkitFontSmoothing: 'antialiased',
+                    }}
+                  >
+                    {name}
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: "'Noto Sans Devanagari', sans-serif",
+                      fontSize: '20px',
+                      fontWeight: 600,
+                      color: '#4ade80',
+                      lineHeight: 1,
+                      WebkitFontSmoothing: 'antialiased',
+                    }}
+                  >
+                    सेवाप्रेमी
+                  </span>
+                </span>
+              ) : logo ? (
                 logoIsString ? (
                   /* Public-path logo (has its own bg) — show as a small chip */
                   <div className="inline-flex items-center gap-3 bg-white/6 border border-white/8 rounded-2xl px-3 py-2 group-hover:bg-white/10 transition-colors">
