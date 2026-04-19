@@ -14,6 +14,8 @@ export { useCircleDetail } from './hooks/use-circle-detail';
 export { useMyCircles } from './hooks/use-my-circles';
 export { useLocations, useCities } from './hooks/use-locations';
 export type { LocationOption } from './hooks/use-locations';
+export { useFeaturedLocations, useLocalityBySlug, useLocalityProblems, useLocalityCircles } from './hooks/use-locality';
+export type { FeaturedLocation, LocalityLocation, LocalityProblem, LocalityCircle } from './hooks/use-locality';
 
 // Lib
 export {

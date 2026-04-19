@@ -99,6 +99,7 @@ export const posts = pgTable("posts", {
   responsesEnabled: boolean("responses_enabled").default(false).notNull(),
   responsesCount: integer("responses_count").default(0).notNull(),
   isJourney: boolean("is_journey").default(false).notNull(),
+  problemStatus: text("problem_status"), // "open" | "solving" | "solved" — only for postType="problem"
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -341,10 +342,13 @@ export const categories = pgTable("categories", {
 export const locations = pgTable("locations", {
   id: uuid("id").defaultRandom().primaryKey(),
   parentId: uuid("parent_id"), // null = root; FK self-ref managed in Supabase
-  type: text("type").notNull(), // country, state, district, city, ward
+  type: text("type").notNull(), // country, state, district, city, town, village, ward
   name: text("name").notNull(),
   nameHi: text("name_hi"),
   code: text("code"), // ISO 3166 / Census code
+  slug: text("slug").unique(), // URL-safe identifier, e.g. "mumbai", "spiti-valley"
+  tier: text("tier"), // "metro" | "city" | "town" | "village" — display grouping
+  featured: boolean("featured").default(false).notNull(), // show in navbar / featured lists
   lat: text("lat"),
   lng: text("lng"),
   createdAt: timestamp("created_at").defaultNow(),

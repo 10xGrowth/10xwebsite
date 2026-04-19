@@ -481,12 +481,33 @@ async function seed() {
 
   console.log("🗺️ Seeding India location hierarchy...");
 
+  // Slug helper
+  function toSlug(name: string): string {
+    return name.toLowerCase()
+      .replace(/\s*\(.*?\)/g, '') // strip parenthetical notes like "(NCR)"
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+  }
+
+  // Tier + featured lookup (drives navbar grouping)
+  const METRO_CITIES    = new Set(['Mumbai','Delhi','Bengaluru','Hyderabad','Chennai','Kolkata','Ahmedabad','Pune']);
+  const FEATURED_CITIES = new Set(['Jaipur','Surat','Lucknow','Kanpur','Nagpur','Indore','Bhopal','Visakhapatnam','Patna','Vadodara','Ludhiana','Agra','Nashik','Faridabad','Meerut','Rajkot']);
+  const FEATURED_TOWNS  = new Set(['Varanasi','Amritsar','Jodhpur','Raipur','Kochi','Coimbatore','Mysuru','Guwahati','Dehradun','Chandigarh City','Ranchi','Srinagar','Thiruvananthapuram','Bhubaneswar','Leh']);
+
+  function cityTier(name: string): string | null {
+    if (METRO_CITIES.has(name))    return 'metro';
+    if (FEATURED_CITIES.has(name)) return 'city';
+    if (FEATURED_TOWNS.has(name))  return 'town';
+    return null;
+  }
+
   // India
   const [india] = await db.insert(locations).values({
-    type: "country", name: "India", nameHi: "भारत", code: "IN",
+    type: "country", name: "India", nameHi: "भारत", code: "IN", slug: "india",
   }).returning();
 
-  type StateSeed = { name: string; nameHi: string; code: string; cities: { name: string; nameHi: string }[] };
+  type StateSeed = { name: string; nameHi: string; code: string; cities: { name: string; nameHi: string; slugOverride?: string }[] };
 
   const states: StateSeed[] = [
     { name: "Maharashtra", nameHi: "महाराष्ट्र", code: "IN-MH", cities: [
@@ -589,7 +610,7 @@ async function seed() {
     ]},
     // Union Territories
     { name: "Delhi", nameHi: "दिल्ली", code: "IN-DL", cities: [
-      { name: "New Delhi", nameHi: "नई दिल्ली" }, { name: "Dwarka", nameHi: "द्वारका" },
+      { name: "Delhi", nameHi: "दिल्ली", slugOverride: "delhi" }, { name: "Dwarka", nameHi: "द्वारका" },
       { name: "Rohini", nameHi: "रोहिणी" }, { name: "Noida (NCR)", nameHi: "नोएडा" },
     ]},
     { name: "Chandigarh", nameHi: "चंडीगढ़", code: "IN-CH", cities: [
@@ -608,20 +629,51 @@ async function seed() {
     const [stateRow] = await db.insert(locations).values({
       parentId: india.id, type: "state",
       name: state.name, nameHi: state.nameHi, code: state.code,
+      // no slug on states — slugs are only for city/town/village (featured nav destinations)
     }).returning();
     locationIdMap[state.code] = stateRow.id;
 
     for (const city of state.cities) {
+      const tier     = cityTier(city.name);
+      const featured = tier !== null;
+      const slug     = city.slugOverride ?? toSlug(city.name);
       const [cityRow] = await db.insert(locations).values({
         parentId: stateRow.id, type: "city",
         name: city.name, nameHi: city.nameHi,
+        slug, tier: tier ?? undefined, featured,
       }).returning();
       locationIdMap[`${state.code}:${city.name}`] = cityRow.id;
     }
     console.log(`  ${state.name}: ${state.cities.length} cities`);
   }
 
-  console.log(`  ✓ ${Object.keys(locationIdMap).length} locations seeded (1 country, ${states.length} states, ${Object.keys(locationIdMap).length - states.length - 1} cities)`);
+  // ── Featured villages (not in city list above) ────────────────────────────
+  const featuredVillages: { name: string; nameHi: string; stateCode: string }[] = [
+    { name: "Dholavira",     nameHi: "धोलावीरा",       stateCode: "IN-GJ" },
+    { name: "Chitrakoot",    nameHi: "चित्रकूट",        stateCode: "IN-UP" },
+    { name: "Majuli",        nameHi: "माजुली",          stateCode: "IN-AS" },
+    { name: "Koraput",       nameHi: "कोरापुट",         stateCode: "IN-OR" },
+    { name: "Sunderbans",    nameHi: "सुंदरबन",         stateCode: "IN-WB" },
+    { name: "Anandpur Sahib",nameHi: "आनंदपुर साहिब",  stateCode: "IN-PB" },
+    { name: "Spiti Valley",  nameHi: "स्पीति घाटी",     stateCode: "IN-HP" },
+    { name: "Hampi",         nameHi: "हम्पी",           stateCode: "IN-KA" },
+    { name: "Alibag",        nameHi: "अलीबाग",          stateCode: "IN-MH" },
+    { name: "Malegaon",      nameHi: "मालेगांव",        stateCode: "IN-MH" },
+    { name: "Binsar",        nameHi: "बिंसर",           stateCode: "IN-UT" },
+  ];
+  for (const v of featuredVillages) {
+    const parentId = locationIdMap[v.stateCode];
+    if (!parentId) { console.warn(`  ⚠️  No state for village ${v.name}`); continue; }
+    const [vRow] = await db.insert(locations).values({
+      parentId, type: "village",
+      name: v.name, nameHi: v.nameHi,
+      slug: toSlug(v.name), tier: "village", featured: true,
+    }).returning();
+    locationIdMap[`${v.stateCode}:${v.name}`] = vRow.id;
+  }
+  console.log(`  ✓ ${featuredVillages.length} featured villages seeded`);
+
+  console.log(`  ✓ ${Object.keys(locationIdMap).length} total locations seeded`);
 
   console.log("✅ Comprehensive Seeding Complete!");
   process.exit(0);

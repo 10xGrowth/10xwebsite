@@ -2,33 +2,17 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, MapPin, ChevronDown } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { getVisibleNavLinks, useAppConfig } from '@platform/config';
 import { UserMenu, useAuth } from '@platform/auth';
+import { useFeaturedLocations } from '@platform/circles';
+import type { FeaturedLocation } from '@platform/circles';
 
-// ── 50 locations across India ─────────────────────────────────────────────────
-const LOCATIONS: Record<string, string[]> = {
-  'Metro Cities': [
-    'Mumbai', 'Delhi', 'Bengaluru', 'Hyderabad',
-    'Chennai', 'Kolkata', 'Pune', 'Ahmedabad',
-  ],
-  'Cities': [
-    'Jaipur', 'Surat', 'Lucknow', 'Kanpur', 'Nagpur', 'Indore',
-    'Bhopal', 'Visakhapatnam', 'Patna', 'Vadodara', 'Ludhiana',
-    'Agra', 'Nashik', 'Faridabad', 'Meerut', 'Rajkot',
-  ],
-  'Towns': [
-    'Varanasi', 'Amritsar', 'Jodhpur', 'Raipur', 'Kochi',
-    'Coimbatore', 'Mysuru', 'Guwahati', 'Dehradun', 'Chandigarh',
-    'Ranchi', 'Srinagar', 'Thiruvananthapuram', 'Bhubaneswar',
-  ],
-  'Villages': [
-    'Dholavira', 'Chitrakoot', 'Majuli', 'Koraput', 'Sunderbans',
-    'Anandpur', 'Spiti Valley', 'Leh', 'Hampi', 'Alibag', 'Malgaon', 'Binsar',
-  ],
-};
+// Tier display order for the dropdown
+const TIER_ORDER = ['Metro Cities', 'Cities', 'Towns', 'Villages'];
 
 // ── Logo sub-component (reused in mobile drawer) ──────────────────────────────
 function SevaPremiLogo({ name }: { name: string }) {
@@ -70,11 +54,15 @@ const Navbar = () => {
   const { user } = useAuth();
   const { name } = appConfig;
   const pathname = usePathname();
+  const router = useRouter();
 
   const [scrolled, setScrolled]               = useState(false);
   const [mobileOpen, setMobileOpen]           = useState(false);
   const [locationOpen, setLocationOpen]       = useState(false);
   const [selectedLocation, setSelectedLocation] = useState('India');
+
+  // Fetch featured locations from DB
+  const { data: featuredGroups = {} } = useFeaturedLocations();
 
   const locationRef = useRef<HTMLDivElement>(null);
 
@@ -149,7 +137,7 @@ const Navbar = () => {
                     {/* All India */}
                     <div className="px-3 pt-3 pb-2 border-b border-slate-50">
                       <button
-                        onClick={() => { setSelectedLocation('India'); setLocationOpen(false); }}
+                        onClick={() => { setSelectedLocation('India'); setLocationOpen(false); router.push('/'); }}
                         className={`w-full text-left px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                           selectedLocation === 'India'
                             ? 'bg-orange-50 text-[#FF9933]'
@@ -160,25 +148,32 @@ const Navbar = () => {
                       </button>
                     </div>
 
-                    {/* Location groups */}
+                    {/* Location groups from DB */}
                     <div className="max-h-72 overflow-y-auto px-3 py-3 space-y-4">
-                      {Object.entries(LOCATIONS).map(([group, places]) => (
+                      {(Object.keys(featuredGroups).length === 0
+                        ? TIER_ORDER.map(t => [t, []] as [string, FeaturedLocation[]])
+                        : TIER_ORDER.filter(t => featuredGroups[t]?.length).map(t => [t, featuredGroups[t]] as [string, FeaturedLocation[]])
+                      ).map(([group, places]) => (
                         <div key={group}>
                           <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1 mb-2">
                             {group}
                           </p>
                           <div className="flex flex-wrap gap-1.5">
-                            {places.map((place) => (
+                            {(places as FeaturedLocation[]).map((loc) => (
                               <button
-                                key={place}
-                                onClick={() => { setSelectedLocation(place); setLocationOpen(false); }}
+                                key={loc.id}
+                                onClick={() => {
+                                  setSelectedLocation(loc.name);
+                                  setLocationOpen(false);
+                                  router.push(`/locality/${loc.slug}`);
+                                }}
                                 className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
-                                  selectedLocation === place
+                                  selectedLocation === loc.name
                                     ? 'bg-[#FF9933] text-white font-medium'
                                     : 'bg-slate-50 text-seva-charcoal hover:bg-orange-50 hover:text-[#FF9933]'
                                 }`}
                               >
-                                {place}
+                                {loc.name}
                               </button>
                             ))}
                           </div>
@@ -187,7 +182,9 @@ const Navbar = () => {
                     </div>
 
                     <div className="px-3 py-2 border-t border-slate-50 text-center">
-                      <span className="text-[10px] text-slate-400">50 locations across India</span>
+                      <span className="text-[10px] text-slate-400">
+                        {Object.values(featuredGroups).flat().length || '50'} locations across India
+                      </span>
                     </div>
                   </motion.div>
                 )}
@@ -281,24 +278,28 @@ const Navbar = () => {
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Location</p>
                 <div className="flex flex-wrap gap-1.5">
                   <button
-                    onClick={() => setSelectedLocation('India')}
+                    onClick={() => { setSelectedLocation('India'); setMobileOpen(false); router.push('/'); }}
                     className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
                       selectedLocation === 'India' ? 'bg-[#FF9933] text-white font-medium' : 'bg-slate-50 text-seva-charcoal'
                     }`}
                   >
                     🇮🇳 All India
                   </button>
-                  {Object.values(LOCATIONS).flat().map((place) => (
+                  {Object.values(featuredGroups).flat().map((loc: FeaturedLocation) => (
                     <button
-                      key={place}
-                      onClick={() => setSelectedLocation(place)}
+                      key={loc.id}
+                      onClick={() => {
+                        setSelectedLocation(loc.name);
+                        setMobileOpen(false);
+                        router.push(`/locality/${loc.slug}`);
+                      }}
                       className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
-                        selectedLocation === place
+                        selectedLocation === loc.name
                           ? 'bg-[#FF9933] text-white font-medium'
                           : 'bg-slate-50 text-seva-charcoal hover:bg-orange-50 hover:text-[#FF9933]'
                       }`}
                     >
-                      {place}
+                      {loc.name}
                     </button>
                   ))}
                 </div>
