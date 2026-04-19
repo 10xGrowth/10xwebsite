@@ -7,7 +7,6 @@ import { X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { getVisibleNavLinks, useAppConfig } from '@platform/config';
 import { UserMenu, useAuth } from '@platform/auth';
-import Image from 'next/image';
 
 const Navbar = () => {
   const appConfig = useAppConfig();
@@ -46,17 +45,19 @@ const Navbar = () => {
         `}
       >
         <div className="w-full px-4 sm:px-8 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="text-xl font-bold font-serif text-seva-charcoal tracking-tight group-hover:text-leaf-blue transition-colors">
+          <Link href="/" className="flex items-center gap-1 group">
+            <span
+              style={{ fontFamily: "'Playfair Display', serif", fontSize: '22px', fontWeight: 700, color: '#FF9933', letterSpacing: '-0.01em', lineHeight: 1 }}
+              className="transition-opacity group-hover:opacity-80"
+            >
               {name}
             </span>
-            <Image
-              src="/sevapremi-logo.jpg"
-              alt={name}
-              height={44}
-              width={44}
-              className="h-11 w-auto rounded-xl group-hover:scale-105 transition-transform"
-            />
+            <span
+              style={{ fontFamily: "'Noto Sans Devanagari', sans-serif", fontSize: '17px', fontWeight: 600, color: '#138808', lineHeight: 1 }}
+              className="transition-opacity group-hover:opacity-80"
+            >
+              सेवाप्रेमी
+            </span>
           </Link>
 
           <div className="hidden md:flex items-center gap-8">
