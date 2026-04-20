@@ -8,6 +8,7 @@ import { X, MapPin, ChevronDown } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { getVisibleNavLinks, useAppConfig } from '@platform/config';
 import { UserMenu, useAuth } from '@platform/auth';
+import { useNotifications } from '@platform/community';
 import { useFeaturedLocations } from '@platform/circles';
 import type { FeaturedLocation } from '@platform/circles';
 
@@ -64,6 +65,7 @@ const Navbar = () => {
   const { name } = appConfig;
   const pathname = usePathname();
   const router = useRouter();
+  const { unreadCount } = useNotifications();
 
   const [scrolled, setScrolled]                   = useState(false);
   const [mobileOpen, setMobileOpen]               = useState(false);
@@ -294,14 +296,22 @@ const Navbar = () => {
                 </Link>
               );
             })}
-            {user && <UserMenu />}
+            {user && (
+              <UserMenu 
+                unreadCount={unreadCount} 
+                showNotifications={true} 
+              />
+            )}
           </div>
 
           {/* ── Right: Mobile hamburger ── */}
           <div className="md:hidden flex items-center gap-2">
             {user && (
               <div className="relative z-[60]">
-                <UserMenu />
+                <UserMenu 
+                  unreadCount={unreadCount} 
+                  showNotifications={true} 
+                />
               </div>
             )}
             <button

@@ -9,11 +9,13 @@ import { inter } from '@/data/fonts';
 import { X } from 'lucide-react';
 import { UserMenu, useAuth } from '@platform/auth';
 import { getVisibleNavLinks, useAppConfig } from '@platform/config';
+import { useNotifications } from '@platform/community';
 
 const Navbar = () => {
   const appConfig = useAppConfig();
   const { user } = useAuth();
   const pathname = usePathname();
+  const { unreadCount } = useNotifications();
   
   const navLinks = [
     ...getVisibleNavLinks(appConfig).map((link) => ({ name: link.label, href: link.href })),
@@ -115,7 +117,10 @@ const Navbar = () => {
               <div className="relative group">
                 <div className="absolute -inset-1 bg-gradient-to-r from-[#FF6B6B] to-[#E8507A] rounded-full opacity-0 group-hover:opacity-50 blur transition duration-300"></div>
                 <div className="relative border-2 border-[#FF6B6B]/30 rounded-full p-0.5 transition-all duration-300 group-hover:border-[#FF6B6B]">
-                  <UserMenu />
+                  <UserMenu 
+                    unreadCount={unreadCount} 
+                    showNotifications={true} 
+                  />
                 </div>
               </div>
             )}
@@ -125,7 +130,10 @@ const Navbar = () => {
           <div className="md:hidden flex items-center gap-3">
             {user && (
               <div className="relative z-[60]">
-                <UserMenu />
+                <UserMenu 
+                  unreadCount={unreadCount} 
+                  showNotifications={true} 
+                />
               </div>
             )}
             <button

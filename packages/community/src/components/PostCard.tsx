@@ -308,13 +308,19 @@ export function PostCard({ post }: PostCardProps) {
                 {post.comments?.length ?? 0}
               </button>
 
-              {post.responsesEnabled && (post.responsesCount ?? 0) > 0 && (
+              {post.responsesEnabled && (
                 <Link
                   href={`/community/${post.id}`}
-                  className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                  className={cn(
+                    "flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors",
+                    (post.responsesCount ?? 0) > 0 
+                      ? "bg-orange-500/10 text-orange-600 hover:bg-orange-500/20" 
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  )}
+                  title={getResponseConfig(post.postType)?.responsesLabel ?? "Responses"}
                 >
                   <Users className="h-3.5 w-3.5" />
-                  {post.responsesCount}
+                  {post.responsesCount ?? 0}
                 </Link>
               )}
             </div>

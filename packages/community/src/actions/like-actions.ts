@@ -53,8 +53,8 @@ export async function toggleLikeAction(
       if (postWithApp.length > 0) {
         const { postUserId, appSlug, appId } = postWithApp[0];
         
-        // Check if it's SaSarjan and not a self-like
-        if (appSlug === 'sasarjan' && postUserId !== userId) {
+        // Don't notify on self-like
+        if (postUserId !== userId) {
           const likerName = profile.length > 0 ? profile[0].fullName : (userData?.fullName ?? 'Someone');
           
           await db.insert(notifications).values({
@@ -63,7 +63,7 @@ export async function toggleLikeAction(
             type: "like",
             title: "New Like",
             body: `${likerName} liked your post.`,
-            link: `/community`,
+            link: `/community/${postId}`,
           });
         }
       }

@@ -35,8 +35,8 @@ export async function addCommentAction(commentData: InsertComment) {
     if (postWithApp.length > 0) {
       const { postUserId, appSlug, appId } = postWithApp[0];
       
-      // Check if it's SaSarjan and not a self-comment
-      if (appSlug === 'sasarjan' && postUserId !== commentData.userId) {
+      // Don't notify on self-comment
+      if (postUserId !== commentData.userId) {
         const profile = await db.select({ fullName: globalProfiles.fullName })
           .from(globalProfiles)
           .where(eq(globalProfiles.id, commentData.userId))
@@ -50,7 +50,7 @@ export async function addCommentAction(commentData: InsertComment) {
           type: "comment",
           title: "New Comment",
           body: `${commenterName} commented on your post.`,
-          link: `/community`,
+          link: `/community/${commentData.postId}`,
         });
       }
     }

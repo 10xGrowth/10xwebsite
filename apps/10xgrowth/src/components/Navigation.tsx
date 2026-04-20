@@ -9,6 +9,7 @@ import { Button } from "@platform/ui/components/button";
 import { Menu, X, User, LogOut } from "lucide-react";
 import { UserMenu, useAuth, useWallet } from "@platform/auth";
 import { getVisibleNavLinks, useAppConfig } from "@platform/config";
+import { useNotifications } from "@platform/community";
 import { Zap } from "lucide-react";
 
 import logoImg from "@/assets/logo.png";
@@ -37,6 +38,7 @@ export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const { user } = useAuth();
+  const { unreadCount } = useNotifications();
   const { scrollY } = useScroll();
   const pathname = usePathname();
   const router = useRouter();
@@ -160,7 +162,10 @@ export function Navigation() {
                     <WalletBalance />
                   </motion.div>
                 </Link>
-                <UserMenu />
+                <UserMenu 
+                  unreadCount={unreadCount} 
+                  showNotifications={true} 
+                />
               </div>
             ) : (
               <Button
@@ -183,7 +188,10 @@ export function Navigation() {
             </button>
             {user && (
               <div className="relative z-[60]">
-                <UserMenu />
+                <UserMenu 
+                  unreadCount={unreadCount} 
+                  showNotifications={true} 
+                />
               </div>
             )}
           </div>

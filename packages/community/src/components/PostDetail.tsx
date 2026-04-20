@@ -165,11 +165,17 @@ export function PostDetail({ postId, onBack }: PostDetailProps) {
           )}
 
           {/* Response CTA */}
-          {responseConfig && !isCreator && (
+          {responseConfig && (
             <div className="flex items-center gap-3 pt-2">
-              <Button onClick={() => setResponseDialogOpen(true)}>
-                {responseConfig.ctaLabel}
-              </Button>
+              {!isCreator ? (
+                <Button onClick={() => setResponseDialogOpen(true)}>
+                  {responseConfig.ctaLabel}
+                </Button>
+              ) : (
+                <Button variant="outline" disabled className="opacity-50 cursor-default">
+                  {responseConfig.ctaLabel} (Creator Preview)
+                </Button>
+              )}
               {post.responsesCount > 0 && (
                 <span className="text-xs text-muted-foreground flex items-center gap-1">
                   <Users className="h-3.5 w-3.5" />
