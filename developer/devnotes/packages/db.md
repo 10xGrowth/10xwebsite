@@ -25,7 +25,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 
 | File | Purpose | Size |
 |---|---|---|
-| `schema.ts` | All 49 table definitions, enums, relations | ~960 lines |
+| `schema.ts` | All 51 table definitions, enums, relations | ~1011 lines |
 | `db.ts` | Drizzle client initialization (`DATABASE_URL`) | Small |
 | `storage.ts` | Supabase file storage helpers | Small |
 | `seed.ts` | Seed data for apps, profile types, permissions | ~14KB |
@@ -33,7 +33,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 | `server.ts` | Barrel export for server-only code | Small |
 | `index.ts` | Barrel export for client-safe code | Small |
 
-## Tables (49)
+## Tables (51)
 
 ### Legacy
 
@@ -95,7 +95,9 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 | Table | Columns | Notes |
 |---|---|---|
 | `categories` | id, parentId, slug, label, labelHi, icon, color, level, sortOrder, isActive | Self-referential tree (level 0=root, 1=sub, 2=tertiary). `parentId` FK managed in Supabase |
-| `locations` | id, parentId, type, name, nameHi, code, lat, lng | Self-referential hierarchy (country → state → district → city → ward). `parentId` FK managed in Supabase |
+| `locations` | id, parentId, type, name, nameHi, code, slug, tier, featured, lat `numeric(9,6)`, lng `numeric(10,6)` | Self-referential tree. Rural chain: country→state→district→subdistrict→gram_panchayat→village. Urban chain: municipal_corp→zone→ward→locality. Slug unique per `(slug, parentId)`. Indexed on parentId and type. |
+| `pincodes` | id, code (UNIQUE), primaryLocationId, officeName, districtName, stateName, lat, lng | India Post 6-digit pincodes. Not part of the location tree — stored separately because pincodes don't map 1:1 to admin hierarchy. Indexed on code and primaryLocationId. |
+| `pincodeLinkLocations` | pincodeId + locationId (composite PK) | M2M: pincodes ↔ locations (one pincode can span multiple wards/localities) |
 | `circleCategories` | circleId + categoryId (composite PK), isPrimary | M2M: circles ↔ categories |
 | `circleLocations` | circleId + locationId (composite PK), isPrimary | M2M: circles ↔ locations |
 | `postCategories` | postId + categoryId (composite PK), isPrimary | M2M: posts ↔ categories |
@@ -153,7 +155,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 | **`responseStatusEnum`** | pending, confirmed, cancelled |
 | **`journeyStageEnum`** | draft, active, in_progress, completed, archived |
 | **`notificationTypeEnum`** | new_response, response_confirmed, journey_stage_change |
-| **`locationTypeEnum`** | country, state, district, city, ward |
+| **`locationTypeEnum`** | country, state, district, subdistrict, gram_panchayat, village (rural) + municipal_corp, zone, ward, locality (urban) + city, town (legacy/generic) |
 | **`tagKindEnum`** | general, skill, cause, topic |
 | **`followTargetTypeEnum`** | user, circle, category, location |
 
@@ -188,7 +190,9 @@ Each post type defines its own metadata shape:
 | Schema | Key Fields |
 |---|---|
 | `insertCategorySchema` / `updateCategorySchema` | parentId?, slug, label, labelHi?, icon?, color?, level, sortOrder |
-| `insertLocationSchema` / `updateLocationSchema` | parentId?, type, name, nameHi?, code?, lat?, lng? |
+| `insertLocationSchema` / `updateLocationSchema` | parentId?, type, name, nameHi?, code?, slug?, tier?, featured?, lat?, lng? |
+| `insertPincodeSchema` / `updatePincodeSchema` | code, primaryLocationId?, officeName?, districtName?, stateName?, lat?, lng? |
+| `insertPincodeLinkLocationSchema` | pincodeId, locationId |
 | `insertCircleCategorySchema` | circleId, categoryId, isPrimary |
 | `insertCircleLocationSchema` | circleId, locationId, isPrimary |
 | `insertPostCategorySchema` | postId, categoryId, isPrimary |

@@ -2,10 +2,9 @@
 
 import React from 'react';
 import { useNotifications } from '@platform/community';
-import { formatDistanceToNow } from 'date-fns';
 import { Bell, CheckCircle, Info, MessageSquare, Heart, Share2, MoreHorizontal, Check } from 'lucide-react';
 import Link from 'next/link';
-import { cn } from '@platform/ui';
+import { cn, TimeAgo } from '@platform/ui';
 
 interface NotificationsContentProps {
   className?: string;
@@ -93,7 +92,7 @@ export function NotificationsContent({ className }: NotificationsContentProps) {
                     {n.title}
                   </h4>
                   <span className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground whitespace-nowrap bg-muted px-2 py-0.5 rounded">
-                    {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
+                    <TimeAgo date={n.created_at} />
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground line-clamp-2 mb-3 leading-relaxed">

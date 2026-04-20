@@ -19,9 +19,17 @@ import { cn } from "@platform/ui";
 
 interface UserMenuProps {
   className?: string;
+  unreadCount?: number;
+  showNotifications?: boolean;
+  notificationsHref?: string;
 }
 
-export function UserMenu({ className }: UserMenuProps) {
+export function UserMenu({ 
+  className, 
+  unreadCount = 0, 
+  showNotifications = false,
+  notificationsHref = "/dashboard/notifications" 
+}: UserMenuProps) {
   const router = useRouter();
   const { user } = useAuth();
   const { profile } = useGlobalProfile();
@@ -41,12 +49,18 @@ export function UserMenu({ className }: UserMenuProps) {
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            className="relative h-10 w-10 rounded-full bg-muted border border-border p-0 overflow-hidden hover:bg-muted/80"
+            className="relative h-10 w-10 rounded-full bg-muted border border-border p-0 hover:bg-muted/80"
           >
-            {(profile as any)?.avatar_url || (profile as any)?.avatarUrl ? (
-              <img src={(profile as any)?.avatar_url || (profile as any)?.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
-            ) : (
-              <User size={20} className="text-muted-foreground" />
+            <div className="h-full w-full rounded-full overflow-hidden flex items-center justify-center">
+              {(profile as any)?.avatar_url || (profile as any)?.avatarUrl ? (
+                <img src={(profile as any)?.avatar_url || (profile as any)?.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
+              ) : (
+                <User size={20} className="text-muted-foreground" />
+              )}
+            </div>
+            
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-red-500 border-2 border-background z-10 shadow-sm" />
             )}
           </Button>
         </DropdownMenuTrigger>
@@ -62,6 +76,18 @@ export function UserMenu({ className }: UserMenuProps) {
           <DropdownMenuItem className="cursor-pointer" asChild>
             <Link href="/dashboard">Dashboard</Link>
           </DropdownMenuItem>
+          {showNotifications && (
+            <DropdownMenuItem className="cursor-pointer flex items-center justify-between" asChild>
+              <Link href={notificationsHref}>
+                Notifications
+                {unreadCount > 0 && (
+                  <span className="ml-2 px-1.5 py-0.5 rounded-full bg-red-500 text-[10px] font-bold text-white">
+                    {unreadCount}
+                  </span>
+                )}
+              </Link>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem className="cursor-pointer" asChild>
             <Link href="/myprofile">My Profile</Link>
           </DropdownMenuItem>

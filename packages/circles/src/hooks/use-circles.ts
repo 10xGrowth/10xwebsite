@@ -71,6 +71,7 @@ export function mapCircle(row: any) {
   return {
     id: row.id,
     slug: (row.slug as string | null) ?? null,
+    publicId: (row.public_id as string | null) ?? null,
     title: row.title,
     description: row.description,
     category: row.category,

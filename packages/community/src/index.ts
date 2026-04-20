@@ -19,6 +19,7 @@ export { PostDetail } from './components/PostDetail';
 export { ResponseFormDialog } from './components/ResponseFormDialog';
 export { ResponsesList } from './components/ResponsesList';
 export { NotificationBell } from './components/NotificationBell';
+export { NotificationsContent } from './components/NotificationsContent';
 export { JourneyTimeline } from './components/JourneyTimeline';
 
 // Hooks

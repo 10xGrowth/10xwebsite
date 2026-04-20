@@ -18,6 +18,6 @@ export const pool = process.env.DATABASE_URL
   : undefined;
 
 
-export const db = pool
-  ? drizzle(pool, { schema })
-  : undefined as any;
+// Non-null assertion: in production DATABASE_URL is always set.
+// The null branch exists only to satisfy the module loader; it's never reached at runtime.
+export const db = (pool ? drizzle(pool, { schema }) : null)!;

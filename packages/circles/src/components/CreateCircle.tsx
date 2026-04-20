@@ -11,9 +11,11 @@ import { createCircleAction } from '../actions/circle-actions';
 import { createMilestoneAction } from '../actions/milestone-actions';
 import { getAvailableCircleCategories } from '../lib/categories';
 import { cn } from '@platform/ui';
-import { Loader2, Plus, X, Sparkles, GripVertical, ChevronDown } from 'lucide-react';
+import { Loader2, Plus, X, Sparkles, GripVertical, RefreshCw } from 'lucide-react';
 import { Reorder } from 'framer-motion';
-import { useLocations, useCities } from '../hooks/use-locations';
+import { circleUrl } from '@platform/ui';
+import { LocationPicker } from './LocationPicker';
+import type { LocationPickerOption } from '../hooks/use-location-search';
 
 interface MilestoneInput {
   id: string;
@@ -35,6 +37,10 @@ interface InitialCircleData {
   category?: string;
   imageUrl?: string;
   milestones?: { title: string; description: string }[];
+  startDate?: string;
+  endDate?: string;
+  parentCircleId?: string;
+  parentCircleTitle?: string;
 }
 
 export function CreateCircle({ initialData }: { initialData?: InitialCircleData }) {
@@ -45,12 +51,7 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { data: states = [] } = useLocations();
-  const [selectedStateId, setSelectedStateId] = useState<string | undefined>();
-  const [selectedStateName, setSelectedStateName] = useState('');
-  const [selectedCityId, setSelectedCityId] = useState<string | undefined>();
-  const [selectedCityName, setSelectedCityName] = useState('');
-  const { data: cities = [] } = useCities(selectedStateId);
+  const [selectedLocation, setSelectedLocation] = useState<LocationPickerOption | null>(null);
 
   const [title, setTitle] = useState(initialData?.title || '');
   const [description, setDescription] = useState(initialData?.description || '');
@@ -63,6 +64,8 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
       : [{ id: Math.random().toString(36).slice(2, 9), title: '', description: '' }]
   );
 
+  const [startDate, setStartDate] = useState(initialData?.startDate || '');
+  const [endDate, setEndDate] = useState(initialData?.endDate || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -147,10 +150,17 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
         primaryCategoryId = catData?.id ?? null;
       }
 
-      // Build location string + primaryLocationId (prefer city, fall back to state)
-      const locationStr = selectedCityName
-        ? `${selectedCityName}, ${selectedStateName}`
-        : selectedStateName || null;
+      // Build location string from picker selection
+      const locationStr = selectedLocation
+        ? [selectedLocation.name, selectedLocation.parentName].filter(Boolean).join(', ')
+        : null;
+      const cityTypes = ['city', 'town', 'ward', 'locality', 'district', 'subdistrict'];
+      const cityName = selectedLocation && cityTypes.includes(selectedLocation.type)
+        ? selectedLocation.name
+        : null;
+      const stateName = selectedLocation?.type === 'state'
+        ? selectedLocation.name
+        : selectedLocation?.parentName ?? null;
 
       const result = await createCircleAction({
         appId: appData.id,
@@ -160,12 +170,15 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
         category,
         status: 'active',
         location: locationStr,
-        state: selectedStateName || null,
-        city: selectedCityName || null,
+        state: stateName,
+        city: cityName,
         targetMembers: targetMembers ? parseInt(targetMembers) : null,
         imageUrl: imageUrl.trim() || null,
         primaryCategoryId,
-        primaryLocationId: selectedCityId ?? null,
+        primaryLocationId: selectedLocation?.id ?? null,
+        startDate: startDate ? new Date(startDate) : null,
+        endDate: endDate ? new Date(endDate) : null,
+        parentCircleId: initialData?.parentCircleId ?? null,
       });
 
       if (!result.success || !result.data) {
@@ -186,7 +199,7 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
       }
 
       queryClient.invalidateQueries({ queryKey: ['circles'] });
-      router.push(`/circles/${result.data.id}`);
+      router.push(circleUrl({ id: result.data.id, slug: result.data.slug, publicId: result.data.publicId }));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -219,6 +232,19 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
           </Button>
         </div>
       </div>
+
+      {/* Renew banner */}
+      {initialData?.parentCircleId && (
+        <div className="flex items-center gap-3 p-4 rounded-xl bg-primary/5 border border-primary/20 mb-2">
+          <RefreshCw className="h-4 w-4 text-primary shrink-0" />
+          <div>
+            <p className="text-sm font-medium text-foreground">Starting next cycle</p>
+            {initialData.parentCircleTitle && (
+              <p className="text-xs text-muted-foreground">Continuing from: {initialData.parentCircleTitle}</p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -290,52 +316,9 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
         </div>
 
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium text-foreground block mb-1.5">State</label>
-              <div className="relative">
-                <select
-                  value={selectedStateId ?? ''}
-                  onChange={(e) => {
-                    const id = e.target.value || undefined;
-                    const state = states.find((s) => s.id === id);
-                    setSelectedStateId(id);
-                    setSelectedStateName(state?.name ?? '');
-                    setSelectedCityId(undefined);
-                    setSelectedCityName('');
-                  }}
-                  className="w-full appearance-none pl-4 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground"
-                >
-                  <option value="">Select state</option>
-                  {states.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              </div>
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground block mb-1.5">City</label>
-              <div className="relative">
-                <select
-                  value={selectedCityId ?? ''}
-                  onChange={(e) => {
-                    const id = e.target.value || undefined;
-                    const city = cities.find((c) => c.id === id);
-                    setSelectedCityId(id);
-                    setSelectedCityName(city?.name ?? '');
-                  }}
-                  disabled={!selectedStateId || cities.length === 0}
-                  className="w-full appearance-none pl-4 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground disabled:opacity-50"
-                >
-                  <option value="">Select city</option>
-                  {cities.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              </div>
-            </div>
+          <div>
+            <label className="text-sm font-medium text-foreground block mb-1.5">Location</label>
+            <LocationPicker value={selectedLocation} onSelect={setSelectedLocation} />
           </div>
           <div>
             <label className="text-sm font-medium text-foreground block mb-1.5">Target Members</label>
@@ -347,6 +330,36 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
               min={1}
               className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
+          </div>
+        </div>
+
+        {/* Cycle dates */}
+        <div className="space-y-4">
+          <div>
+            <label className="text-sm font-medium text-foreground block mb-1.5">
+              Cycle Start Date <span className="text-muted-foreground font-normal">(optional)</span>
+            </label>
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-foreground block mb-1.5">
+              Cycle End Date <span className="text-muted-foreground font-normal">(optional)</span>
+            </label>
+            <input
+              type="date"
+              value={endDate}
+              min={startDate || undefined}
+              onChange={(e) => setEndDate(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+            <p className="text-xs text-muted-foreground mt-1.5">
+              Most circles run 1–12 months. Leave blank for open-ended circles.
+            </p>
           </div>
         </div>
 

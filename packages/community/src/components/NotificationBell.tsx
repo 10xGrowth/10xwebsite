@@ -2,8 +2,8 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Bell } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
 import { useNotifications } from '../hooks/use-notifications';
+import { TimeAgo } from '@platform/ui';
 import Link from 'next/link';
 
 export function NotificationBell() {
@@ -78,9 +78,7 @@ export function NotificationBell() {
                         <p className="text-xs text-muted-foreground truncate">{n.body}</p>
                       )}
                       <p className="text-[10px] text-muted-foreground mt-1">
-                        {n.created_at
-                          ? formatDistanceToNow(new Date(n.created_at), { addSuffix: true })
-                          : ''}
+                        <TimeAgo date={n.created_at} />
                       </p>
                     </div>
                   </div>

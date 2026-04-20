@@ -17,6 +17,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@platform/db": ["../../packages/db/src"],
+      "@platform/db/*": ["../../packages/db/src/*"],
       "@platform/ui": ["../../packages/ui/src"],
       "@platform/auth": ["../../packages/auth/src"],
       "@platform/config": ["../../packages/config/src"],

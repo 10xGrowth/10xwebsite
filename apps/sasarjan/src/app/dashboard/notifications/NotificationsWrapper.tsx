@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth, ProfileSwitcher, useUserProfiles } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
 import { useDashboardMenu } from "@platform/ui";
-import { NotificationsContent } from "@/components/dashboard/NotificationsContent";
-import { NotificationBell } from "@platform/community";
+import { NotificationBell, NotificationsContent } from "@platform/community";
 
 export default function NotificationsWrapper() {
   const router = useRouter();

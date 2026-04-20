@@ -89,7 +89,7 @@ This means:
 
 ## Schema Overview
 
-The schema defines **37 tables** organized into functional groups:
+The schema defines **39 tables** organized into functional groups:
 
 ### Legacy Tables
 
@@ -145,6 +145,25 @@ The schema defines **37 tables** organized into functional groups:
 |-------|---------|
 | `wallets` | User wallet balances |
 | `walletTransactions` | Transaction history (credits, debits) |
+
+### Taxonomy (SevaPremi)
+
+| Table | Purpose |
+|-------|---------|
+| `categories` | Self-referential category tree (level 0=root, 1=sub, 2=tertiary) |
+| `locations` | Self-referential location tree. Rural: country→state→district→subdistrict→gram_panchayat→village. Urban: municipal_corp→zone→ward→locality. `lat`/`lng` stored as `numeric`. Slug unique per (slug, parentId). |
+| `pincodes` | India Post 6-digit pincodes, linked to nearest location. Not hierarchical — stored separately because one pincode can span multiple localities. |
+| `pincodeLinkLocations` | M2M junction: pincodes ↔ locations |
+| `circleCategories` | M2M: circles ↔ categories |
+| `circleLocations` | M2M: circles ↔ locations |
+| `postCategories` | M2M: posts ↔ categories |
+| `postLocations` | M2M: posts ↔ locations |
+| `tags` | Shared tag dictionary (general/skill/cause/topic) |
+| `postTags` | M2M: posts ↔ tags |
+| `circleTags` | M2M: circles ↔ tags |
+| `impactMetrics` | Quantified outcomes per circle/milestone |
+| `milestoneProofs` | Evidence attached to milestones |
+| `follows` | Polymorphic follow graph (user/circle/category/location) |
 
 ### Changemaker Interviews (SevaPremi)
 

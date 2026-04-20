@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, uuid, boolean, jsonb, integer, index, vector, primaryKey, AnyPgColumn } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, uuid, boolean, jsonb, integer, index, vector, primaryKey, AnyPgColumn, numeric, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -58,6 +58,7 @@ export const userProfiles = pgTable("user_profiles", {
   bio: text("bio"),
   organization: text("organization"),
   metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+  publicId: text("public_id").unique(), // 8-char base62 stable URL token
   isPrimary: boolean("is_primary").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -94,6 +95,7 @@ export const posts = pgTable("posts", {
   userProfileId: uuid("user_profile_id").references(() => userProfiles.id),
   isCrossApp: boolean("is_cross_app").default(false).notNull(),
   slug: text("slug"),
+  publicId: text("public_id").unique(), // 8-char base62 stable URL token
   sharesCount: integer("shares_count").default(0).notNull(),
   commentsCount: integer("comments_count").default(0).notNull(),
   responsesEnabled: boolean("responses_enabled").default(false).notNull(),
@@ -204,7 +206,7 @@ export const circles = pgTable("circles", {
   slug: text("slug").unique(),
   description: text("description").notNull(),
   category: text("category").notNull(), // environment, education, health, sanitation, womens_empowerment, rural_development
-  status: text("status").default("active").notNull(), // draft, active, completed, archived
+  status: text("status").default("active").notNull(), // draft, active, completed, renewed, archived
   location: text("location"),
   state: text("state"),
   city: text("city"),
@@ -212,7 +214,12 @@ export const circles = pgTable("circles", {
   imageUrl: text("image_url"),
   metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}),
   primaryCategoryId: uuid("primary_category_id"), // FK to categories — managed in Supabase
-  primaryLocationId: uuid("primary_location_id"), // FK to locations — managed in Supabase
+  primaryLocationId: uuid("primary_location_id"), // FK to locations — managed in Supabase; nullable = virtual/global circle
+  publicId: text("public_id").unique(), // 8-char base62 stable URL token
+  startDate: timestamp("start_date"), // cycle start; null = no fixed schedule
+  endDate: timestamp("end_date"),     // cycle end; null = open-ended
+  parentCircleId: uuid("parent_circle_id"), // FK self-ref managed in Supabase; links renewed cycle to predecessor
+  visibility: text("visibility").default("public").notNull(), // public, private
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -221,7 +228,7 @@ export const circleMemberships = pgTable("circle_memberships", {
   id: uuid("id").defaultRandom().primaryKey(),
   circleId: uuid("circle_id").notNull().references(() => circles.id),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
-  role: text("role").default("member").notNull(), // creator, admin, member
+  role: text("role").default("member").notNull(), // creator, admin, coordinator, member
   joinedAt: timestamp("joined_at").defaultNow(),
 });
 
@@ -343,17 +350,49 @@ export const categories = pgTable("categories", {
 export const locations = pgTable("locations", {
   id: uuid("id").defaultRandom().primaryKey(),
   parentId: uuid("parent_id"), // null = root; FK self-ref managed in Supabase
-  type: text("type").notNull(), // country, state, district, city, town, village, ward
+  // type: country → state → district → subdistrict (block/taluka/tehsil/mandal) →
+  //        gram_panchayat → village (rural) | municipal_corp → zone → ward → locality (urban)
+  type: text("type").notNull(),
   name: text("name").notNull(),
   nameHi: text("name_hi"),
   code: text("code"), // ISO 3166 / Census code
-  slug: text("slug").unique(), // URL-safe identifier, e.g. "mumbai", "spiti-valley"
+  slug: text("slug"), // URL-safe; unique per (slug, parentId) — see index below
   tier: text("tier"), // "metro" | "city" | "town" | "village" — display grouping
-  featured: boolean("featured").default(false).notNull(), // show in navbar / featured lists
-  lat: text("lat"),
-  lng: text("lng"),
+  featured: boolean("featured").default(false).notNull(),
+  lat: numeric("lat", { precision: 9, scale: 6 }),
+  lng: numeric("lng", { precision: 10, scale: 6 }),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  parentIdx: index("idx_locations_parent").on(table.parentId),
+  typeIdx: index("idx_locations_type").on(table.type),
+  slugParentUniq: uniqueIndex("uniq_locations_slug_parent").on(table.slug, table.parentId),
+}));
+
+// Pincodes are not hierarchical — one pincode can span multiple localities/wards.
+// Store separately and link to the closest matching location (city or district level).
+export const pincodes = pgTable("pincodes", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  code: text("code").notNull().unique(), // 6-digit India Post pincode
+  primaryLocationId: uuid("primary_location_id").references(() => locations.id, { onDelete: "set null" }),
+  officeName: text("office_name"), // India Post delivery office name
+  districtName: text("district_name"), // denormalized for quick display / import validation
+  stateName: text("state_name"),
+  lat: numeric("lat", { precision: 9, scale: 6 }),
+  lng: numeric("lng", { precision: 10, scale: 6 }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  codeIdx: index("idx_pincodes_code").on(table.code),
+  locationIdx: index("idx_pincodes_location").on(table.primaryLocationId),
+}));
+
+// Junction: many localities can share a pincode and vice versa
+export const pincodeLinkLocations = pgTable("pincode_link_locations", {
+  pincodeId: uuid("pincode_id").notNull().references(() => pincodes.id, { onDelete: "cascade" }),
+  locationId: uuid("location_id").notNull().references(() => locations.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  pk: primaryKey({ columns: [table.pincodeId, table.locationId] }),
+}));
 
 // ── Category & Location junction tables ──
 
@@ -730,6 +769,9 @@ export const insertCategorySchema = createInsertSchema(categories).omit({ id: tr
 export const updateCategorySchema = insertCategorySchema.partial();
 export const insertLocationSchema = createInsertSchema(locations).omit({ id: true, createdAt: true });
 export const updateLocationSchema = insertLocationSchema.partial();
+export const insertPincodeSchema = createInsertSchema(pincodes).omit({ id: true, createdAt: true });
+export const updatePincodeSchema = insertPincodeSchema.partial();
+export const insertPincodeLinkLocationSchema = createInsertSchema(pincodeLinkLocations).omit({ createdAt: true });
 
 export const insertCircleCategorySchema = createInsertSchema(circleCategories).omit({ createdAt: true });
 export const insertCircleLocationSchema = createInsertSchema(circleLocations).omit({ createdAt: true });
@@ -747,7 +789,14 @@ export const insertMilestoneProofSchema = createInsertSchema(milestoneProofs).om
 export const insertFollowSchema = createInsertSchema(follows).omit({ createdAt: true });
 export const followTargetTypeEnum = z.enum(["user", "circle", "category", "location"]);
 
-export const locationTypeEnum = z.enum(["country", "state", "district", "city", "ward"]);
+export const locationTypeEnum = z.enum([
+  // Rural chain
+  "country", "state", "district", "subdistrict", "gram_panchayat", "village",
+  // Urban chain
+  "municipal_corp", "zone", "ward", "locality",
+  // Legacy / generic
+  "city", "town",
+]);
 export const tagKindEnum = z.enum(["general", "skill", "cause", "topic"]);
 
 // ── Response / Journey / Notification Zod schemas ──
@@ -901,6 +950,8 @@ export type InsertAiKnowledge = z.infer<typeof insertAiKnowledgeSchema>;
 
 export type Category = typeof categories.$inferSelect;
 export type Location = typeof locations.$inferSelect;
+export type Pincode = typeof pincodes.$inferSelect;
+export type PincodeLinkLocation = typeof pincodeLinkLocations.$inferSelect;
 export type CircleCategory = typeof circleCategories.$inferSelect;
 export type CircleLocation = typeof circleLocations.$inferSelect;
 export type PostCategory = typeof postCategories.$inferSelect;
@@ -916,6 +967,9 @@ export type InsertCategory = z.infer<typeof insertCategorySchema>;
 export type UpdateCategory = z.infer<typeof updateCategorySchema>;
 export type InsertLocation = z.infer<typeof insertLocationSchema>;
 export type UpdateLocation = z.infer<typeof updateLocationSchema>;
+export type InsertPincode = z.infer<typeof insertPincodeSchema>;
+export type UpdatePincode = z.infer<typeof updatePincodeSchema>;
+export type InsertPincodeLinkLocation = z.infer<typeof insertPincodeLinkLocationSchema>;
 export type InsertTag = z.infer<typeof insertTagSchema>;
 export type InsertImpactMetric = z.infer<typeof insertImpactMetricSchema>;
 export type InsertMilestoneProof = z.infer<typeof insertMilestoneProofSchema>;

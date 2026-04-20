@@ -21,6 +21,7 @@ Shared UI components, design system, and providers. Built on shadcn/ui + Radix U
 | `apiRequest(method, url, data)` | Fetch wrapper with error handling |
 | `getQueryFn({ on401 })` | Query function factory for React Query |
 | `Footer` | Shared footer component |
+| `LegalArticle` | Shared shell for Privacy / Terms pages (hero band + prose content, branded by app slug) |
 
 ## React Query Re-exports
 
@@ -51,6 +52,17 @@ Located in `packages/ui/src/components/dashboard/`:
 - Logo: static imports rendered white (`brightness-0 invert`); public-path string logos (e.g. `/sevapremi-logo.jpg`) rendered as a branded chip with the app name
 - Social icons: Twitter, LinkedIn, Instagram + **WhatsApp** (`wa.me/919820020753`) with a dynamically-generated, page-aware message
 - WhatsApp message is personalised per app and per page (e.g. "I'm setting up a Circle on SevaPremi…")
+
+## LegalArticle
+
+`LegalArticle` is a shared shell used by each app's `/privacy` and `/terms` pages:
+- Props: `title`, `subtitle`, `updatedDate`, `children`
+- Reads `useAppConfig()` for app name + support email
+- Per-slug hero gradient + chip colour (10xgrowth blue, sasarjan purple, sevapremi teal)
+- Content rendered in Tailwind Typography (`prose prose-slate`) with app-tinted link colour
+- Appends a Contact block and cross-links to the sibling legal page
+
+Each app composes its own page: `Navbar + LegalArticle(content) + Footer`. Page metadata should use short titles (e.g. `title: "Privacy Policy"`) — the app layout's title template appends ` | AppName`.
 
 ## shadcn/ui Components (54)
 
