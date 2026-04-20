@@ -86,7 +86,21 @@
       "Bash(python3 -c \"import sys,json; items=json.load\\(sys.stdin\\); [print\\(f'{i[\\\\\"sourceLabel\\\\\"]}: {i[\\\\\"staleDays\\\\\"]}d stale - {i[\\\\\"docPath\\\\\"]}'\\) for i in items]\")",
       "mcp__30349901-92fa-4801-8ce2-0aa500c990ae__apply_migration",
       "mcp__Claude_Preview__preview_start",
-      "Bash(yes \"\")"
+      "Bash(yes \"\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3002/privacy)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3002/privacy)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3002/terms)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3002/terms)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3001/privacy)",
+      "Bash(curl -s -o /dev/null -w \"privacy=%{http_code} \" http://localhost:3001/privacy)",
+      "Bash(curl -s -o /dev/null -w \"terms=%{http_code}\\\\n\" http://localhost:3001/terms)",
+      "Bash(curl -s http://localhost:3001/privacy)",
+      "Bash(curl -s http://localhost:3001/terms)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/privacy)",
+      "Bash(curl -s -o /dev/null -w \"privacy=%{http_code} \" http://localhost:3000/privacy)",
+      "Bash(curl -s -o /dev/null -w \"terms=%{http_code}\\\\n\" http://localhost:3000/terms)",
+      "Bash(curl -s http://localhost:3000/privacy)",
+      "Bash(curl -s http://localhost:3000/terms)"
     ]
   },
   "hooks": {

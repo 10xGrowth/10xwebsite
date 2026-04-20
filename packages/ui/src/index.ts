@@ -11,4 +11,6 @@ export {
 export { useIsMobile } from "./use-mobile";
 export { useDashboardMenu } from "./use-dashboard-menu";
 export { Footer } from "./components/Footer";
+export { LegalArticle } from "./components/LegalArticle";
+export type { LegalArticleProps } from "./components/LegalArticle";
 export { TimeAgo } from "./components/TimeAgo";
