@@ -1,4 +1,6 @@
 import { db } from "./db";
+import { INDIAN_DISTRICTS } from "./seed-data/districts";
+import { MUMBAI_WARDS, BENGALURU_ZONES } from "./seed-data/urban-zones";
 import {
   apps, profileTypes, postTypePermissions,
   circles, circleMemberships, circleMilestones,
@@ -29,7 +31,7 @@ async function seed() {
     "comments", "likes", "bookmarks", "post_responses", "posts",
     "circle_milestones", "circle_funds", "circle_memberships", "circles",
     "user_app_memberships", "user_profiles", "global_profiles", "wallets", "wallet_transactions", "notifications", "chat_messages", "chat_sessions", "journey_updates", "post_journeys", "donations", "user_points",
-    "locations", "categories",
+    "pincode_link_locations", "pincodes", "locations", "categories",
   ];
   for (const table of tables) {
     try {
@@ -59,14 +61,14 @@ async function seed() {
 
   // 3. Ensure Profile Types Exist
   const typesToSeed = [
-    { slug: "change-leader", label: "ChangeLeader" },
+    { slug: "entrepreneur", label: "Entrepreneur" },
+    { slug: "investor", label: "Investor" },
+    { slug: "student", label: "Student" },
+    { slug: "professional", label: "Professional" },
     { slug: "volunteer", label: "Volunteer" },
+    { slug: "organizer", label: "Organizer" },
     { slug: "donor", label: "Donor" },
-    { slug: "expert", label: "Expert" },
-    { slug: "innovator", label: "Innovator" },
-    { slug: "ngo-founder", label: "NGO Founder" },
-    { slug: "ngo-staff", label: "NGO Staff" },
-    { slug: "sevapremi-member", label: "SevaPremi Member" },
+    { slug: "ngo", label: "NGO" },
   ];
 
   const typeMap: Record<string, string> = {};
@@ -673,7 +675,54 @@ async function seed() {
     locationIdMap[`${v.stateCode}:${v.name}`] = vRow.id;
   }
   console.log(`  ✓ ${featuredVillages.length} featured villages seeded`);
-  console.log(`  ✓ ${Object.keys(locationIdMap).length} total locations seeded`);
+
+  // ── Districts ────────────────────────────────────────────────────────────────
+  console.log("🗺️  Seeding districts...");
+  let districtCount = 0;
+  for (const [stateCode, districts] of Object.entries(INDIAN_DISTRICTS)) {
+    const stateId = locationIdMap[stateCode];
+    if (!stateId) { console.warn(`  ⚠️  No state ID for ${stateCode}`); continue; }
+    if (districts.length === 0) continue;
+    await db.insert(locations).values(
+      districts.map((d) => ({
+        parentId: stateId,
+        type: "district" as const,
+        name: d.name,
+        nameHi: d.nameHi ?? null,
+      }))
+    );
+    districtCount += districts.length;
+  }
+  console.log(`  ✓ ${districtCount} districts seeded`);
+
+  // ── Urban zones & wards ──────────────────────────────────────────────────────
+  console.log("🏙️  Seeding urban zones & wards...");
+  const mumbaiCityId = locationIdMap["IN-MH:Mumbai"];
+  if (mumbaiCityId) {
+    await db.insert(locations).values(
+      MUMBAI_WARDS.map((w) => ({
+        parentId: mumbaiCityId,
+        type: "ward" as const,
+        name: w.name,
+        nameHi: w.nameHi ?? null,
+        slug: w.slug,
+      }))
+    );
+    console.log(`  ✓ ${MUMBAI_WARDS.length} Mumbai wards`);
+  }
+  const bengaluruId = locationIdMap["IN-KA:Bengaluru"];
+  if (bengaluruId) {
+    await db.insert(locations).values(
+      BENGALURU_ZONES.map((z) => ({
+        parentId: bengaluruId,
+        type: "zone" as const,
+        name: z.name,
+        slug: z.slug,
+      }))
+    );
+    console.log(`  ✓ ${BENGALURU_ZONES.length} Bengaluru zones`);
+  }
+  console.log(`  ✓ ${Object.keys(locationIdMap).length + districtCount} total locations seeded`);
 
   // ── 9. Mumbai sample data — problems, circles, solutions ─────────────────
   console.log("🏙️ Seeding Mumbai sample data...");
