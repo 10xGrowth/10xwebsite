@@ -388,7 +388,7 @@ async function seed() {
   type CategorySeed = {
     slug: string; label: string; labelHi?: string;
     icon?: string; color?: string; sortOrder: number;
-    children?: Omit<CategorySeed, "children">[];
+    children?: CategorySeed[];
   };
 
   const categoryTree: CategorySeed[] = [
@@ -396,7 +396,14 @@ async function seed() {
       slug: "environment", label: "Environment", labelHi: "पर्यावरण",
       icon: "Leaf", color: "#16a34a", sortOrder: 0,
       children: [
-        { slug: "waste-management", label: "Waste Management", labelHi: "अपशिष्ट प्रबंधन", sortOrder: 0 },
+        { slug: "waste-management", label: "Waste Management", labelHi: "अपशिष्ट प्रबंधन", sortOrder: 0, children: [
+          { slug: "waste-segregation", label: "Waste Segregation", labelHi: "कचरा पृथक्करण", sortOrder: 0 },
+          { slug: "plastic-waste", label: "Plastic Waste", labelHi: "प्लास्टिक कचरा", sortOrder: 1 },
+          { slug: "organic-waste", label: "Organic Waste", labelHi: "जैविक कचरा", sortOrder: 2 },
+          { slug: "waste-collection", label: "Waste Collection Systems", labelHi: "कचरा संग्रह", sortOrder: 3 },
+          { slug: "waste-awareness", label: "Awareness & Behaviour Change", labelHi: "जागरूकता", sortOrder: 4 },
+          { slug: "bulk-waste", label: "Bulk Waste (Markets & Events)", labelHi: "थोक कचरा", sortOrder: 5 },
+        ]},
         { slug: "water-conservation", label: "Water Conservation", labelHi: "जल संरक्षण", sortOrder: 1 },
         { slug: "air-quality", label: "Air Quality", labelHi: "वायु गुणवत्ता", sortOrder: 2 },
         { slug: "climate-action", label: "Climate Action", labelHi: "जलवायु कार्रवाई", sortOrder: 3 },
@@ -409,7 +416,11 @@ async function seed() {
       icon: "BookOpen", color: "#2563eb", sortOrder: 1,
       children: [
         { slug: "early-childhood", label: "Early Childhood", labelHi: "प्रारंभिक बचपन", sortOrder: 0 },
-        { slug: "digital-literacy", label: "Digital Literacy", labelHi: "डिजिटल साक्षरता", sortOrder: 1 },
+        { slug: "digital-literacy", label: "Digital Literacy", labelHi: "डिजिटल साक्षरता", sortOrder: 1, children: [
+          { slug: "youth-digital-skills", label: "Youth Digital Skills", sortOrder: 0 },
+          { slug: "elderly-digital-access", label: "Digital Access for Elderly", sortOrder: 1 },
+          { slug: "rural-connectivity", label: "Rural Internet Connectivity", sortOrder: 2 },
+        ]},
         { slug: "vocational-training", label: "Vocational Training", labelHi: "व्यावसायिक प्रशिक्षण", sortOrder: 2 },
         { slug: "adult-literacy", label: "Adult Literacy", labelHi: "वयस्क साक्षरता", sortOrder: 3 },
         { slug: "school-infrastructure", label: "School Infrastructure", labelHi: "स्कूल अवसंरचना", sortOrder: 4 },
@@ -420,7 +431,11 @@ async function seed() {
       slug: "health", label: "Health", labelHi: "स्वास्थ्य",
       icon: "Heart", color: "#dc2626", sortOrder: 2,
       children: [
-        { slug: "mental-health", label: "Mental Health", labelHi: "मानसिक स्वास्थ्य", sortOrder: 0 },
+        { slug: "mental-health", label: "Mental Health", labelHi: "मानसिक स्वास्थ्य", sortOrder: 0, children: [
+          { slug: "youth-mental-health", label: "Youth Mental Health", sortOrder: 0 },
+          { slug: "community-wellbeing", label: "Community Wellbeing", sortOrder: 1 },
+          { slug: "de-addiction", label: "De-addiction & Rehabilitation", sortOrder: 2 },
+        ]},
         { slug: "nutrition", label: "Nutrition", labelHi: "पोषण", sortOrder: 1 },
         { slug: "maternal-health", label: "Maternal Health", labelHi: "मातृ स्वास्थ्य", sortOrder: 2 },
         { slug: "disability", label: "Disability", labelHi: "दिव्यांगजन", sortOrder: 3 },
@@ -462,24 +477,47 @@ async function seed() {
         { slug: "migration", label: "Migration & Displacement", labelHi: "प्रवासन", sortOrder: 5 },
       ],
     },
+    {
+      slug: "water-bodies", label: "Rivers, Oceans & Water Bodies", labelHi: "नदी, महासागर और जल स्रोत",
+      icon: "Waves", color: "#0369a1", sortOrder: 6,
+      children: [
+        { slug: "river-conservation", label: "River Conservation", labelHi: "नदी संरक्षण", sortOrder: 0 },
+        { slug: "ocean-health", label: "Ocean & Coastal Health", labelHi: "समुद्री स्वास्थ्य", sortOrder: 1 },
+        { slug: "lakes-wetlands", label: "Lakes & Wetlands", labelHi: "झील और आर्द्रभूमि", sortOrder: 2 },
+        { slug: "groundwater", label: "Groundwater Recharge", labelHi: "भूजल संरक्षण", sortOrder: 3 },
+        { slug: "rainwater-harvesting", label: "Rainwater Harvesting", labelHi: "वर्षा जल संचयन", sortOrder: 4 },
+      ],
+    },
+    {
+      slug: "culture-knowledge", label: "Culture & Knowledge", labelHi: "संस्कृति और ज्ञान",
+      icon: "Lightbulb", color: "#9333ea", sortOrder: 7,
+      children: [
+        { slug: "language-preservation", label: "Language Preservation", labelHi: "भाषा संरक्षण", sortOrder: 0 },
+        { slug: "classical-arts", label: "Classical Arts", labelHi: "शास्त्रीय कलाएं", sortOrder: 1 },
+        { slug: "folk-traditions", label: "Folk Traditions", labelHi: "लोक परंपराएं", sortOrder: 2 },
+        { slug: "knowledge-sharing", label: "Knowledge Sharing", labelHi: "ज्ञान साझाकरण", sortOrder: 3 },
+        { slug: "heritage-conservation", label: "Heritage Conservation", labelHi: "विरासत संरक्षण", sortOrder: 4 },
+      ],
+    },
   ];
 
   const categoryIdMap: Record<string, string> = {};
-  for (const root of categoryTree) {
-    const [row] = await db.insert(categories).values({
-      slug: root.slug, label: root.label, labelHi: root.labelHi,
-      icon: root.icon, color: root.color, level: 0, sortOrder: root.sortOrder,
-    }).returning();
-    categoryIdMap[root.slug] = row.id;
-    console.log(`  Category: ${root.label} (${(root.children ?? []).length} sub-categories)`);
 
-    for (const child of root.children ?? []) {
-      const [childRow] = await db.insert(categories).values({
-        slug: child.slug, label: child.label, labelHi: child.labelHi,
-        parentId: row.id, level: 1, sortOrder: child.sortOrder,
-      }).returning();
-      categoryIdMap[child.slug] = childRow.id;
+  async function insertCategory(cat: CategorySeed, parentId: string | undefined, level: number) {
+    const [row] = await db.insert(categories).values({
+      slug: cat.slug, label: cat.label, labelHi: cat.labelHi,
+      icon: cat.icon, color: cat.color,
+      parentId, level, sortOrder: cat.sortOrder,
+    }).returning();
+    categoryIdMap[cat.slug] = row.id;
+    if (level === 0) console.log(`  Category: ${cat.label} (${(cat.children ?? []).length} sub-categories)`);
+    for (const child of cat.children ?? []) {
+      await insertCategory(child, row.id, level + 1);
     }
+  }
+
+  for (const root of categoryTree) {
+    await insertCategory(root, undefined, 0);
   }
 
   console.log("🗺️ Seeding India location hierarchy...");

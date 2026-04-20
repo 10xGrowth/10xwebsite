@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { db, circles, circleMemberships, circleCategories, circleLocations } from '@platform/db/server';
 import { eq } from 'drizzle-orm';
 import type { InsertCircle, UpdateCircle } from '@platform/db';
+import { generatePublicId } from '@platform/db';
 
 function generateSlug(title: string): string {
   return title
@@ -17,7 +18,8 @@ function generateSlug(title: string): string {
 export async function createCircleAction(data: InsertCircle) {
   try {
     const slug = generateSlug(data.title);
-    const [circle] = await db.insert(circles).values({ ...data, slug }).returning();
+    const publicId = generatePublicId();
+    const [circle] = await db.insert(circles).values({ ...data, slug, publicId }).returning();
 
     // Auto-add creator as member with "creator" role
     await db.insert(circleMemberships).values({

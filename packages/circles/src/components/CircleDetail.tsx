@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@platform/auth';
 import { cn, useToast } from '@platform/ui';
 import { Button } from '@platform/ui/components/button';
-import { MapPin, Users, Calendar, Share2 } from 'lucide-react';
+import { MapPin, Users, Calendar, Share2, RefreshCw } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useCircleDetail } from '../hooks/use-circle-detail';
 import { getCategoryConfig } from '../lib/categories';
@@ -40,6 +40,8 @@ interface CircleFundData {
 
 interface CircleData {
   id: string;
+  slug: string | null;
+  publicId: string | null;
   title: string;
   description: string;
   category: string;
@@ -50,6 +52,9 @@ interface CircleData {
   targetMembers: number | null;
   imageUrl: string | null;
   metadata: Record<string, unknown>;
+  startDate: string | null;
+  endDate: string | null;
+  parentCircleId: string | null;
   createdAt: string;
   updatedAt: string;
   appId: string;
@@ -158,20 +163,35 @@ export function CircleDetail({ idOrSlug }: CircleDetailProps) {
             <Users className="h-4 w-4" />
             {circle.memberCount}{circle.targetMembers ? `/${circle.targetMembers}` : ''} members
           </span>
-          <span className="flex items-center gap-1.5">
-            <Calendar className="h-4 w-4" />
-            Created {circle.createdAt ? formatDistanceToNow(new Date(circle.createdAt), { addSuffix: true }) : ''}
-          </span>
+          {circle.startDate && circle.endDate ? (
+            <span className="flex items-center gap-1.5">
+              <Calendar className="h-4 w-4" />
+              {new Date(circle.startDate).toLocaleDateString()} – {new Date(circle.endDate).toLocaleDateString()}
+            </span>
+          ) : (
+            <span className="flex items-center gap-1.5">
+              <Calendar className="h-4 w-4" />
+              Created {circle.createdAt ? formatDistanceToNow(new Date(circle.createdAt), { addSuffix: true }) : ''}
+            </span>
+          )}
         </div>
       </div>
 
       {/* Action bar */}
-      <div className="flex items-center gap-3 subscribe-button-container">
+      <div className="flex items-center gap-3 subscribe-button-container flex-wrap">
         <JoinCircleButton circleId={circle.id} isMember={isMember} />
         <Button variant="outline" onClick={handleInvite} className="gap-2 group">
           <Share2 className="h-4 w-4 transition-transform group-hover:scale-110" />
           Invite others
         </Button>
+        {user?.id === circle.creatorId && (
+          <Link href={`/circles/new?renew=${circle.publicId ?? circle.id}`}>
+            <Button variant="outline" className="gap-2">
+              <RefreshCw className="h-4 w-4" />
+              Start new cycle
+            </Button>
+          </Link>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Users, MapPin, Target } from 'lucide-react';
-import { cn } from '@platform/ui';
+import { cn, circleUrl } from '@platform/ui';
 import { getCategoryConfig } from '../lib/categories';
 import type { MappedCircle } from '../hooks/use-circles';
 
@@ -21,7 +21,7 @@ export function CircleCard({ circle }: CircleCardProps) {
     : null;
 
   return (
-    <Link href={`/circles/${circle.slug ?? circle.id}`} className="block group">
+    <Link href={circleUrl(circle)} className="block group">
       <div className="bg-card rounded-2xl border border-border p-5 hover:border-primary/30 hover:shadow-md transition-all duration-200">
         {/* Category + Status */}
         <div className="flex items-center justify-between mb-3">

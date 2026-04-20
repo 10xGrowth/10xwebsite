@@ -11,8 +11,9 @@ import { createCircleAction } from '../actions/circle-actions';
 import { createMilestoneAction } from '../actions/milestone-actions';
 import { getAvailableCircleCategories } from '../lib/categories';
 import { cn } from '@platform/ui';
-import { Loader2, Plus, X, Sparkles, GripVertical } from 'lucide-react';
+import { Loader2, Plus, X, Sparkles, GripVertical, RefreshCw } from 'lucide-react';
 import { Reorder } from 'framer-motion';
+import { circleUrl } from '@platform/ui';
 import { LocationPicker } from './LocationPicker';
 import type { LocationPickerOption } from '../hooks/use-location-search';
 
@@ -36,6 +37,10 @@ interface InitialCircleData {
   category?: string;
   imageUrl?: string;
   milestones?: { title: string; description: string }[];
+  startDate?: string;
+  endDate?: string;
+  parentCircleId?: string;
+  parentCircleTitle?: string;
 }
 
 export function CreateCircle({ initialData }: { initialData?: InitialCircleData }) {
@@ -59,6 +64,8 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
       : [{ id: Math.random().toString(36).slice(2, 9), title: '', description: '' }]
   );
 
+  const [startDate, setStartDate] = useState(initialData?.startDate || '');
+  const [endDate, setEndDate] = useState(initialData?.endDate || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -169,6 +176,9 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
         imageUrl: imageUrl.trim() || null,
         primaryCategoryId,
         primaryLocationId: selectedLocation?.id ?? null,
+        startDate: startDate ? new Date(startDate) : null,
+        endDate: endDate ? new Date(endDate) : null,
+        parentCircleId: initialData?.parentCircleId ?? null,
       });
 
       if (!result.success || !result.data) {
@@ -189,7 +199,7 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
       }
 
       queryClient.invalidateQueries({ queryKey: ['circles'] });
-      router.push(`/circles/${result.data.id}`);
+      router.push(circleUrl({ id: result.data.id, slug: result.data.slug, publicId: result.data.publicId }));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -222,6 +232,19 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
           </Button>
         </div>
       </div>
+
+      {/* Renew banner */}
+      {initialData?.parentCircleId && (
+        <div className="flex items-center gap-3 p-4 rounded-xl bg-primary/5 border border-primary/20 mb-2">
+          <RefreshCw className="h-4 w-4 text-primary shrink-0" />
+          <div>
+            <p className="text-sm font-medium text-foreground">Starting next cycle</p>
+            {initialData.parentCircleTitle && (
+              <p className="text-xs text-muted-foreground">Continuing from: {initialData.parentCircleTitle}</p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -307,6 +330,36 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
               min={1}
               className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
+          </div>
+        </div>
+
+        {/* Cycle dates */}
+        <div className="space-y-4">
+          <div>
+            <label className="text-sm font-medium text-foreground block mb-1.5">
+              Cycle Start Date <span className="text-muted-foreground font-normal">(optional)</span>
+            </label>
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-foreground block mb-1.5">
+              Cycle End Date <span className="text-muted-foreground font-normal">(optional)</span>
+            </label>
+            <input
+              type="date"
+              value={endDate}
+              min={startDate || undefined}
+              onChange={(e) => setEndDate(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+            <p className="text-xs text-muted-foreground mt-1.5">
+              Most circles run 1–12 months. Leave blank for open-ended circles.
+            </p>
           </div>
         </div>
 

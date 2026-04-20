@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@platform/auth';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Matches slug-publicId compound: any string ending with a hyphen + 8 base62 chars
+const PUBID_SUFFIX_RE = /^.+-([0-9a-zA-Z]{8})$/;
 
 export function useCircleDetail(idOrSlug: string | null) {
   return useQuery({
@@ -13,6 +15,10 @@ export function useCircleDetail(idOrSlug: string | null) {
       if (!idOrSlug) return null;
 
       const isUUID = UUID_RE.test(idOrSlug);
+      const pubIdMatch = !isUUID ? PUBID_SUFFIX_RE.exec(idOrSlug) : null;
+      const column = isUUID ? 'id' : pubIdMatch ? 'public_id' : 'slug';
+      const value = pubIdMatch ? pubIdMatch[1] : idOrSlug;
+
       const { data, error } = await supabase
         .from('circles')
         .select(`
@@ -25,7 +31,7 @@ export function useCircleDetail(idOrSlug: string | null) {
           milestones:circle_milestones (id, title, description, target_date, status, sort_order, created_at),
           funds:circle_funds (id, target_amount, raised_amount, currency, is_active)
         `)
-        .eq(isUUID ? 'id' : 'slug', idOrSlug)
+        .eq(column, value)
         .single();
 
       if (error) {
@@ -37,6 +43,8 @@ export function useCircleDetail(idOrSlug: string | null) {
 
       return {
         id: data.id,
+        slug: (data.slug as string | null) ?? null,
+        publicId: (data.public_id as string | null) ?? null,
         title: data.title,
         description: data.description,
         category: data.category,
@@ -47,6 +55,9 @@ export function useCircleDetail(idOrSlug: string | null) {
         targetMembers: data.target_members,
         imageUrl: data.image_url,
         metadata: data.metadata ?? {},
+        startDate: (data.start_date as string | null) ?? null,
+        endDate: (data.end_date as string | null) ?? null,
+        parentCircleId: (data.parent_circle_id as string | null) ?? null,
         createdAt: data.created_at,
         updatedAt: data.updated_at,
         appId: data.app_id,

@@ -58,6 +58,7 @@ export const userProfiles = pgTable("user_profiles", {
   bio: text("bio"),
   organization: text("organization"),
   metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+  publicId: text("public_id").unique(), // 8-char base62 stable URL token
   isPrimary: boolean("is_primary").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -94,6 +95,7 @@ export const posts = pgTable("posts", {
   userProfileId: uuid("user_profile_id").references(() => userProfiles.id),
   isCrossApp: boolean("is_cross_app").default(false).notNull(),
   slug: text("slug"),
+  publicId: text("public_id").unique(), // 8-char base62 stable URL token
   sharesCount: integer("shares_count").default(0).notNull(),
   commentsCount: integer("comments_count").default(0).notNull(),
   responsesEnabled: boolean("responses_enabled").default(false).notNull(),
@@ -204,7 +206,7 @@ export const circles = pgTable("circles", {
   slug: text("slug").unique(),
   description: text("description").notNull(),
   category: text("category").notNull(), // environment, education, health, sanitation, womens_empowerment, rural_development
-  status: text("status").default("active").notNull(), // draft, active, completed, archived
+  status: text("status").default("active").notNull(), // draft, active, completed, renewed, archived
   location: text("location"),
   state: text("state"),
   city: text("city"),
@@ -212,7 +214,12 @@ export const circles = pgTable("circles", {
   imageUrl: text("image_url"),
   metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}),
   primaryCategoryId: uuid("primary_category_id"), // FK to categories — managed in Supabase
-  primaryLocationId: uuid("primary_location_id"), // FK to locations — managed in Supabase
+  primaryLocationId: uuid("primary_location_id"), // FK to locations — managed in Supabase; nullable = virtual/global circle
+  publicId: text("public_id").unique(), // 8-char base62 stable URL token
+  startDate: timestamp("start_date"), // cycle start; null = no fixed schedule
+  endDate: timestamp("end_date"),     // cycle end; null = open-ended
+  parentCircleId: uuid("parent_circle_id"), // FK self-ref managed in Supabase; links renewed cycle to predecessor
+  visibility: text("visibility").default("public").notNull(), // public, private
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -221,7 +228,7 @@ export const circleMemberships = pgTable("circle_memberships", {
   id: uuid("id").defaultRandom().primaryKey(),
   circleId: uuid("circle_id").notNull().references(() => circles.id),
   userId: uuid("user_id").notNull().references(() => globalProfiles.id),
-  role: text("role").default("member").notNull(), // creator, admin, member
+  role: text("role").default("member").notNull(), // creator, admin, coordinator, member
   joinedAt: timestamp("joined_at").defaultNow(),
 });
 

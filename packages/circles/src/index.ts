@@ -1,4 +1,7 @@
 // Components
+export { CauseCard } from './components/CauseCard';
+export { CausesPageRoot } from './components/CausesPageRoot';
+export { CauseDetailRoot } from './components/CauseDetailRoot';
 export { LocationPicker } from './components/LocationPicker';
 export { CirclesPageRoot } from './components/CirclesPageRoot';
 export { CircleCard } from './components/CircleCard';
@@ -9,6 +12,8 @@ export { MilestoneTracker } from './components/MilestoneTracker';
 export { JoinCircleButton } from './components/JoinCircleButton';
 
 // Hooks
+export { useCauses, useCause } from './hooks/use-causes';
+export type { SubProblem, CauseSummary, Sector, CauseDetail, CircleSnippet } from './hooks/use-causes';
 export { useCircles } from './hooks/use-circles';
 export type { CircleFilter, MappedCircle } from './hooks/use-circles';
 export { useCircleDetail } from './hooks/use-circle-detail';

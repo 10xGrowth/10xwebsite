@@ -45,9 +45,10 @@ export const appConfig: AppConfig = {
   },
   navLinks: [
     { label: "Home", href: "/" },
-    { label: "Changemakers", href: "/changemakers" },
+    { label: "Causes", href: "/causes" },
     { label: "Circles", href: "/circles", feature: "circles" },
     { label: "Community", href: "/community", feature: "community" },
+    { label: "Changemakers", href: "/changemakers" },
     { label: "About", href: "/#about" },
   ],
 };
