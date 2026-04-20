@@ -11,9 +11,10 @@ import { createCircleAction } from '../actions/circle-actions';
 import { createMilestoneAction } from '../actions/milestone-actions';
 import { getAvailableCircleCategories } from '../lib/categories';
 import { cn } from '@platform/ui';
-import { Loader2, Plus, X, Sparkles, GripVertical, ChevronDown } from 'lucide-react';
+import { Loader2, Plus, X, Sparkles, GripVertical } from 'lucide-react';
 import { Reorder } from 'framer-motion';
-import { useLocations, useCities } from '../hooks/use-locations';
+import { LocationPicker } from './LocationPicker';
+import type { LocationPickerOption } from '../hooks/use-location-search';
 
 interface MilestoneInput {
   id: string;
@@ -45,12 +46,7 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { data: states = [] } = useLocations();
-  const [selectedStateId, setSelectedStateId] = useState<string | undefined>();
-  const [selectedStateName, setSelectedStateName] = useState('');
-  const [selectedCityId, setSelectedCityId] = useState<string | undefined>();
-  const [selectedCityName, setSelectedCityName] = useState('');
-  const { data: cities = [] } = useCities(selectedStateId);
+  const [selectedLocation, setSelectedLocation] = useState<LocationPickerOption | null>(null);
 
   const [title, setTitle] = useState(initialData?.title || '');
   const [description, setDescription] = useState(initialData?.description || '');
@@ -147,10 +143,17 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
         primaryCategoryId = catData?.id ?? null;
       }
 
-      // Build location string + primaryLocationId (prefer city, fall back to state)
-      const locationStr = selectedCityName
-        ? `${selectedCityName}, ${selectedStateName}`
-        : selectedStateName || null;
+      // Build location string from picker selection
+      const locationStr = selectedLocation
+        ? [selectedLocation.name, selectedLocation.parentName].filter(Boolean).join(', ')
+        : null;
+      const cityTypes = ['city', 'town', 'ward', 'locality', 'district', 'subdistrict'];
+      const cityName = selectedLocation && cityTypes.includes(selectedLocation.type)
+        ? selectedLocation.name
+        : null;
+      const stateName = selectedLocation?.type === 'state'
+        ? selectedLocation.name
+        : selectedLocation?.parentName ?? null;
 
       const result = await createCircleAction({
         appId: appData.id,
@@ -160,12 +163,12 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
         category,
         status: 'active',
         location: locationStr,
-        state: selectedStateName || null,
-        city: selectedCityName || null,
+        state: stateName,
+        city: cityName,
         targetMembers: targetMembers ? parseInt(targetMembers) : null,
         imageUrl: imageUrl.trim() || null,
         primaryCategoryId,
-        primaryLocationId: selectedCityId ?? null,
+        primaryLocationId: selectedLocation?.id ?? null,
       });
 
       if (!result.success || !result.data) {
@@ -290,52 +293,9 @@ export function CreateCircle({ initialData }: { initialData?: InitialCircleData 
         </div>
 
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium text-foreground block mb-1.5">State</label>
-              <div className="relative">
-                <select
-                  value={selectedStateId ?? ''}
-                  onChange={(e) => {
-                    const id = e.target.value || undefined;
-                    const state = states.find((s) => s.id === id);
-                    setSelectedStateId(id);
-                    setSelectedStateName(state?.name ?? '');
-                    setSelectedCityId(undefined);
-                    setSelectedCityName('');
-                  }}
-                  className="w-full appearance-none pl-4 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground"
-                >
-                  <option value="">Select state</option>
-                  {states.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              </div>
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground block mb-1.5">City</label>
-              <div className="relative">
-                <select
-                  value={selectedCityId ?? ''}
-                  onChange={(e) => {
-                    const id = e.target.value || undefined;
-                    const city = cities.find((c) => c.id === id);
-                    setSelectedCityId(id);
-                    setSelectedCityName(city?.name ?? '');
-                  }}
-                  disabled={!selectedStateId || cities.length === 0}
-                  className="w-full appearance-none pl-4 pr-9 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 text-foreground disabled:opacity-50"
-                >
-                  <option value="">Select city</option>
-                  {cities.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              </div>
-            </div>
+          <div>
+            <label className="text-sm font-medium text-foreground block mb-1.5">Location</label>
+            <LocationPicker value={selectedLocation} onSelect={setSelectedLocation} />
           </div>
           <div>
             <label className="text-sm font-medium text-foreground block mb-1.5">Target Members</label>

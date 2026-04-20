@@ -1,4 +1,5 @@
 // Components
+export { LocationPicker } from './components/LocationPicker';
 export { CirclesPageRoot } from './components/CirclesPageRoot';
 export { CircleCard } from './components/CircleCard';
 export { CircleFeed } from './components/CircleFeed';
@@ -14,6 +15,8 @@ export { useCircleDetail } from './hooks/use-circle-detail';
 export { useMyCircles } from './hooks/use-my-circles';
 export { useLocations, useCities } from './hooks/use-locations';
 export type { LocationOption } from './hooks/use-locations';
+export { useLocationSearch } from './hooks/use-location-search';
+export type { LocationPickerOption, PincodeInfo } from './hooks/use-location-search';
 export { useFeaturedLocations, useLocalityBySlug, useLocalityProblems, useLocalityCircles } from './hooks/use-locality';
 export type { FeaturedLocation, LocalityLocation, LocalityProblem, LocalityCircle } from './hooks/use-locality';
 export { useMemberCircles } from './hooks/use-member-circles';
