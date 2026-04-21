@@ -10,6 +10,7 @@ import {
   Clock,
   Mic,
   Shield,
+  Bell,
 } from 'lucide-react';
 import { useGlobalProfile } from '@platform/auth';
 
@@ -22,6 +23,7 @@ export function useDashboardMenu() {
     { name: 'My Interview', href: '/dashboard/my-interview', icon: Mic },
     { name: 'My Circles', href: '/dashboard/my-circles', icon: Users },
     { name: 'My Posts', href: '/dashboard/my-posts', icon: FileText },
+    { name: 'Notifications', href: '/dashboard/notifications', icon: Bell },
     { name: 'Profile', href: '/myprofile', icon: UserCircle },
     { name: 'Billing', href: '/dashboard/billing', icon: CreditCard },
     { name: 'Settings', href: '/dashboard/settings', icon: Settings },

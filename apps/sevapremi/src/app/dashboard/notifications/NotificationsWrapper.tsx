@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { useAuth, ProfileSwitcher, useUserProfiles } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
 import { useDashboardMenu } from "@/hooks/use-dashboard-menu";
-import { NotificationBell, NotificationsContent } from "@platform/community";
+import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { NotificationsContent } from "@platform/community";
 
 export default function NotificationsWrapper() {
   const router = useRouter();
   const { user, loading } = useAuth();
   const { profiles } = useUserProfiles();
-  const menuItems = useDashboardMenu();
   const activeProfile = profiles.find((p) => p.isPrimary) ?? profiles[0];
 
   useEffect(() => {
@@ -27,14 +27,14 @@ export default function NotificationsWrapper() {
   }
 
   return (
-    <DashboardLayout
-      menuItems={menuItems}
-      activeProfileTitle={activeProfile?.title ?? "My Dashboard"}
-      headerDescription="Stay updated with the latest activity and responses."
-      profileSwitcher={<ProfileSwitcher />}
-      headerActions={<NotificationBell />}
-    >
+    <div className="p-6">
+      <DashboardHeader
+        title="Notifications"
+        subtitle="Stay updated with the latest activity"
+        description="Stay updated with the latest activity and responses."
+      />
+      
       <NotificationsContent className="flex-1" />
-    </DashboardLayout>
+    </div>
   );
 }
