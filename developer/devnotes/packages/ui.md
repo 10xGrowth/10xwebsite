@@ -64,6 +64,21 @@ Located in `packages/ui/src/components/dashboard/`:
 
 Each app composes its own page: `Navbar + LegalArticle(content) + Footer`. Page metadata should use short titles (e.g. `title: "Privacy Policy"`) — the app layout's title template appends ` | AppName`.
 
+## URL Builders
+
+Exported from `@platform/ui`. Single source of truth for constructing entity URLs — import from here instead of writing paths inline. See [`apps/sevapremi/docs/url-map.md`](../../apps/sevapremi/docs/url-map.md) for the full reference.
+
+| Function | Signature | Example output |
+|---|---|---|
+| `circleUrl(circle, section?)` | `({ slug?, publicId?, id }, section?) => string` | `/circles/waste-warriors-a3f9k2q8` or `/circles/waste-warriors-a3f9k2q8/milestones` |
+| `postUrl(post)` | `({ slug?, publicId?, id }) => string` | `/community/monthly-update-p7k3n9m2` |
+| `userUrl(user, tab?)` | `({ fullName?, publicId?, id }, tab?) => string` | `/u/ajay-x8f2p4r6` or `/u/ajay-x8f2p4r6/circles` |
+| `causeUrl(causeSlug, ...locationSlugs)` | `(string, ...string[]) => string` | `/causes/waste-management` or `/causes/waste-management/in/karnataka/bengaluru` |
+| `locationUrl(...slugs)` | `(...string[]) => string` | `/in/karnataka/bengaluru/koramangala` |
+| `profileTypeUrl(slug)` | `(string) => string` | `/for/volunteer` |
+
+Falls back to UUID if `publicId` is not yet populated (migration period).
+
 ## shadcn/ui Components (54)
 
 Located in `packages/ui/src/components/`. **Do NOT manually edit** — regenerate via shadcn CLI.
