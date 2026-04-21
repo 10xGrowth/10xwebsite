@@ -22,7 +22,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { toggleLikeAction } from '../actions/like-actions';
 import { deletePostAction, updatePostAction } from '../actions/post-actions';
 import { useAuth } from '@platform/auth';
-import { useToast, useQueryClient, TimeAgo } from '@platform/ui';
+import { useToast, useQueryClient, TimeAgo, cn } from '@platform/ui';
 import { Button } from '@platform/ui/components/button';
 import { CommentSection } from './CommentSection';
 import { EditPostDialog } from './EditPostDialog';
