@@ -29,7 +29,7 @@ import { EditPostDialog } from './EditPostDialog';
 import { BookmarkButton } from './BookmarkButton';
 import { ShareButton } from './ShareButton';
 import { PostMetadataDisplay } from './PostMetadataDisplay';
-import { getPostTypeConfig } from '../lib/post-types';
+import { getPostTypeConfig, getResponseConfig } from '../lib/post-types';
 import type { PostType } from '@platform/db';
 
 export interface PostCardPost {
