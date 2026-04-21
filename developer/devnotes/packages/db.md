@@ -25,7 +25,8 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 
 | File | Purpose | Size |
 |---|---|---|
-| `schema.ts` | All 51 table definitions, enums, relations | ~1011 lines |
+| `schema.ts` | All 51 table definitions, enums, relations | ~1025 lines |
+| `public-id.ts` | `generatePublicId()` + `parsePublicId()` — 8-char base62 URL token helpers | Small |
 | `db.ts` | Drizzle client initialization (`DATABASE_URL`) | Small |
 | `storage.ts` | Supabase file storage helpers | Small |
 | `seed.ts` | Seed data for apps, profile types, permissions | ~14KB |
@@ -49,14 +50,14 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 | `apps` | id, slug, name, domain, createdAt | Registry of all platform apps |
 | `profileTypes` | id, slug, label | Extensible profile type definitions |
 | `globalProfiles` | id (= auth.users.id), fullName, email, phone, avatarUrl, dateOfBirth, location, isAdmin | One per user, shared across all apps |
-| `userProfiles` | id, userId, appId, profileTypeId, title, bio, organization, metadata, isPrimary | Many per user, scoped to app + type |
+| `userProfiles` | id, userId, appId, profileTypeId, title, bio, organization, metadata, **publicId**, isPrimary | Many per user, scoped to app + type. `publicId` = 8-char base62 stable URL token |
 | `userAppMemberships` | id, userId, appId, role, joinedAt | Tracks which apps a user has joined |
 
 ### Community
 
 | Table | Columns | Notes |
 |---|---|---|
-| `posts` | id, userId, appId, parentPostId, **relationshipType**, **circleId**, title, description, imageUrl, linkUrl, postType, visibility, metadata, profileTypeId, userProfileId, isCrossApp, slug, likesCount, sharesCount, commentsCount, responsesEnabled, responsesCount, isJourney | Supports 12 post types. `circleId` ties circle_update posts to their circle; `relationshipType` (solves/responds/forks/repost) links parent↔child posts |
+| `posts` | id, userId, appId, parentPostId, **relationshipType**, **circleId**, title, description, imageUrl, linkUrl, postType, visibility, metadata, profileTypeId, userProfileId, isCrossApp, slug, **publicId**, likesCount, sharesCount, commentsCount, responsesEnabled, responsesCount, isJourney | Supports 12 post types. `publicId` = 8-char base62 stable URL token. `circleId` ties circle_update posts to their circle; `relationshipType` (solves/responds/forks/repost) links parent↔child posts |
 | `comments` | id, postId, userId, commentText | Cascade delete on post |
 | `likes` | id, postId, userId | Cascade delete on post |
 | `shares` | id, postId, userId, appId | Cross-app sharing support |
@@ -76,7 +77,7 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 
 | Table | Columns | Notes |
 |---|---|---|
-| `circles` | id, appId, creatorId, title, description, category, status, location, state, city, targetMembers, imageUrl, metadata, **primaryCategoryId**, **primaryLocationId** | Collective action groups. `primaryCategoryId`/`primaryLocationId` are denormalised FKs to taxonomy tables (FK constraints managed in Supabase) |
+| `circles` | id, appId, creatorId, title, slug (UNIQUE), description, category, status, location, state, city, targetMembers, imageUrl, metadata, **primaryCategoryId**, **primaryLocationId**, **publicId**, **startDate**, **endDate**, **parentCircleId**, **visibility** | Collective action groups. `publicId` = 8-char base62 stable URL token. `startDate`/`endDate` define cycle bounds. `parentCircleId` links renewed cycle to predecessor. `visibility`: public/private. `primaryCategoryId`/`primaryLocationId` nullable (null = virtual/global circle). FK constraints managed in Supabase |
 | `circleMemberships` | id, circleId, userId, role | Member roles within circles |
 | `circleMilestones` | id, circleId, title, description, targetDate, status, sortOrder | Milestone tracking |
 | `circleFunds` | id, circleId, targetAmount, raisedAmount, currency, isActive | Fundraising targets |
@@ -148,8 +149,8 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 | `POST_TYPES` | knowledge, story, idea, event, job, internship, fellowship, investment, solution, learning, problem, circle_update |
 | `visibilityEnum` | public, private, draft, unlisted |
 | `circleCategoryEnum` | environment, education, health, sanitation, womens_empowerment, rural_development |
-| `circleStatusEnum` | 4 statuses (draft, active, completed, archived) |
-| `circleMemberRoleEnum` | creator, admin, member |
+| `circleStatusEnum` | 5 statuses (draft, active, completed, renewed, archived) |
+| `circleMemberRoleEnum` | creator, admin, coordinator, member |
 | `milestoneStatusEnum` | pending, in_progress, completed |
 | `profileTypeEnum` | entrepreneur, investor, student, professional, volunteer, organizer, donor, ngo |
 | **`responseStatusEnum`** | pending, confirmed, cancelled |
@@ -158,6 +159,17 @@ Shared database layer for the entire monorepo. Provides Drizzle ORM schema, Zod 
 | **`locationTypeEnum`** | country, state, district, subdistrict, gram_panchayat, village (rural) + municipal_corp, zone, ward, locality (urban) + city, town (legacy/generic) |
 | **`tagKindEnum`** | general, skill, cause, topic |
 | **`followTargetTypeEnum`** | user, circle, category, location |
+
+## Public ID Utilities
+
+Exported from `@platform/db` (client-safe):
+
+| Function | Signature | Purpose |
+|---|---|---|
+| `generatePublicId()` | `() => string` | Returns a random 8-char base62 token (`[0-9a-zA-Z]{8}`) for use as a stable URL identifier |
+| `parsePublicId(token)` | `(token: string) => string \| null` | Extracts the public ID from a `slug-pubid` URL token (e.g. `waste-warriors-a3f9k2q8` → `a3f9k2q8`). Returns `null` if the last segment isn't a valid 8-char base62 string. |
+
+Use `generatePublicId()` when inserting new circles, posts, or user profiles. Use `parsePublicId()` in route handlers to resolve entities from URL params.
 
 ## Zod Schemas
 

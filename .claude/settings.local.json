@@ -100,7 +100,10 @@
       "Bash(curl -s -o /dev/null -w \"privacy=%{http_code} \" http://localhost:3000/privacy)",
       "Bash(curl -s -o /dev/null -w \"terms=%{http_code}\\\\n\" http://localhost:3000/terms)",
       "Bash(curl -s http://localhost:3000/privacy)",
-      "Bash(curl -s http://localhost:3000/terms)"
+      "Bash(curl -s http://localhost:3000/terms)",
+      "Bash(./node_modules/.bin/tsc --noEmit --strict --target ES2020 --moduleResolution bundler --module ESNext packages/db/src/seed-data/districts.ts packages/db/src/seed-data/urban-zones.ts)",
+      "Bash(\"C:\\\\Users\\\\ajay\\\\OneDrive\\\\Desktop\\\\Happy-Coder\\\\10xwebsite\\\\apps\\\\sevapremi\\\\node_modules\\\\.bin\\\\tsc\" --noEmit --strict --target ES2020 --moduleResolution bundler --module ESNext \"C:\\\\Users\\\\ajay\\\\OneDrive\\\\Desktop\\\\Happy-Coder\\\\10xwebsite\\\\packages\\\\db\\\\src\\\\seed-data\\\\districts.ts\" \"C:\\\\Users\\\\ajay\\\\OneDrive\\\\Desktop\\\\Happy-Coder\\\\10xwebsite\\\\packages\\\\db\\\\src\\\\seed-data\\\\urban-zones.ts\")",
+      "Bash(dotenv -e apps/10xgrowth/.env.production -- drizzle-kit push --force)"
     ]
   },
   "hooks": {
