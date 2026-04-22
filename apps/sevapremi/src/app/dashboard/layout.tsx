@@ -6,6 +6,7 @@ import { useAuth, ProfileSwitcher, ProfileOnboarding, useUserProfiles } from "@p
 import { DashboardLayout } from "@platform/ui/components/dashboard";
 import { useDashboardMenu } from "@/hooks/use-dashboard-menu";
 import { Loader2 } from "lucide-react";
+import { NotificationBell } from "@platform/community";
 
 export default function SevaPremiDashboardLayout({
   children,
@@ -40,6 +41,7 @@ export default function SevaPremiDashboardLayout({
     <DashboardLayout
       menuItems={menuItems}
       profileSwitcher={<ProfileSwitcher />}
+      headerActions={<NotificationBell />}
     >
       <div className="flex-1 overflow-y-auto">
         {children}

@@ -11,6 +11,7 @@ import {
   Shield,
   Search,
   PlusCircle,
+  Bell,
 } from 'lucide-react';
 import { useGlobalProfile } from '@platform/auth';
 
@@ -32,6 +33,7 @@ export function useDashboardMenu() {
     },
     { name: 'My Activity', href: '/dashboard/activity', icon: Clock },
     { name: 'My Posts', href: '/dashboard/my-posts', icon: FileText },
+    { name: 'Profile', href: '/myprofile', icon: UserCircle },
     { name: 'Billing', href: '/dashboard/billing', icon: CreditCard },
     { name: 'Settings', href: '/dashboard/settings', icon: Settings },
   ];
