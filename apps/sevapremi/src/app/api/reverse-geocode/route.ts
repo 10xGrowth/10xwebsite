@@ -9,6 +9,7 @@ interface NominatimAddress {
   town?: string;
   village?: string;
   hamlet?: string;
+  residential?: string;
   county?: string;
   district?: string;
   state_district?: string;
@@ -144,7 +145,10 @@ export async function GET(req: NextRequest) {
       : null;
 
     // ── 3. City / town / village — auto-create if not seeded ──────────────────
-    const cityName = addr.city ?? addr.town ?? addr.village ?? addr.hamlet;
+    // Fallback chain: precise → neighbourhood → district-level name
+    // addr.state_district is typically the district name (e.g. "Nashik") — useful for rural areas
+    const cityName = addr.city ?? addr.town ?? addr.village ?? addr.hamlet
+      ?? addr.residential ?? addr.state_district;
     const addrLocType: 'city' | 'town' | 'village' =
       addr.city ? 'city' : addr.town ? 'town' : 'village';
     const cityRow =

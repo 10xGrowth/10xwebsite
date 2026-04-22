@@ -90,13 +90,13 @@ export function LocationPicker({
           );
           if (!res.ok) throw new Error('API error');
           const json = await res.json();
-
           if (json.resolved) {
             onSelect(json.resolved as LocationPickerOption);
             setGeoStatus('idle');
           } else if (json.reason === 'outside_india') {
             showGeoError('Location is outside India.');
           } else {
+
             showGeoError('Your location isn\'t in our database yet.');
           }
         } catch {
