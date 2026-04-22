@@ -19,14 +19,21 @@ import { SocialAuth } from "./SocialAuth";
 import { PROFILE_TYPE_OPTIONS, getBillingRules } from "./constants";
 import { getAuthRedirectURL } from "./utils";
 
-const signupSchema = z.object({
+const makeSignupSchema = (requireProfileType: boolean) => z.object({
     fullName: z.string().min(2, "Full name is required"),
     email: z.string().email("Please enter a valid email address"),
     password: z.string().min(8, "Password must be at least 8 characters"),
-    profileType: z.string().min(1, "Please select a profile type"),
+    profileType: requireProfileType
+        ? z.string().min(1, "Please select a profile type")
+        : z.string().optional(),
 });
 
-type SignupFormValues = z.infer<typeof signupSchema>;
+type SignupFormValues = {
+    fullName: string;
+    email: string;
+    password: string;
+    profileType?: string;
+};
 
 
 export default function Signup({ 
@@ -38,12 +45,14 @@ export default function Signup({
 }) {
     const router = useRouter();
     const { toast } = useToast();
-    const { slug: appSlug, name: appName, domain: appDomain } = useAppConfig();
+    const { slug: appSlug, name: appName, domain: appDomain, auth: authConfig } = useAppConfig();
+    const showProfileType = authConfig?.showProfileTypeAtSignup !== false;
+    const confirmRedirectPath = authConfig?.confirmRedirectPath ?? '/login';
     const [loading, setLoading] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
 
     const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm<SignupFormValues>({
-        resolver: zodResolver(signupSchema),
+        resolver: zodResolver(makeSignupSchema(showProfileType)),
     });
 
     const selectedType = watch("profileType");
@@ -58,7 +67,7 @@ export default function Signup({
                     data: {
                         full_name: data.fullName,
                     },
-                    emailRedirectTo: getAuthRedirectURL(appDomain, "/login"),
+                    emailRedirectTo: getAuthRedirectURL(appDomain, confirmRedirectPath),
                 }
             });
 
@@ -89,76 +98,54 @@ export default function Signup({
                         app_id: app.id,
                     });
 
-                    // Get profile type ID and create initial profile
-                    // Resolve slug to UUID with self-healing
-                    let profileTypeId = null;
-                    const { data: profileTypeData } = await supabase
-                        .from("profile_types")
-                        .select("id")
-                        .eq("slug", data.profileType)
-                        .single();
+                    // Skip profile + wallet creation when the app handles it post-signup via onboarding wizard
+                    if (showProfileType && data.profileType) {
+                        let profileTypeId = null;
+                        const { data: profileTypeData } = await supabase
+                            .from("profile_types")
+                            .select("id")
+                            .eq("slug", data.profileType)
+                            .single();
 
-                    if (profileTypeData) {
-                        profileTypeId = profileTypeData.id;
-                    } else {
-                        // Attempt to create the missing type on the fly
-                        const option = PROFILE_TYPE_OPTIONS.find(o => o.value === data.profileType);
-                        if (option) {
-                            const { data: newType, error: insertError } = await supabase
-                                .from("profile_types")
-                                .insert({ slug: option.slug, label: option.label })
-                                .select()
-                                .single();
-                            
-                            if (!insertError && newType) {
-                                profileTypeId = newType.id;
+                        if (profileTypeData) {
+                            profileTypeId = profileTypeData.id;
+                        } else {
+                            const option = PROFILE_TYPE_OPTIONS.find(o => o.value === data.profileType);
+                            if (option) {
+                                const { data: newType, error: insertError } = await supabase
+                                    .from("profile_types")
+                                    .insert({ slug: option.slug, label: option.label })
+                                    .select()
+                                    .single();
+                                if (!insertError && newType) profileTypeId = newType.id;
                             }
                         }
-                    }
 
-                    if (profileTypeId) {
-                        const typeLabel = PROFILE_TYPE_OPTIONS.find(o => o.value === data.profileType)?.label || data.profileType;
-                        
-                        // Create initial profile
-                        const { error: profileError } = await supabase.from("user_profiles").insert({
-                            user_id: userId,
-                            app_id: app.id,
-                            profile_type_id: profileTypeId,
-                            title: typeLabel,
-                            is_primary: true,
-                        });
+                        if (profileTypeId) {
+                            const typeLabel = PROFILE_TYPE_OPTIONS.find(o => o.value === data.profileType)?.label || data.profileType;
 
-                        if (!profileError) {
-                            // Get billing rules based on selected profile type
-                            const rules = getBillingRules(data.profileType);
-                            
-                            // Initialize Wallet with the type-specific initial bonus and deduct 1 for this profile
-                            const { data: wallet, error: walletError } = await supabase
-                                .from("wallets")
-                                .insert({
-                                    user_id: userId,
-                                    balance: rules.initialCredits - 1,
-                                    plan: "free",
-                                })
-                                .select()
-                                .single();
+                            const { error: profileError } = await supabase.from("user_profiles").insert({
+                                user_id: userId,
+                                app_id: app.id,
+                                profile_type_id: profileTypeId,
+                                title: typeLabel,
+                                is_primary: true,
+                            });
 
-                            if (!walletError && wallet) {
-                                // Log transactions: 1. Welcome Bonus (+rules.initialCredits) 2. Profile Creation (-1)
-                                await supabase.from("wallet_transactions").insert([
-                                    {
-                                        wallet_id: wallet.id,
-                                        amount: rules.initialCredits,
-                                        type: "bonus",
-                                        description: `Welcome credits (Free plan: ${data.profileType})`,
-                                    },
-                                    {
-                                        wallet_id: wallet.id,
-                                        amount: -1,
-                                        type: "consumption",
-                                        description: `Initial profile creation: ${typeLabel}`,
-                                    }
-                                ]);
+                            if (!profileError) {
+                                const rules = getBillingRules(data.profileType);
+                                const { data: wallet, error: walletError } = await supabase
+                                    .from("wallets")
+                                    .insert({ user_id: userId, balance: rules.initialCredits - 1, plan: "free" })
+                                    .select()
+                                    .single();
+
+                                if (!walletError && wallet) {
+                                    await supabase.from("wallet_transactions").insert([
+                                        { wallet_id: wallet.id, amount: rules.initialCredits, type: "bonus", description: `Welcome credits (Free plan: ${data.profileType})` },
+                                        { wallet_id: wallet.id, amount: -1, type: "consumption", description: `Initial profile creation: ${typeLabel}` },
+                                    ]);
+                                }
                             }
                         }
                     }
@@ -255,20 +242,22 @@ export default function Signup({
                     {errors.password && <p className="text-xs text-red-500">{errors.password.message}</p>}
                 </div>
 
-                <div className="space-y-2">
-                    <Label>I am a...</Label>
-                    <Select value={selectedType} onValueChange={(val) => setValue("profileType", val, { shouldValidate: true })}>
-                        <SelectTrigger className="border-input focus:border-primary">
-                            <SelectValue placeholder="Select your role" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {PROFILE_TYPE_OPTIONS.map(opt => (
-                                <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    {errors.profileType && <p className="text-xs text-red-500">{errors.profileType.message}</p>}
-                </div>
+                {showProfileType && (
+                    <div className="space-y-2">
+                        <Label>I am a...</Label>
+                        <Select value={selectedType} onValueChange={(val) => setValue("profileType", val, { shouldValidate: true })}>
+                            <SelectTrigger className="border-input focus:border-primary">
+                                <SelectValue placeholder="Select your role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {PROFILE_TYPE_OPTIONS.map(opt => (
+                                    <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {errors.profileType && <p className="text-xs text-red-500">{errors.profileType.message}</p>}
+                    </div>
+                )}
 
                 <Button
                     type="submit"

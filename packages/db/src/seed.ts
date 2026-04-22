@@ -69,6 +69,11 @@ async function seed() {
     { slug: "organizer", label: "Organizer" },
     { slug: "donor", label: "Donor" },
     { slug: "ngo", label: "NGO" },
+    { slug: "startup", label: "Startup Founder" },
+    { slug: "innovator", label: "Innovator" },
+    { slug: "ngo-founder", label: "NGO Founder" },
+    { slug: "ngo-staff", label: "NGO Staff" },
+    { slug: "change-leader", label: "ChangeLeader" },
   ];
 
   const typeMap: Record<string, string> = {};
@@ -121,7 +126,7 @@ async function seed() {
     for (const appSlug of p.apps) {
       const appId = appMap[appSlug];
       await db.insert(userAppMemberships).values({ userId: p.id, appId });
-      
+
       for (const typeSlug of p.types) {
         const ptId = typeMap[typeSlug];
         await db.insert(userProfiles).values({
@@ -203,7 +208,7 @@ async function seed() {
       visibility: "public",
       slug: `${template.title.toLowerCase().replace(/ /g, "-")}-${i}`,
     }).returning();
-    
+
     postIds.push(post.id);
   }
 
@@ -212,10 +217,10 @@ async function seed() {
   for (let i = 0; i < 200; i++) {
     const userId = userIds[Math.floor(Math.random() * userIds.length)];
     const postId = postIds[Math.floor(Math.random() * postIds.length)];
-    
+
     try {
       await db.insert(likes).values({ userId, postId });
-    } catch {} // Ignore duplicate likes
+    } catch { } // Ignore duplicate likes
   }
 
   for (let i = 0; i < 80; i++) {
@@ -231,11 +236,11 @@ async function seed() {
       "Looking forward to the update!",
       "Does this require any prior experience?",
     ];
-    
-    await db.insert(comments).values({ 
-      userId, 
-      postId, 
-      commentText: comments_list[i % comments_list.length] 
+
+    await db.insert(comments).values({
+      userId,
+      postId,
+      commentText: comments_list[i % comments_list.length]
     });
   }
 
@@ -249,7 +254,7 @@ async function seed() {
     const responderUsers = userIds.sort(() => 0.5 - Math.random()).slice(0, 3);
     for (const responderId of responderUsers) {
       if (responderId === post.userId) continue;
-      
+
       const user = personas.find(p => p.id === responderId);
       await db.insert(postResponses).values({
         postId: post.id,
@@ -378,7 +383,7 @@ async function seed() {
     for (const u of upvoters) {
       try {
         await db.insert(interviewAmaUpvotes).values({ questionId: row.id, userId: u });
-      } catch {}
+      } catch { }
     }
   }
 
@@ -396,14 +401,16 @@ async function seed() {
       slug: "environment", label: "Environment", labelHi: "पर्यावरण",
       icon: "Leaf", color: "#16a34a", sortOrder: 0,
       children: [
-        { slug: "waste-management", label: "Waste Management", labelHi: "अपशिष्ट प्रबंधन", sortOrder: 0, children: [
-          { slug: "waste-segregation", label: "Waste Segregation", labelHi: "कचरा पृथक्करण", sortOrder: 0 },
-          { slug: "plastic-waste", label: "Plastic Waste", labelHi: "प्लास्टिक कचरा", sortOrder: 1 },
-          { slug: "organic-waste", label: "Organic Waste", labelHi: "जैविक कचरा", sortOrder: 2 },
-          { slug: "waste-collection", label: "Waste Collection Systems", labelHi: "कचरा संग्रह", sortOrder: 3 },
-          { slug: "waste-awareness", label: "Awareness & Behaviour Change", labelHi: "जागरूकता", sortOrder: 4 },
-          { slug: "bulk-waste", label: "Bulk Waste (Markets & Events)", labelHi: "थोक कचरा", sortOrder: 5 },
-        ]},
+        {
+          slug: "waste-management", label: "Waste Management", labelHi: "अपशिष्ट प्रबंधन", sortOrder: 0, children: [
+            { slug: "waste-segregation", label: "Waste Segregation", labelHi: "कचरा पृथक्करण", sortOrder: 0 },
+            { slug: "plastic-waste", label: "Plastic Waste", labelHi: "प्लास्टिक कचरा", sortOrder: 1 },
+            { slug: "organic-waste", label: "Organic Waste", labelHi: "जैविक कचरा", sortOrder: 2 },
+            { slug: "waste-collection", label: "Waste Collection Systems", labelHi: "कचरा संग्रह", sortOrder: 3 },
+            { slug: "waste-awareness", label: "Awareness & Behaviour Change", labelHi: "जागरूकता", sortOrder: 4 },
+            { slug: "bulk-waste", label: "Bulk Waste (Markets & Events)", labelHi: "थोक कचरा", sortOrder: 5 },
+          ]
+        },
         { slug: "water-conservation", label: "Water Conservation", labelHi: "जल संरक्षण", sortOrder: 1 },
         { slug: "air-quality", label: "Air Quality", labelHi: "वायु गुणवत्ता", sortOrder: 2 },
         { slug: "climate-action", label: "Climate Action", labelHi: "जलवायु कार्रवाई", sortOrder: 3 },
@@ -416,11 +423,13 @@ async function seed() {
       icon: "BookOpen", color: "#2563eb", sortOrder: 1,
       children: [
         { slug: "early-childhood", label: "Early Childhood", labelHi: "प्रारंभिक बचपन", sortOrder: 0 },
-        { slug: "digital-literacy", label: "Digital Literacy", labelHi: "डिजिटल साक्षरता", sortOrder: 1, children: [
-          { slug: "youth-digital-skills", label: "Youth Digital Skills", sortOrder: 0 },
-          { slug: "elderly-digital-access", label: "Digital Access for Elderly", sortOrder: 1 },
-          { slug: "rural-connectivity", label: "Rural Internet Connectivity", sortOrder: 2 },
-        ]},
+        {
+          slug: "digital-literacy", label: "Digital Literacy", labelHi: "डिजिटल साक्षरता", sortOrder: 1, children: [
+            { slug: "youth-digital-skills", label: "Youth Digital Skills", sortOrder: 0 },
+            { slug: "elderly-digital-access", label: "Digital Access for Elderly", sortOrder: 1 },
+            { slug: "rural-connectivity", label: "Rural Internet Connectivity", sortOrder: 2 },
+          ]
+        },
         { slug: "vocational-training", label: "Vocational Training", labelHi: "व्यावसायिक प्रशिक्षण", sortOrder: 2 },
         { slug: "adult-literacy", label: "Adult Literacy", labelHi: "वयस्क साक्षरता", sortOrder: 3 },
         { slug: "school-infrastructure", label: "School Infrastructure", labelHi: "स्कूल अवसंरचना", sortOrder: 4 },
@@ -431,11 +440,13 @@ async function seed() {
       slug: "health", label: "Health", labelHi: "स्वास्थ्य",
       icon: "Heart", color: "#dc2626", sortOrder: 2,
       children: [
-        { slug: "mental-health", label: "Mental Health", labelHi: "मानसिक स्वास्थ्य", sortOrder: 0, children: [
-          { slug: "youth-mental-health", label: "Youth Mental Health", sortOrder: 0 },
-          { slug: "community-wellbeing", label: "Community Wellbeing", sortOrder: 1 },
-          { slug: "de-addiction", label: "De-addiction & Rehabilitation", sortOrder: 2 },
-        ]},
+        {
+          slug: "mental-health", label: "Mental Health", labelHi: "मानसिक स्वास्थ्य", sortOrder: 0, children: [
+            { slug: "youth-mental-health", label: "Youth Mental Health", sortOrder: 0 },
+            { slug: "community-wellbeing", label: "Community Wellbeing", sortOrder: 1 },
+            { slug: "de-addiction", label: "De-addiction & Rehabilitation", sortOrder: 2 },
+          ]
+        },
         { slug: "nutrition", label: "Nutrition", labelHi: "पोषण", sortOrder: 1 },
         { slug: "maternal-health", label: "Maternal Health", labelHi: "मातृ स्वास्थ्य", sortOrder: 2 },
         { slug: "disability", label: "Disability", labelHi: "दिव्यांगजन", sortOrder: 3 },
@@ -532,14 +543,14 @@ async function seed() {
   }
 
   // Tier + featured lookup (drives navbar grouping)
-  const METRO_CITIES    = new Set(['Mumbai','Delhi','Bengaluru','Hyderabad','Chennai','Kolkata','Ahmedabad','Pune']);
-  const FEATURED_CITIES = new Set(['Jaipur','Surat','Lucknow','Kanpur','Nagpur','Indore','Bhopal','Visakhapatnam','Patna','Vadodara','Ludhiana','Agra','Nashik','Faridabad','Meerut','Rajkot']);
-  const FEATURED_TOWNS  = new Set(['Varanasi','Amritsar','Jodhpur','Raipur','Kochi','Coimbatore','Mysuru','Guwahati','Dehradun','Chandigarh City','Ranchi','Srinagar','Thiruvananthapuram','Bhubaneswar','Leh']);
+  const METRO_CITIES = new Set(['Mumbai', 'Delhi', 'Bengaluru', 'Hyderabad', 'Chennai', 'Kolkata', 'Ahmedabad', 'Pune']);
+  const FEATURED_CITIES = new Set(['Jaipur', 'Surat', 'Lucknow', 'Kanpur', 'Nagpur', 'Indore', 'Bhopal', 'Visakhapatnam', 'Patna', 'Vadodara', 'Ludhiana', 'Agra', 'Nashik', 'Faridabad', 'Meerut', 'Rajkot']);
+  const FEATURED_TOWNS = new Set(['Varanasi', 'Amritsar', 'Jodhpur', 'Raipur', 'Kochi', 'Coimbatore', 'Mysuru', 'Guwahati', 'Dehradun', 'Chandigarh City', 'Ranchi', 'Srinagar', 'Thiruvananthapuram', 'Bhubaneswar', 'Leh']);
 
   function cityTier(name: string): string | null {
-    if (METRO_CITIES.has(name))    return 'metro';
+    if (METRO_CITIES.has(name)) return 'metro';
     if (FEATURED_CITIES.has(name)) return 'city';
-    if (FEATURED_TOWNS.has(name))  return 'town';
+    if (FEATURED_TOWNS.has(name)) return 'town';
     return null;
   }
 
@@ -551,118 +562,174 @@ async function seed() {
   type StateSeed = { name: string; nameHi: string; code: string; cities: { name: string; nameHi: string; slugOverride?: string }[] };
 
   const states: StateSeed[] = [
-    { name: "Maharashtra", nameHi: "महाराष्ट्र", code: "IN-MH", cities: [
-      { name: "Mumbai", nameHi: "मुंबई" }, { name: "Pune", nameHi: "पुणे" },
-      { name: "Nagpur", nameHi: "नागपुर" }, { name: "Nashik", nameHi: "नासिक" },
-      { name: "Aurangabad", nameHi: "औरंगाबाद" }, { name: "Kolhapur", nameHi: "कोल्हापुर" },
-    ]},
-    { name: "Karnataka", nameHi: "कर्नाटक", code: "IN-KA", cities: [
-      { name: "Bengaluru", nameHi: "बेंगलुरु" }, { name: "Mysuru", nameHi: "मैसूरु" },
-      { name: "Hubballi", nameHi: "हुब्बल्ली" }, { name: "Mangaluru", nameHi: "मंगलुरु" },
-      { name: "Belagavi", nameHi: "बेलगावि" },
-    ]},
-    { name: "Tamil Nadu", nameHi: "तमिलनाडु", code: "IN-TN", cities: [
-      { name: "Chennai", nameHi: "चेन्नई" }, { name: "Coimbatore", nameHi: "कोयम्बटूर" },
-      { name: "Madurai", nameHi: "मदुरई" }, { name: "Tiruchirappalli", nameHi: "तिरुचिरापल्ली" },
-      { name: "Salem", nameHi: "सेलम" },
-    ]},
-    { name: "Telangana", nameHi: "तेलंगाना", code: "IN-TS", cities: [
-      { name: "Hyderabad", nameHi: "हैदराबाद" }, { name: "Warangal", nameHi: "वारंगल" },
-      { name: "Karimnagar", nameHi: "करीमनगर" }, { name: "Nizamabad", nameHi: "निजामाबाद" },
-    ]},
-    { name: "Gujarat", nameHi: "गुजरात", code: "IN-GJ", cities: [
-      { name: "Ahmedabad", nameHi: "अहमदाबाद" }, { name: "Surat", nameHi: "सूरत" },
-      { name: "Vadodara", nameHi: "वडोदरा" }, { name: "Rajkot", nameHi: "राजकोट" },
-      { name: "Bhavnagar", nameHi: "भावनगर" },
-    ]},
-    { name: "Rajasthan", nameHi: "राजस्थान", code: "IN-RJ", cities: [
-      { name: "Jaipur", nameHi: "जयपुर" }, { name: "Jodhpur", nameHi: "जोधपुर" },
-      { name: "Udaipur", nameHi: "उदयपुर" }, { name: "Ajmer", nameHi: "अजमेर" },
-      { name: "Kota", nameHi: "कोटा" },
-    ]},
-    { name: "Uttar Pradesh", nameHi: "उत्तर प्रदेश", code: "IN-UP", cities: [
-      { name: "Lucknow", nameHi: "लखनऊ" }, { name: "Kanpur", nameHi: "कानपुर" },
-      { name: "Varanasi", nameHi: "वाराणसी" }, { name: "Agra", nameHi: "आगरा" },
-      { name: "Prayagraj", nameHi: "प्रयागराज" }, { name: "Meerut", nameHi: "मेरठ" },
-    ]},
-    { name: "Madhya Pradesh", nameHi: "मध्य प्रदेश", code: "IN-MP", cities: [
-      { name: "Bhopal", nameHi: "भोपाल" }, { name: "Indore", nameHi: "इंदौर" },
-      { name: "Gwalior", nameHi: "ग्वालियर" }, { name: "Jabalpur", nameHi: "जबलपुर" },
-    ]},
-    { name: "West Bengal", nameHi: "पश्चिम बंगाल", code: "IN-WB", cities: [
-      { name: "Kolkata", nameHi: "कोलकाता" }, { name: "Howrah", nameHi: "हावड़ा" },
-      { name: "Durgapur", nameHi: "दुर्गापुर" }, { name: "Siliguri", nameHi: "सिलीगुड़ी" },
-    ]},
-    { name: "Kerala", nameHi: "केरल", code: "IN-KL", cities: [
-      { name: "Thiruvananthapuram", nameHi: "तिरुवनंतपुरम" }, { name: "Kochi", nameHi: "कोच्चि" },
-      { name: "Kozhikode", nameHi: "कोझिकोड" }, { name: "Thrissur", nameHi: "त्रिशूर" },
-    ]},
-    { name: "Andhra Pradesh", nameHi: "आंध्र प्रदेश", code: "IN-AP", cities: [
-      { name: "Visakhapatnam", nameHi: "विशाखापट्टनम" }, { name: "Vijayawada", nameHi: "विजयवाड़ा" },
-      { name: "Guntur", nameHi: "गुंटूर" }, { name: "Tirupati", nameHi: "तिरुपति" },
-    ]},
-    { name: "Punjab", nameHi: "पंजाब", code: "IN-PB", cities: [
-      { name: "Ludhiana", nameHi: "लुधियाना" }, { name: "Amritsar", nameHi: "अमृतसर" },
-      { name: "Jalandhar", nameHi: "जालंधर" }, { name: "Patiala", nameHi: "पटियाला" },
-    ]},
-    { name: "Haryana", nameHi: "हरियाणा", code: "IN-HR", cities: [
-      { name: "Gurugram", nameHi: "गुरुग्राम" }, { name: "Faridabad", nameHi: "फरीदाबाद" },
-      { name: "Panipat", nameHi: "पानीपत" }, { name: "Ambala", nameHi: "अंबाला" },
-    ]},
-    { name: "Bihar", nameHi: "बिहार", code: "IN-BR", cities: [
-      { name: "Patna", nameHi: "पटना" }, { name: "Gaya", nameHi: "गया" },
-      { name: "Bhagalpur", nameHi: "भागलपुर" }, { name: "Muzaffarpur", nameHi: "मुजफ्फरपुर" },
-    ]},
-    { name: "Odisha", nameHi: "ओडिशा", code: "IN-OR", cities: [
-      { name: "Bhubaneswar", nameHi: "भुवनेश्वर" }, { name: "Cuttack", nameHi: "कटक" },
-      { name: "Rourkela", nameHi: "राउरकेला" },
-    ]},
-    { name: "Jharkhand", nameHi: "झारखंड", code: "IN-JH", cities: [
-      { name: "Ranchi", nameHi: "रांची" }, { name: "Jamshedpur", nameHi: "जमशेदपुर" },
-      { name: "Dhanbad", nameHi: "धनबाद" },
-    ]},
-    { name: "Chhattisgarh", nameHi: "छत्तीसगढ़", code: "IN-CT", cities: [
-      { name: "Raipur", nameHi: "रायपुर" }, { name: "Bhilai", nameHi: "भिलाई" },
-      { name: "Bilaspur", nameHi: "बिलासपुर" },
-    ]},
-    { name: "Assam", nameHi: "असम", code: "IN-AS", cities: [
-      { name: "Guwahati", nameHi: "गुवाहाटी" }, { name: "Silchar", nameHi: "सिलचर" },
-      { name: "Dibrugarh", nameHi: "डिब्रूगढ़" },
-    ]},
-    { name: "Himachal Pradesh", nameHi: "हिमाचल प्रदेश", code: "IN-HP", cities: [
-      { name: "Shimla", nameHi: "शिमला" }, { name: "Dharamshala", nameHi: "धर्मशाला" },
-      { name: "Mandi", nameHi: "मंडी" },
-    ]},
-    { name: "Uttarakhand", nameHi: "उत्तराखंड", code: "IN-UT", cities: [
-      { name: "Dehradun", nameHi: "देहरादून" }, { name: "Haridwar", nameHi: "हरिद्वार" },
-      { name: "Roorkee", nameHi: "रुड़की" },
-    ]},
-    { name: "Goa", nameHi: "गोवा", code: "IN-GA", cities: [
-      { name: "Panaji", nameHi: "पणजी" }, { name: "Margao", nameHi: "मडगाव" },
-    ]},
-    { name: "Manipur", nameHi: "मणिपुर", code: "IN-MN", cities: [
-      { name: "Imphal", nameHi: "इंफाल" },
-    ]},
-    { name: "Meghalaya", nameHi: "मेघालय", code: "IN-ML", cities: [
-      { name: "Shillong", nameHi: "शिलांग" },
-    ]},
-    { name: "Tripura", nameHi: "त्रिपुरा", code: "IN-TR", cities: [
-      { name: "Agartala", nameHi: "अगरतला" },
-    ]},
+    {
+      name: "Maharashtra", nameHi: "महाराष्ट्र", code: "IN-MH", cities: [
+        { name: "Mumbai", nameHi: "मुंबई" }, { name: "Pune", nameHi: "पुणे" },
+        { name: "Nagpur", nameHi: "नागपुर" }, { name: "Nashik", nameHi: "नासिक" },
+        { name: "Aurangabad", nameHi: "औरंगाबाद" }, { name: "Kolhapur", nameHi: "कोल्हापुर" },
+      ]
+    },
+    {
+      name: "Karnataka", nameHi: "कर्नाटक", code: "IN-KA", cities: [
+        { name: "Bengaluru", nameHi: "बेंगलुरु" }, { name: "Mysuru", nameHi: "मैसूरु" },
+        { name: "Hubballi", nameHi: "हुब्बल्ली" }, { name: "Mangaluru", nameHi: "मंगलुरु" },
+        { name: "Belagavi", nameHi: "बेलगावि" },
+      ]
+    },
+    {
+      name: "Tamil Nadu", nameHi: "तमिलनाडु", code: "IN-TN", cities: [
+        { name: "Chennai", nameHi: "चेन्नई" }, { name: "Coimbatore", nameHi: "कोयम्बटूर" },
+        { name: "Madurai", nameHi: "मदुरई" }, { name: "Tiruchirappalli", nameHi: "तिरुचिरापल्ली" },
+        { name: "Salem", nameHi: "सेलम" },
+      ]
+    },
+    {
+      name: "Telangana", nameHi: "तेलंगाना", code: "IN-TS", cities: [
+        { name: "Hyderabad", nameHi: "हैदराबाद" }, { name: "Warangal", nameHi: "वारंगल" },
+        { name: "Karimnagar", nameHi: "करीमनगर" }, { name: "Nizamabad", nameHi: "निजामाबाद" },
+      ]
+    },
+    {
+      name: "Gujarat", nameHi: "गुजरात", code: "IN-GJ", cities: [
+        { name: "Ahmedabad", nameHi: "अहमदाबाद" }, { name: "Surat", nameHi: "सूरत" },
+        { name: "Vadodara", nameHi: "वडोदरा" }, { name: "Rajkot", nameHi: "राजकोट" },
+        { name: "Bhavnagar", nameHi: "भावनगर" },
+      ]
+    },
+    {
+      name: "Rajasthan", nameHi: "राजस्थान", code: "IN-RJ", cities: [
+        { name: "Jaipur", nameHi: "जयपुर" }, { name: "Jodhpur", nameHi: "जोधपुर" },
+        { name: "Udaipur", nameHi: "उदयपुर" }, { name: "Ajmer", nameHi: "अजमेर" },
+        { name: "Kota", nameHi: "कोटा" },
+      ]
+    },
+    {
+      name: "Uttar Pradesh", nameHi: "उत्तर प्रदेश", code: "IN-UP", cities: [
+        { name: "Lucknow", nameHi: "लखनऊ" }, { name: "Kanpur", nameHi: "कानपुर" },
+        { name: "Varanasi", nameHi: "वाराणसी" }, { name: "Agra", nameHi: "आगरा" },
+        { name: "Prayagraj", nameHi: "प्रयागराज" }, { name: "Meerut", nameHi: "मेरठ" },
+      ]
+    },
+    {
+      name: "Madhya Pradesh", nameHi: "मध्य प्रदेश", code: "IN-MP", cities: [
+        { name: "Bhopal", nameHi: "भोपाल" }, { name: "Indore", nameHi: "इंदौर" },
+        { name: "Gwalior", nameHi: "ग्वालियर" }, { name: "Jabalpur", nameHi: "जबलपुर" },
+      ]
+    },
+    {
+      name: "West Bengal", nameHi: "पश्चिम बंगाल", code: "IN-WB", cities: [
+        { name: "Kolkata", nameHi: "कोलकाता" }, { name: "Howrah", nameHi: "हावड़ा" },
+        { name: "Durgapur", nameHi: "दुर्गापुर" }, { name: "Siliguri", nameHi: "सिलीगुड़ी" },
+      ]
+    },
+    {
+      name: "Kerala", nameHi: "केरल", code: "IN-KL", cities: [
+        { name: "Thiruvananthapuram", nameHi: "तिरुवनंतपुरम" }, { name: "Kochi", nameHi: "कोच्चि" },
+        { name: "Kozhikode", nameHi: "कोझिकोड" }, { name: "Thrissur", nameHi: "त्रिशूर" },
+      ]
+    },
+    {
+      name: "Andhra Pradesh", nameHi: "आंध्र प्रदेश", code: "IN-AP", cities: [
+        { name: "Visakhapatnam", nameHi: "विशाखापट्टनम" }, { name: "Vijayawada", nameHi: "विजयवाड़ा" },
+        { name: "Guntur", nameHi: "गुंटूर" }, { name: "Tirupati", nameHi: "तिरुपति" },
+      ]
+    },
+    {
+      name: "Punjab", nameHi: "पंजाब", code: "IN-PB", cities: [
+        { name: "Ludhiana", nameHi: "लुधियाना" }, { name: "Amritsar", nameHi: "अमृतसर" },
+        { name: "Jalandhar", nameHi: "जालंधर" }, { name: "Patiala", nameHi: "पटियाला" },
+      ]
+    },
+    {
+      name: "Haryana", nameHi: "हरियाणा", code: "IN-HR", cities: [
+        { name: "Gurugram", nameHi: "गुरुग्राम" }, { name: "Faridabad", nameHi: "फरीदाबाद" },
+        { name: "Panipat", nameHi: "पानीपत" }, { name: "Ambala", nameHi: "अंबाला" },
+      ]
+    },
+    {
+      name: "Bihar", nameHi: "बिहार", code: "IN-BR", cities: [
+        { name: "Patna", nameHi: "पटना" }, { name: "Gaya", nameHi: "गया" },
+        { name: "Bhagalpur", nameHi: "भागलपुर" }, { name: "Muzaffarpur", nameHi: "मुजफ्फरपुर" },
+      ]
+    },
+    {
+      name: "Odisha", nameHi: "ओडिशा", code: "IN-OR", cities: [
+        { name: "Bhubaneswar", nameHi: "भुवनेश्वर" }, { name: "Cuttack", nameHi: "कटक" },
+        { name: "Rourkela", nameHi: "राउरकेला" },
+      ]
+    },
+    {
+      name: "Jharkhand", nameHi: "झारखंड", code: "IN-JH", cities: [
+        { name: "Ranchi", nameHi: "रांची" }, { name: "Jamshedpur", nameHi: "जमशेदपुर" },
+        { name: "Dhanbad", nameHi: "धनबाद" },
+      ]
+    },
+    {
+      name: "Chhattisgarh", nameHi: "छत्तीसगढ़", code: "IN-CT", cities: [
+        { name: "Raipur", nameHi: "रायपुर" }, { name: "Bhilai", nameHi: "भिलाई" },
+        { name: "Bilaspur", nameHi: "बिलासपुर" },
+      ]
+    },
+    {
+      name: "Assam", nameHi: "असम", code: "IN-AS", cities: [
+        { name: "Guwahati", nameHi: "गुवाहाटी" }, { name: "Silchar", nameHi: "सिलचर" },
+        { name: "Dibrugarh", nameHi: "डिब्रूगढ़" },
+      ]
+    },
+    {
+      name: "Himachal Pradesh", nameHi: "हिमाचल प्रदेश", code: "IN-HP", cities: [
+        { name: "Shimla", nameHi: "शिमला" }, { name: "Dharamshala", nameHi: "धर्मशाला" },
+        { name: "Mandi", nameHi: "मंडी" },
+      ]
+    },
+    {
+      name: "Uttarakhand", nameHi: "उत्तराखंड", code: "IN-UT", cities: [
+        { name: "Dehradun", nameHi: "देहरादून" }, { name: "Haridwar", nameHi: "हरिद्वार" },
+        { name: "Roorkee", nameHi: "रुड़की" },
+      ]
+    },
+    {
+      name: "Goa", nameHi: "गोवा", code: "IN-GA", cities: [
+        { name: "Panaji", nameHi: "पणजी" }, { name: "Margao", nameHi: "मडगाव" },
+      ]
+    },
+    {
+      name: "Manipur", nameHi: "मणिपुर", code: "IN-MN", cities: [
+        { name: "Imphal", nameHi: "इंफाल" },
+      ]
+    },
+    {
+      name: "Meghalaya", nameHi: "मेघालय", code: "IN-ML", cities: [
+        { name: "Shillong", nameHi: "शिलांग" },
+      ]
+    },
+    {
+      name: "Tripura", nameHi: "त्रिपुरा", code: "IN-TR", cities: [
+        { name: "Agartala", nameHi: "अगरतला" },
+      ]
+    },
     // Union Territories
-    { name: "Delhi", nameHi: "दिल्ली", code: "IN-DL", cities: [
-      { name: "Delhi", nameHi: "दिल्ली", slugOverride: "delhi" }, { name: "Dwarka", nameHi: "द्वारका" },
-      { name: "Rohini", nameHi: "रोहिणी" }, { name: "Noida (NCR)", nameHi: "नोएडा" },
-    ]},
-    { name: "Chandigarh", nameHi: "चंडीगढ़", code: "IN-CH", cities: [
-      { name: "Chandigarh City", nameHi: "चंडीगढ़ शहर" },
-    ]},
-    { name: "Jammu & Kashmir", nameHi: "जम्मू और कश्मीर", code: "IN-JK", cities: [
-      { name: "Srinagar", nameHi: "श्रीनगर" }, { name: "Jammu", nameHi: "जम्मू" },
-    ]},
-    { name: "Ladakh", nameHi: "लद्दाख", code: "IN-LA", cities: [
-      { name: "Leh", nameHi: "लेह" },
-    ]},
+    {
+      name: "Delhi", nameHi: "दिल्ली", code: "IN-DL", cities: [
+        { name: "Delhi", nameHi: "दिल्ली", slugOverride: "delhi" }, { name: "Dwarka", nameHi: "द्वारका" },
+        { name: "Rohini", nameHi: "रोहिणी" }, { name: "Noida (NCR)", nameHi: "नोएडा" },
+      ]
+    },
+    {
+      name: "Chandigarh", nameHi: "चंडीगढ़", code: "IN-CH", cities: [
+        { name: "Chandigarh City", nameHi: "चंडीगढ़ शहर" },
+      ]
+    },
+    {
+      name: "Jammu & Kashmir", nameHi: "जम्मू और कश्मीर", code: "IN-JK", cities: [
+        { name: "Srinagar", nameHi: "श्रीनगर" }, { name: "Jammu", nameHi: "जम्मू" },
+      ]
+    },
+    {
+      name: "Ladakh", nameHi: "लद्दाख", code: "IN-LA", cities: [
+        { name: "Leh", nameHi: "लेह" },
+      ]
+    },
   ];
 
   const locationIdMap: Record<string, string> = { "IN": india.id };
@@ -675,9 +742,9 @@ async function seed() {
     locationIdMap[state.code] = stateRow.id;
 
     for (const city of state.cities) {
-      const tier     = cityTier(city.name);
+      const tier = cityTier(city.name);
       const featured = tier !== null;
-      const slug     = city.slugOverride ?? toSlug(city.name);
+      const slug = city.slugOverride ?? toSlug(city.name);
       const [cityRow] = await db.insert(locations).values({
         parentId: stateRow.id, type: "city",
         name: city.name, nameHi: city.nameHi,
@@ -690,17 +757,17 @@ async function seed() {
 
   // ── Featured villages (not in city list above) ────────────────────────────
   const featuredVillages: { name: string; nameHi: string; stateCode: string }[] = [
-    { name: "Dholavira",     nameHi: "धोलावीरा",       stateCode: "IN-GJ" },
-    { name: "Chitrakoot",    nameHi: "चित्रकूट",        stateCode: "IN-UP" },
-    { name: "Majuli",        nameHi: "माजुली",          stateCode: "IN-AS" },
-    { name: "Koraput",       nameHi: "कोरापुट",         stateCode: "IN-OR" },
-    { name: "Sunderbans",    nameHi: "सुंदरबन",         stateCode: "IN-WB" },
-    { name: "Anandpur Sahib",nameHi: "आनंदपुर साहिब",  stateCode: "IN-PB" },
-    { name: "Spiti Valley",  nameHi: "स्पीति घाटी",     stateCode: "IN-HP" },
-    { name: "Hampi",         nameHi: "हम्पी",           stateCode: "IN-KA" },
-    { name: "Alibag",        nameHi: "अलीबाग",          stateCode: "IN-MH" },
-    { name: "Malegaon",      nameHi: "मालेगांव",        stateCode: "IN-MH" },
-    { name: "Binsar",        nameHi: "बिंसर",           stateCode: "IN-UT" },
+    { name: "Dholavira", nameHi: "धोलावीरा", stateCode: "IN-GJ" },
+    { name: "Chitrakoot", nameHi: "चित्रकूट", stateCode: "IN-UP" },
+    { name: "Majuli", nameHi: "माजुली", stateCode: "IN-AS" },
+    { name: "Koraput", nameHi: "कोरापुट", stateCode: "IN-OR" },
+    { name: "Sunderbans", nameHi: "सुंदरबन", stateCode: "IN-WB" },
+    { name: "Anandpur Sahib", nameHi: "आनंदपुर साहिब", stateCode: "IN-PB" },
+    { name: "Spiti Valley", nameHi: "स्पीति घाटी", stateCode: "IN-HP" },
+    { name: "Hampi", nameHi: "हम्पी", stateCode: "IN-KA" },
+    { name: "Alibag", nameHi: "अलीबाग", stateCode: "IN-MH" },
+    { name: "Malegaon", nameHi: "मालेगांव", stateCode: "IN-MH" },
+    { name: "Binsar", nameHi: "बिंसर", stateCode: "IN-UT" },
   ];
   for (const v of featuredVillages) {
     const parentId = locationIdMap[v.stateCode];
@@ -765,20 +832,20 @@ async function seed() {
   // ── 9. Mumbai sample data — problems, circles, solutions ─────────────────
   console.log("🏙️ Seeding Mumbai sample data...");
 
-  const mumbaiId  = locationIdMap["IN-MH:Mumbai"];
+  const mumbaiId = locationIdMap["IN-MH:Mumbai"];
   const sevaAppId = appMap["sevapremi"];
 
   // Sevapremi users available as circle creators / problem reporters
   const u = {
-    tanvi:   "00000000-0000-0000-0000-000000000014", // Tanvi Shah, Mumbai, volunteer
-    sanya:   "00000000-0000-0000-0000-000000000006", // Sanya Kapoor, Hyderabad, organizer+volunteer
-    sameer:  "00000000-0000-0000-0000-000000000019", // Sameer Joshi, Pune, organizer
-    priya:   "00000000-0000-0000-0000-000000000008", // Priyanka Das, Kolkata, volunteer+donor
-    meera:   "00000000-0000-0000-0000-000000000010", // Meera Venkatesh, Chennai, ngo
-    sneha:   "00000000-0000-0000-0000-000000000012", // Sneha Reddy, Hyderabad, student
-    divya:   "00000000-0000-0000-0000-000000000016", // Divya Chauhan, Jaipur, ngo
-    latika:  "00000000-0000-0000-0000-000000000020", // Latika Murthy, Kochi, donor+volunteer
-    ishani:  "00000000-0000-0000-0000-000000000002", // Ishani Nair, Bangalore, ngo+organizer
+    tanvi: "00000000-0000-0000-0000-000000000014", // Tanvi Shah, Mumbai, volunteer
+    sanya: "00000000-0000-0000-0000-000000000006", // Sanya Kapoor, Hyderabad, organizer+volunteer
+    sameer: "00000000-0000-0000-0000-000000000019", // Sameer Joshi, Pune, organizer
+    priya: "00000000-0000-0000-0000-000000000008", // Priyanka Das, Kolkata, volunteer+donor
+    meera: "00000000-0000-0000-0000-000000000010", // Meera Venkatesh, Chennai, ngo
+    sneha: "00000000-0000-0000-0000-000000000012", // Sneha Reddy, Hyderabad, student
+    divya: "00000000-0000-0000-0000-000000000016", // Divya Chauhan, Jaipur, ngo
+    latika: "00000000-0000-0000-0000-000000000020", // Latika Murthy, Kochi, donor+volunteer
+    ishani: "00000000-0000-0000-0000-000000000002", // Ishani Nair, Bangalore, ngo+organizer
   };
 
   // Helper: insert a problem post + link to Mumbai + category
@@ -1014,6 +1081,219 @@ async function seed() {
 
   console.log("  ✓ 3 solution templates seeded");
   console.log("  ✓ Mumbai sample data complete (5 problems · 4 circles · 3 solution templates)");
+
+  // ── 10. Multi-city circles ──────────────────────────────────────────────────
+  console.log("🌏 Seeding multi-city circles...");
+
+  async function seedCityCircle(opts: {
+    creatorId: string; title: string; description: string;
+    category: string; status: string; targetMembers: number;
+    members: string[]; milestones: { title: string; description: string; status: string }[];
+    daysAgo: number;
+    locationId: string; locationLabel: string; state: string; city: string;
+  }) {
+    const [circle] = await db.insert(circles).values({
+      appId: sevaAppId, creatorId: opts.creatorId,
+      title: opts.title, description: opts.description,
+      slug: toCircleSlug(opts.title),
+      category: opts.category as any, status: opts.status as any,
+      location: opts.locationLabel, state: opts.state, city: opts.city,
+      targetMembers: opts.targetMembers,
+      primaryLocationId: opts.locationId,
+      primaryCategoryId: categoryIdMap[opts.category] ?? undefined,
+      createdAt: new Date(Date.now() - opts.daysAgo * 86400000),
+    }).returning();
+    await db.insert(circleMemberships).values({ circleId: circle.id, userId: opts.creatorId, role: "creator" });
+    for (const memberId of opts.members) {
+      await db.insert(circleMemberships).values({ circleId: circle.id, userId: memberId, role: "member" });
+    }
+    await db.insert(circleLocations).values({ circleId: circle.id, locationId: opts.locationId, isPrimary: true });
+    const catId = categoryIdMap[opts.category];
+    if (catId) await db.insert(circleCategories).values({ circleId: circle.id, categoryId: catId, isPrimary: true });
+    for (let i = 0; i < opts.milestones.length; i++) {
+      const m = opts.milestones[i];
+      await db.insert(circleMilestones).values({
+        circleId: circle.id, title: m.title, description: m.description,
+        status: m.status as any, sortOrder: i,
+      });
+    }
+    return circle;
+  }
+
+  const c10Locs = {
+    bengaluru: locationIdMap["IN-KA:Bengaluru"],
+    hyderabad: locationIdMap["IN-TS:Hyderabad"],
+    kolkata:   locationIdMap["IN-WB:Kolkata"],
+    chennai:   locationIdMap["IN-TN:Chennai"],
+    jaipur:    locationIdMap["IN-RJ:Jaipur"],
+    pune:      locationIdMap["IN-MH:Pune"],
+    kochi:     locationIdMap["IN-KL:Kochi"],
+    delhi:     locationIdMap["IN-DL:Delhi"],
+  };
+
+  await seedCityCircle({
+    creatorId: u.ishani, title: "Namma Ulage Tree Warriors",
+    description: "Bengaluru loses 2,000+ trees a year to road widening and encroachment. We plant native species in neighbourhood parks and road medians, maintain a public tree census, and legally challenge felling orders without BBMP approval. Our goal: 10,000 trees planted and protected in three years.",
+    category: "environment", status: "active", targetMembers: 60,
+    members: [u.tanvi, u.latika, u.sneha, u.priya],
+    milestones: [
+      { title: "Community tree census across 5 wards", description: "Map all trees >10 years old using Open Trees data and field volunteers.", status: "completed" },
+      { title: "Plant 500 native saplings in Cubbon Park surrounds", description: "Coordinate with BBMP horticulture for permission and maintenance.", status: "completed" },
+      { title: "Legal notice against 3 illegal felling orders", description: "File public interest complaints with NGT South Zone bench.", status: "in_progress" },
+      { title: "Adopt 10 neighbourhood parks for tree maintenance", description: "RWA partnerships and monthly watering schedules.", status: "pending" },
+    ],
+    daysAgo: 35,
+    locationId: c10Locs.bengaluru, locationLabel: "Bengaluru, Karnataka", state: "Karnataka", city: "Bengaluru",
+  });
+
+  await seedCityCircle({
+    creatorId: u.sanya, title: "Mana Vidya Digital Skills Circle",
+    description: "First-generation college students in Hyderabad's old city lack digital literacy, holding them back from white-collar jobs. We run weekend bootcamps covering MS Office, email, typing, and basic coding. Partnering with Hyderabad Central University's NSS unit for venue and mentors.",
+    category: "education", status: "active", targetMembers: 40,
+    members: [u.sneha, u.meera, u.ishani, u.sameer],
+    milestones: [
+      { title: "Baseline survey of 120 students in Charminar zone", description: "Assess current digital skills and device access.", status: "completed" },
+      { title: "Run 4 weekend bootcamps (30 students each)", description: "Cover email, spreadsheets, typing, online banking safety.", status: "in_progress" },
+      { title: "Place 50 students in internships requiring computer skills", description: "Partner with 5 local SMEs for internship slots.", status: "pending" },
+    ],
+    daysAgo: 20,
+    locationId: c10Locs.hyderabad, locationLabel: "Hyderabad, Telangana", state: "Telangana", city: "Hyderabad",
+  });
+
+  await seedCityCircle({
+    creatorId: u.priya, title: "Ganga Saathi River Cleanup",
+    description: "The Hooghly stretch through North Kolkata receives 850 MLD of untreated sewage daily. Our circle organises monthly riverbank cleanups, citizen water-quality testing, and state government advocacy for the delayed Kolkata STP expansion. We coordinate with Kolkata Port Trust for safe access to riverbank sites.",
+    category: "environment", status: "active", targetMembers: 45,
+    members: [u.tanvi, u.divya, u.latika, u.sanya],
+    milestones: [
+      { title: "First major riverbank cleanup — Bagbazar Ghat", description: "92 volunteers, 1.2 tonnes of waste collected.", status: "completed" },
+      { title: "Deploy 6 water-quality test kits (pH, coliform, DO)", description: "Monthly readings submitted to WBPCB.", status: "completed" },
+      { title: "Publish quarterly Hooghly water quality report", description: "Data-backed advocacy report for state government.", status: "in_progress" },
+      { title: "Lobby KMC for 3 new sewage treatment plants", description: "Formal submission to Mayor's office with citizen petition.", status: "pending" },
+    ],
+    daysAgo: 50,
+    locationId: c10Locs.kolkata, locationLabel: "Kolkata, West Bengal", state: "West Bengal", city: "Kolkata",
+  });
+
+  await seedCityCircle({
+    creatorId: u.meera, title: "Vanitha Suraksha Circle Chennai",
+    description: "Women in Chennai's outer suburbs face high rates of harassment on late-night MTCS buses and at suburban train stations. We train women in self-defence, run safe-commute buddy networks, and work with the Chennai City Police's She Team to install 20 emergency call points at isolated stops.",
+    category: "womens-empowerment", status: "active", targetMembers: 35,
+    members: [u.divya, u.sneha, u.tanvi, u.priya],
+    milestones: [
+      { title: "Self-defence training for 200 women in 4 zones", description: "Partner with Chennai Karate Association for certified trainers.", status: "completed" },
+      { title: "Launch WhatsApp safe-commute buddy network (500 members)", description: "Geo-tagged buddy system for women travelling after 9 PM.", status: "in_progress" },
+      { title: "Install 20 emergency call points at isolated bus stops", description: "Coordinate with Chennai City Police She Team and CMDA.", status: "pending" },
+    ],
+    daysAgo: 15,
+    locationId: c10Locs.chennai, locationLabel: "Chennai, Tamil Nadu", state: "Tamil Nadu", city: "Chennai",
+  });
+
+  await seedCityCircle({
+    creatorId: u.divya, title: "Nirmal Jal Rajasthan",
+    description: "Villages within 40 km of Jaipur still depend on contaminated step-wells and tanker water during summer. Our circle installs low-cost ceramic pot filters in households below poverty line, trains local women as water quality monitors, and advocates with PHED for pipeline extension to 12 unconnected villages.",
+    category: "sanitation", status: "active", targetMembers: 30,
+    members: [u.latika, u.sanya, u.ishani],
+    milestones: [
+      { title: "Survey 300 households for water source and quality", description: "Test for fluoride, arsenic, and coliform in 15 villages.", status: "completed" },
+      { title: "Distribute 150 ceramic pot filters to BPL families", description: "Procure via Jal Jeevan Mission subsidy channel.", status: "in_progress" },
+      { title: "Train 30 women as village water quality monitors", description: "2-day certification workshop with PHED district engineers.", status: "pending" },
+      { title: "Pipeline petition to PHED for 12 villages", description: "Submit formal proposal with demographic and health data.", status: "pending" },
+    ],
+    daysAgo: 25,
+    locationId: c10Locs.jaipur, locationLabel: "Jaipur, Rajasthan", state: "Rajasthan", city: "Jaipur",
+  });
+
+  await seedCityCircle({
+    creatorId: u.sameer, title: "Mann Ka Swasthya — Pune",
+    description: "Pune's IT workers face rising rates of burnout, anxiety, and substance misuse, but stigma prevents help-seeking. We run peer support circles in tech parks, train HR professionals in mental health first aid, and maintain a free, anonymous counselling helpline staffed by licensed professionals on weekends.",
+    category: "health", status: "active", targetMembers: 50,
+    members: [u.sneha, u.ishani, u.meera, u.tanvi],
+    milestones: [
+      { title: "Launch peer support pilot in 3 Hinjawadi tech parks", description: "Weekly 90-minute facilitated sessions, 20 participants each.", status: "completed" },
+      { title: "Train 40 HR professionals in mental health first aid", description: "One-day MHFA certification workshop in partnership with iCall.", status: "completed" },
+      { title: "Launch weekend counselling helpline (0800-2200)", description: "Recruit 8 licensed counsellors; build call routing system.", status: "in_progress" },
+      { title: "Reach 1,000 employees with awareness sessions", description: "Lunchtime talks and e-learning modules for corporates.", status: "pending" },
+    ],
+    daysAgo: 42,
+    locationId: c10Locs.pune, locationLabel: "Pune, Maharashtra", state: "Maharashtra", city: "Pune",
+  });
+
+  await seedCityCircle({
+    creatorId: u.latika, title: "Backwater Guardians Kochi",
+    description: "Kochi's backwaters lose 2 sq km of wetland every year to reclamation and plastic pollution. We monitor water hyacinth spread, remove invasive species, conduct boat-based cleanups, and engage local panchayats to enforce the Coastal Regulation Zone norms. Working with Kerala Forest Department on mangrove restoration.",
+    category: "environment", status: "active", targetMembers: 30,
+    members: [u.priya, u.divya, u.sanya, u.meera],
+    milestones: [
+      { title: "Baseline mapping of water hyacinth invasion zones", description: "Drone survey covering 40 sq km of backwater network.", status: "completed" },
+      { title: "Boat cleanup of Vembanad lake north sector", description: "3 boats, 60 volunteers, 800 kg plastic removed.", status: "completed" },
+      { title: "Plant 2,000 mangrove saplings in Kumarakom stretch", description: "Kerala Forest Dept partnership; community nursery set up.", status: "in_progress" },
+      { title: "Petition 5 panchayats to enforce CRZ no-fill zones", description: "Legal brief + community resolution submitted to collector.", status: "pending" },
+    ],
+    daysAgo: 60,
+    locationId: c10Locs.kochi, locationLabel: "Kochi, Kerala", state: "Kerala", city: "Kochi",
+  });
+
+  await seedCityCircle({
+    creatorId: u.tanvi, title: "Zero Waste Delhi East",
+    description: "East Delhi generates 2,200 tonnes of mixed waste per day; 90% goes unsegregated to landfill. Our circle trains resident welfare associations in door-to-door segregation, sets up micro-composting units in apartment complexes, and pressures MCD to deploy more dry-waste collection vehicles in Patparganj and Mayur Vihar zones.",
+    category: "sanitation", status: "active", targetMembers: 55,
+    members: [u.sameer, u.sanya, u.priya, u.ishani, u.sneha],
+    milestones: [
+      { title: "Onboard 20 RWAs in Mayur Vihar Phase 1–3", description: "Door-to-door awareness drives and segregation pledge cards.", status: "completed" },
+      { title: "Install composting units in 10 apartment complexes", description: "Procure Roto-composters; train 2 RWA volunteers per unit.", status: "in_progress" },
+      { title: "Reduce landfill waste by 30% in target zones", description: "Monthly weight audits at MCD collection points.", status: "pending" },
+      { title: "MCD petition for 5 additional dry-waste vehicles", description: "Data-backed demand letter to EDMC zone office.", status: "pending" },
+    ],
+    daysAgo: 18,
+    locationId: c10Locs.delhi, locationLabel: "Delhi", state: "Delhi", city: "Delhi",
+  });
+
+  await seedCityCircle({
+    creatorId: u.ishani, title: "Bengaluru Youth Skills Hub",
+    description: "Thousands of youth from outer Bengaluru localities like Anekal, Yelahanka, and Devanahalli lack vocational skills to enter the city's IT-adjacent economy. We run 6-week cohorts in data entry, customer support English, and digital marketing — partnering with NSDC-affiliated training centres for government certification.",
+    category: "education", status: "active", targetMembers: 45,
+    members: [u.sanya, u.sameer, u.sneha, u.meera],
+    milestones: [
+      { title: "Partnership with 3 NSDC-affiliated centres in outer Bengaluru", description: "MoU signed; facilities confirmed for 3 batches.", status: "completed" },
+      { title: "Graduate first cohort of 40 students (6-week program)", description: "Full attendance; 85% passed certification exam.", status: "completed" },
+      { title: "Place 30 graduates in entry-level roles", description: "Employer tie-ups with 5 BPOs and 3 digital agencies.", status: "in_progress" },
+      { title: "Scale to 4 cohorts per year (160 students)", description: "Apply for MSDE grant funding for expansion.", status: "pending" },
+    ],
+    daysAgo: 75,
+    locationId: c10Locs.bengaluru, locationLabel: "Bengaluru, Karnataka", state: "Karnataka", city: "Bengaluru",
+  });
+
+  await seedCityCircle({
+    creatorId: u.sneha, title: "Swachh Hyderabad Street Network",
+    description: "Unregulated street food stalls in Hyderabad's old city generate 40 tonnes of food waste per night with no collection system. Our circle organises nightly waste pickup runs, trains vendors in bio-waste separation, and works with GHMC's Swachh Hyderabad campaign to formalise collection routes in Nampally and Abids.",
+    category: "sanitation", status: "active", targetMembers: 35,
+    members: [u.sanya, u.divya, u.latika, u.tanvi],
+    milestones: [
+      { title: "Map all unregistered food stalls in 4 zones", description: "600+ stalls documented with GPS coordinates and waste volume.", status: "completed" },
+      { title: "Night-run waste pickup pilot (Nampally zone)", description: "12 volunteers, 3 nights/week, 800 kg collected per night.", status: "in_progress" },
+      { title: "Train 200 vendors in bio-waste segregation", description: "2-hour workshop in Urdu and Telugu with GHMC partnership.", status: "pending" },
+    ],
+    daysAgo: 30,
+    locationId: c10Locs.hyderabad, locationLabel: "Hyderabad, Telangana", state: "Telangana", city: "Hyderabad",
+  });
+
+  await seedCityCircle({
+    creatorId: u.meera, title: "Aarogya Urur — Community Health Chennai",
+    description: "Outer Chennai localities like Perumbakkam and Sholinganallur have 4× national average rates of Type-2 diabetes and hypertension, driven by ultra-processed food diets and sedentary IT work culture. We run free weekly health screenings, a community kitchen serving balanced meals at ₹30/day, and a network of peer health coaches.",
+    category: "health", status: "active", targetMembers: 40,
+    members: [u.sanya, u.priya, u.ishani, u.latika],
+    milestones: [
+      { title: "Weekly health screening camp (300 residents screened)", description: "BP, blood sugar, BMI checks with MBBS volunteer doctors.", status: "completed" },
+      { title: "Community kitchen launch — 50 meals/day at ₹30", description: "Rented space in Perumbakkam; trained 4 cooks.", status: "completed" },
+      { title: "Train 20 peer health coaches", description: "2-day workshop by Apollo Hospitals CSR nutrition team.", status: "in_progress" },
+      { title: "Reduce HbA1c in 100 tracked participants by 1 point", description: "6-month outcomes measurement with local clinic.", status: "pending" },
+    ],
+    daysAgo: 55,
+    locationId: c10Locs.chennai, locationLabel: "Chennai, Tamil Nadu", state: "Tamil Nadu", city: "Chennai",
+  });
+
+  console.log("  ✓ 11 multi-city circles seeded (Bengaluru × 2, Hyderabad × 2, Kolkata, Chennai × 2, Jaipur, Pune, Kochi, Delhi)");
 
   console.log("✅ Comprehensive Seeding Complete!");
   process.exit(0);

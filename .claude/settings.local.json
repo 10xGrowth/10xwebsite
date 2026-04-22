@@ -103,7 +103,12 @@
       "Bash(curl -s http://localhost:3000/terms)",
       "Bash(./node_modules/.bin/tsc --noEmit --strict --target ES2020 --moduleResolution bundler --module ESNext packages/db/src/seed-data/districts.ts packages/db/src/seed-data/urban-zones.ts)",
       "Bash(\"C:\\\\Users\\\\ajay\\\\OneDrive\\\\Desktop\\\\Happy-Coder\\\\10xwebsite\\\\apps\\\\sevapremi\\\\node_modules\\\\.bin\\\\tsc\" --noEmit --strict --target ES2020 --moduleResolution bundler --module ESNext \"C:\\\\Users\\\\ajay\\\\OneDrive\\\\Desktop\\\\Happy-Coder\\\\10xwebsite\\\\packages\\\\db\\\\src\\\\seed-data\\\\districts.ts\" \"C:\\\\Users\\\\ajay\\\\OneDrive\\\\Desktop\\\\Happy-Coder\\\\10xwebsite\\\\packages\\\\db\\\\src\\\\seed-data\\\\urban-zones.ts\")",
-      "Bash(dotenv -e apps/10xgrowth/.env.production -- drizzle-kit push --force)"
+      "Bash(dotenv -e apps/10xgrowth/.env.production -- drizzle-kit push --force)",
+      "Bash(curl -s http://localhost:3002/)",
+      "Bash(netstat -ano)",
+      "Bash(findstr \":3002\")",
+      "Bash(taskkill /PID 4972 /F)",
+      "PowerShell(Stop-Process -Id 4972 -Force)"
     ]
   },
   "hooks": {

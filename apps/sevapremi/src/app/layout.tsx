@@ -1,11 +1,11 @@
 import React from "react";
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import "./globals.css";
 import { AppProviders } from "@/components/AppProviders";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { AppShell } from "@/components/AppShell";
 import ChatWidget from "@/components/ChatWidget";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { CookieConsent } from "@/components/CookieConsent";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -81,23 +81,13 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased overflow-x-hidden" suppressHydrationWarning>
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-YELYHH7M36"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-YELYHH7M36');
-          `}
-        </Script>
         <AppProviders>
-          <Navbar />
-          {children}
-          <Footer />
+          <AppShell>
+            {children}
+          </AppShell>
           <ChatWidget />
+          <CookieConsent />
+          <GoogleAnalytics />
         </AppProviders>
       </body>
     </html>

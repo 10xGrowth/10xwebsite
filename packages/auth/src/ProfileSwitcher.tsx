@@ -1,6 +1,6 @@
 'use client';
 
-import { User, ChevronDown, Check, Loader2 } from "lucide-react";
+import { User, ChevronDown, Check, Loader2, MapPin, Plus } from "lucide-react";
 import { cn } from "@platform/ui";
 import {
   DropdownMenu,
@@ -52,23 +52,36 @@ export function ProfileSwitcher({ className }: ProfileSwitcherProps) {
         <DropdownMenuContent className="w-64" align="end" forceMount>
           <DropdownMenuLabel>Switch Profile</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {profiles.map((profile) => (
-            <DropdownMenuItem
-              key={profile.id}
-              onClick={() => setActiveProfileId(profile.id)}
-              className="flex items-center justify-between cursor-pointer py-3"
-            >
-              <div className="flex flex-col">
-                <span className="font-medium text-sm">{profile.title}</span>
-                <span className="text-xs text-muted-foreground">{profile.profile_type?.label}</span>
-              </div>
-              {activeProfile?.id === profile.id && (
-                <Check className="w-4 h-4 text-primary" />
-              )}
-            </DropdownMenuItem>
-          ))}
+          {profiles.map((profile) => {
+            const locality = (profile.metadata as Record<string, unknown> | null)?.locationName as string | undefined;
+            return (
+              <DropdownMenuItem
+                key={profile.id}
+                onClick={() => setActiveProfileId(profile.id)}
+                className="flex items-center justify-between cursor-pointer py-3"
+              >
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-medium text-sm">{profile.title}</span>
+                  <span className="text-xs text-muted-foreground">{profile.profile_type?.label}</span>
+                  {locality && (
+                    <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
+                      <MapPin className="w-2.5 h-2.5" />{locality}
+                    </span>
+                  )}
+                </div>
+                {activeProfile?.id === profile.id && (
+                  <Check className="w-4 h-4 text-primary shrink-0" />
+                )}
+              </DropdownMenuItem>
+            );
+          })}
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-primary font-medium cursor-pointer py-3" asChild>
+          <DropdownMenuItem className="cursor-pointer py-2.5 gap-2" asChild>
+            <a href="/dashboard/settings">
+              <Plus className="w-4 h-4" /> Add Profile
+            </a>
+          </DropdownMenuItem>
+          <DropdownMenuItem className="text-muted-foreground text-xs cursor-pointer py-2" asChild>
             <a href="/dashboard/settings">Manage Profiles</a>
           </DropdownMenuItem>
         </DropdownMenuContent>

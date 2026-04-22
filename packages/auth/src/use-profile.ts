@@ -73,18 +73,27 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
   const [profiles, setProfiles] = useState<UserProfileWithType[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Load from localStorage on mount
+  // Load from localStorage (fast) or auth metadata (cross-device) on mount
   useEffect(() => {
-    if (user && currentAppSlug) {
-      const savedId = localStorage.getItem(`active_profile_${user.id}_${currentAppSlug}`);
-      if (savedId) setActiveProfileIdState(savedId);
+    if (!user || !currentAppSlug) return;
+    const lsKey = `active_profile_${user.id}_${currentAppSlug}`;
+    const fromLS = localStorage.getItem(lsKey);
+    if (fromLS) {
+      setActiveProfileIdState(fromLS);
+    } else {
+      // Fall back to auth metadata (persisted across devices)
+      const fromMeta = (user.user_metadata as Record<string, string> | undefined)?.[`active_profile_${currentAppSlug}`];
+      if (fromMeta) setActiveProfileIdState(fromMeta);
     }
   }, [user, currentAppSlug]);
 
   const setActiveProfileId = (id: string) => {
     setActiveProfileIdState(id);
     if (user && currentAppSlug) {
-      localStorage.setItem(`active_profile_${user.id}_${currentAppSlug}`, id);
+      const lsKey = `active_profile_${user.id}_${currentAppSlug}`;
+      localStorage.setItem(lsKey, id);
+      // Persist to auth metadata for cross-device sync (fire-and-forget)
+      supabase.auth.updateUser({ data: { [`active_profile_${currentAppSlug}`]: id } });
     }
   };
 
@@ -248,6 +257,33 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
     deleteProfile, 
     refetch: fetchProfiles 
   };
+}
+
+export interface CategorySummary {
+  id: string;
+  slug: string;
+  label: string;
+  icon: string | null;
+  color: string | null;
+}
+
+export function useUserCategories(ids: string[]) {
+  const [categories, setCategories] = useState<CategorySummary[]>([]);
+  const [loading, setLoading] = useState(false);
+  const key = ids.slice().sort().join(',');
+
+  useEffect(() => {
+    if (!ids.length) { setCategories([]); return; }
+    setLoading(true);
+    supabase
+      .from('categories')
+      .select('id, slug, label, icon, color')
+      .in('id', ids)
+      .then(({ data }) => { setCategories((data as CategorySummary[]) || []); setLoading(false); });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  return { categories, loading };
 }
 
 export function useProfileTypes() {

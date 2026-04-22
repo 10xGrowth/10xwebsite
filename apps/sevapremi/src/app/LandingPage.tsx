@@ -1,5 +1,8 @@
 'use client';
 
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@platform/auth';
 import Hero from '@/components/sections/Hero';
 import WhyJoin from '@/components/sections/WhyJoin';
 import BrandStory from '@/components/sections/BrandStory';
@@ -13,6 +16,12 @@ import Testimonials from '@/components/sections/Testimonials';
 import CTA from '@/components/sections/CTA';
 
 export function LandingPage() {
+  const router = useRouter();
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading && user) router.replace('/dashboard');
+  }, [user, loading, router]);
   return (
     <main className="min-h-screen bg-seva-cream">
       {/* 1. Hero — logo-centric, scope badges, emotional headline */}

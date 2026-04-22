@@ -142,10 +142,11 @@ export default function Page() {
 
           <h2>12. Cookies</h2>
           <p>
-            We use strictly necessary cookies for authentication and
-            functional cookies for preferences (including your selected
-            location). You can control cookies in your browser, but some
-            features may stop working.
+            We use essential cookies for authentication and discovery
+            preferences, and optional analytics cookies (Google Analytics)
+            only after you give consent. For a full list of every cookie we
+            set, its purpose, and its retention period, see our{" "}
+            <a href="/cookie-policy">Cookie Policy</a>.
           </p>
 
           <h2>13. Changes to this policy</h2>

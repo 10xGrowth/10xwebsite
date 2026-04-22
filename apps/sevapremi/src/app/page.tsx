@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { LandingPage } from "./LandingPage";
+import { GuestDiscoveryPage } from "@/views/GuestDiscoveryPage";
 
 export const metadata: Metadata = {
-  title: "SevaPremi | Collective Action Platform",
+  title: "SevaPremi | Find Circles Near You",
   description:
-    "Form Circles around causes you care about. Organize volunteers, track milestones, raise funds, and create real impact.",
+    "Discover active Circles, Changeleaders, and volunteers making a difference in your city. Join the collective action movement.",
   alternates: { canonical: "/" },
 };
 
 export default function Home() {
-  return <LandingPage />;
+  return <GuestDiscoveryPage />;
 }

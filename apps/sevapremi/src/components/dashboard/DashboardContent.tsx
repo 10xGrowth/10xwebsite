@@ -5,21 +5,34 @@ import { motion } from 'framer-motion';
 import { useUserProfiles } from '@platform/auth';
 import { useMyPosts, usePermissions } from '@platform/community';
 import { cn } from '@platform/ui';
-import { FileText, ThumbsUp, MessageSquare, AlertCircle, ArrowRight, PenSquare, Users, Target } from 'lucide-react';
+import { FileText, ThumbsUp, MessageSquare, ArrowRight, PenSquare, Users, Target } from 'lucide-react';
 import { Button } from '@platform/ui/components/button';
+import { DashboardHeader } from './DashboardHeader';
 
 const PROFILE_TYPE_LABELS: Record<string, { greeting: string; description: string }> = {
   volunteer: {
     greeting: 'Volunteer Dashboard',
     description: 'Join Circles, post updates, and track the impact you are making in your community.',
   },
-  organizer: {
-    greeting: 'Organizer Dashboard',
-    description: 'Create and manage Circles, recruit members, and drive collective action.',
-  },
   donor: {
     greeting: 'Donor Dashboard',
     description: 'Support Circles with donations, track impact, and discover causes you care about.',
+  },
+  startup: {
+    greeting: 'Startup Dashboard',
+    description: 'Build solutions for social problems and connect with Circles driving change.',
+  },
+  'ngo-founder': {
+    greeting: 'NGO Dashboard',
+    description: 'Launch initiatives, manage Circles at scale, and coordinate with volunteers.',
+  },
+  innovator: {
+    greeting: 'Innovator Dashboard',
+    description: 'Share ideas, develop solutions, and drive impact through Circles.',
+  },
+  organizer: {
+    greeting: 'Organizer Dashboard',
+    description: 'Create and manage Circles, recruit members, and drive collective action.',
   },
   ngo: {
     greeting: 'NGO Dashboard',
@@ -29,29 +42,14 @@ const PROFILE_TYPE_LABELS: Record<string, { greeting: string; description: strin
     greeting: 'Builder Dashboard',
     description: 'Share ideas, create solutions, and drive impact through Circles.',
   },
-  investor: {
-    greeting: 'Investor Dashboard',
-    description: 'Discover impactful Circles, fund causes, and track community outcomes.',
-  },
-  student: {
-    greeting: 'Learner Dashboard',
-    description: 'Join Circles, volunteer, and build your impact portfolio.',
-  },
-  professional: {
-    greeting: 'Professional Dashboard',
-    description: 'Lend your expertise to Circles, mentor volunteers, and lead initiatives.',
-  },
 };
-
-import { DashboardHeader } from './DashboardHeader';
 
 export function DashboardContent({ className }: { className?: string }) {
   const { profiles } = useUserProfiles();
   const { profileTypeSlug } = usePermissions();
-  const { data: posts, isLoading } = useMyPosts();
+  const { data: posts, isLoading: postsLoading } = useMyPosts();
 
   const primaryProfile = profiles.find((p) => p.isPrimary) ?? profiles[0];
-  const hasProfiles = profiles.length > 0;
   const typeLabel = PROFILE_TYPE_LABELS[profileTypeSlug ?? ''];
 
   const totalPosts = posts?.length ?? 0;
@@ -66,28 +64,6 @@ export function DashboardContent({ className }: { className?: string }) {
         description={typeLabel?.description ?? 'Welcome to your personal dashboard.'}
       />
 
-      {/* Complete profile nudge */}
-      {!hasProfiles && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-start gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20"
-        >
-          <AlertCircle className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="text-sm font-medium text-foreground">Complete your profile</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Create a profile to join Circles and participate in the community.
-            </p>
-          </div>
-          <Link href="/myprofile">
-            <Button size="sm" variant="outline" className="flex-shrink-0 border-amber-500/30 text-amber-600 hover:bg-amber-500/10">
-              Set up
-            </Button>
-          </Link>
-        </motion.div>
-      )}
-
       {/* Stats */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -97,9 +73,9 @@ export function DashboardContent({ className }: { className?: string }) {
       >
         {[
           { label: 'My Circles', value: '—', icon: Users, color: 'text-seva-primary', bg: 'bg-seva-primary/10' },
-          { label: 'Posts', value: isLoading ? '—' : totalPosts, icon: FileText, color: 'text-primary', bg: 'bg-primary/10' },
-          { label: 'Likes', value: isLoading ? '—' : totalLikes, icon: ThumbsUp, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-          { label: 'Comments', value: isLoading ? '—' : totalComments, icon: MessageSquare, color: 'text-violet-500', bg: 'bg-violet-500/10' },
+          { label: 'Posts', value: postsLoading ? '—' : totalPosts, icon: FileText, color: 'text-primary', bg: 'bg-primary/10' },
+          { label: 'Likes', value: postsLoading ? '—' : totalLikes, icon: ThumbsUp, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+          { label: 'Comments', value: postsLoading ? '—' : totalComments, icon: MessageSquare, color: 'text-violet-500', bg: 'bg-violet-500/10' },
         ].map((stat) => (
           <div key={stat.label} className="bg-card rounded-2xl border border-border p-5 flex items-center gap-4">
             <div className={cn('p-3 rounded-xl', stat.bg, stat.color)}>
@@ -139,7 +115,7 @@ export function DashboardContent({ className }: { className?: string }) {
       </motion.div>
 
       {/* No posts yet */}
-      {!isLoading && totalPosts === 0 && (
+      {!postsLoading && totalPosts === 0 && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}

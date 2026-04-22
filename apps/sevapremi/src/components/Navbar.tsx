@@ -4,13 +4,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, MapPin, ChevronDown } from 'lucide-react';
+import { X, MapPin, ChevronDown, Check, Settings } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { getVisibleNavLinks, useAppConfig } from '@platform/config';
-import { UserMenu, useAuth } from '@platform/auth';
+import { UserMenu, useAuth, useUserProfiles, TYPE_COLORS, useUserCategories, ProfileSwitcher } from '@platform/auth';
 import { useNotifications } from '@platform/community';
 import { useFeaturedLocations } from '@platform/circles';
 import type { FeaturedLocation } from '@platform/circles';
+import { useGuestIntent } from '@/hooks/use-guest-intent';
 
 const TIER_ORDER = ['Metro Cities', 'Cities', 'Towns', 'Villages'];
 
@@ -24,6 +25,29 @@ const CHANGEMAKER_ROLES = [
   { label: 'NGO Staff',         slug: 'ngo-staff' },
   { label: 'SevaPremi Member',  slug: 'sevapremi-member' },
 ] as const;
+
+interface SavedLocation {
+  label: string;
+  locationId: string | null;
+  locationName: string | null;
+  stateId: string | null;
+}
+
+const LOCATION_LABEL_ICONS: Record<string, string> = {
+  Home: '🏠', Work: '💼', Village: '🏘️', Other: '📍',
+};
+
+const SECTOR_EMOJI: Record<string, string> = {
+  'environment':        '🌿',
+  'education':          '📚',
+  'health':             '❤️',
+  'sanitation':         '💧',
+  'womens-empowerment': '🌸',
+  'rural-development':  '🌾',
+};
+function getLocIcon(label: string) {
+  return LOCATION_LABEL_ICONS[label] ?? '📍';
+}
 
 function SevaPremiLogo({ name }: { name: string }) {
   return (
@@ -59,25 +83,120 @@ function SevaPremiLogo({ name }: { name: string }) {
   );
 }
 
+function GuestIntentBadge() {
+  const { sector, location, clearIntent, hydrated } = useGuestIntent();
+  if (!hydrated || !sector) return null;
+  const emoji = SECTOR_EMOJI[sector.slug] ?? '🎯';
+  const color = sector.color ?? '#FF9933';
+  return (
+    <div
+      style={{ backgroundColor: `${color}12`, borderColor: `${color}35` }}
+      className="hidden md:flex items-center gap-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 border"
+    >
+      <span>{emoji}</span>
+      <span style={{ color }} className="max-w-[80px] truncate font-semibold">
+        {sector.label}
+      </span>
+      {location && (
+        <>
+          <span className="text-slate-300">·</span>
+          <MapPin size={10} className="text-[#FF9933] shrink-0" />
+          <span className="text-seva-charcoal max-w-[70px] truncate">{location.name}</span>
+        </>
+      )}
+      <button
+        onClick={clearIntent}
+        className="ml-0.5 text-slate-400 hover:text-seva-charcoal transition-colors"
+        aria-label="Clear intent"
+      >
+        <X size={11} />
+      </button>
+    </div>
+  );
+}
+
+function GuestIntentMobileSection({ onClose }: { onClose: () => void }) {
+  const { sector, location, clearIntent, hydrated } = useGuestIntent();
+  if (!hydrated || !sector) return null;
+  const emoji = SECTOR_EMOJI[sector.slug] ?? '🎯';
+  const color = sector.color ?? '#FF9933';
+  return (
+    <div className="px-6 py-4 border-b border-slate-50">
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+        My Cause
+      </p>
+      <div className="flex items-center gap-2 flex-wrap">
+        <span
+          style={{ backgroundColor: `${color}15`, color, borderColor: `${color}30` }}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-full border"
+        >
+          {emoji} {sector.label}
+        </span>
+        {location && (
+          <span className="inline-flex items-center gap-1 text-sm text-seva-charcoal">
+            <MapPin size={12} className="text-[#FF9933]" />
+            {location.name}
+          </span>
+        )}
+      </div>
+      <div className="flex items-center gap-3 mt-2.5">
+        <Link
+          href="/"
+          onClick={onClose}
+          className="text-xs text-[#FF9933] hover:underline font-medium"
+        >
+          Change cause →
+        </Link>
+        <button
+          onClick={() => { clearIntent(); onClose(); }}
+          className="text-xs text-slate-400 hover:text-seva-charcoal transition-colors"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+  );
+}
+
 const Navbar = () => {
   const appConfig = useAppConfig();
   const { user } = useAuth();
+  const { activeProfile, updateProfile } = useUserProfiles();
   const { name } = appConfig;
   const pathname = usePathname();
   const router = useRouter();
   const { unreadCount } = useNotifications();
 
+  const meta = activeProfile?.metadata as Record<string, unknown> | null;
+  const activeProfileType    = activeProfile?.profile_type?.slug ?? '';
+  const activeProfileLocation = meta?.locationName as string | undefined;
+  const savedLocations = (meta?.savedLocations as SavedLocation[] | undefined) ?? [];
+  const activeCauseIds = (meta?.causes as string[] | undefined) ?? [];
+  const defaultCauseId = meta?.defaultCauseId as string | undefined;
+
+  const { categories: userCategories } = useUserCategories(activeCauseIds);
+  const defaultCause = defaultCauseId
+    ? userCategories.find(c => c.id === defaultCauseId)
+    : userCategories[0];
+
   const [scrolled, setScrolled]                   = useState(false);
   const [mobileOpen, setMobileOpen]               = useState(false);
   const [locationOpen, setLocationOpen]           = useState(false);
+  const [causeOpen, setCauseOpen]                 = useState(false);
   const [selectedLocation, setSelectedLocation]   = useState('India');
   const [changemakerOpen, setChangemakerOpen]     = useState(false);
   const [mobileChangemakerOpen, setMobileChangemakerOpen] = useState(false);
+
+  // Sync location pill with active profile's locality
+  useEffect(() => {
+    if (activeProfileLocation) setSelectedLocation(activeProfileLocation);
+  }, [activeProfileLocation]);
 
   const { data: featuredGroups = {} } = useFeaturedLocations();
 
   const locationRef    = useRef<HTMLDivElement>(null);
   const changemakerRef = useRef<HTMLDivElement>(null);
+  const causeRef       = useRef<HTMLDivElement>(null);
 
   const isHome = pathname === '/';
   const shouldShowSolid = scrolled || !isHome;
@@ -100,16 +219,37 @@ const Navbar = () => {
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (locationRef.current && !locationRef.current.contains(e.target as Node)) {
-        setLocationOpen(false);
-      }
-      if (changemakerRef.current && !changemakerRef.current.contains(e.target as Node)) {
-        setChangemakerOpen(false);
-      }
+      if (locationRef.current && !locationRef.current.contains(e.target as Node)) setLocationOpen(false);
+      if (changemakerRef.current && !changemakerRef.current.contains(e.target as Node)) setChangemakerOpen(false);
+      if (causeRef.current && !causeRef.current.contains(e.target as Node)) setCauseOpen(false);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
+
+  const handleSelectSavedLocation = async (loc: SavedLocation) => {
+    if (!loc.locationName) return;
+    setSelectedLocation(loc.locationName);
+    setLocationOpen(false);
+    if (activeProfile) {
+      await updateProfile(activeProfile.id, {
+        metadata: {
+          ...meta,
+          locationId: loc.locationId,
+          locationName: loc.locationName,
+          stateId: loc.stateId,
+        },
+      });
+    }
+  };
+
+  const handleSetDefaultCause = async (causeId: string) => {
+    setCauseOpen(false);
+    if (!activeProfile) return;
+    await updateProfile(activeProfile.id, {
+      metadata: { ...meta, defaultCauseId: causeId },
+    });
+  };
 
   const isChangemakerActive = pathname === '/changemakers' || pathname?.startsWith('/changemakers/');
 
@@ -124,8 +264,8 @@ const Navbar = () => {
       >
         <div className="w-full px-4 sm:px-8 flex items-center justify-between">
 
-          {/* ── Left: Logo + Location dropdown ── */}
-          <div className="flex items-center gap-3">
+          {/* ── Left: Logo + Location + Cause dropdowns ── */}
+          <div className="flex items-center gap-2">
             <SevaPremiLogo name={name} />
 
             {/* Location pill — desktop only */}
@@ -136,10 +276,7 @@ const Navbar = () => {
               >
                 <MapPin size={11} className="text-[#FF9933] shrink-0" />
                 <span className="max-w-[100px] truncate">{selectedLocation}</span>
-                <ChevronDown
-                  size={11}
-                  className={`shrink-0 transition-transform duration-200 ${locationOpen ? 'rotate-180' : ''}`}
-                />
+                <ChevronDown size={11} className={`shrink-0 transition-transform duration-200 ${locationOpen ? 'rotate-180' : ''}`} />
               </button>
 
               <AnimatePresence>
@@ -151,6 +288,42 @@ const Navbar = () => {
                     transition={{ duration: 0.15 }}
                     className="absolute top-full left-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-[100]"
                   >
+                    {/* Saved locations for authenticated users */}
+                    {user && savedLocations.length > 0 && (
+                      <div className="px-3 pt-3 pb-2 border-b border-slate-100">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1 mb-1.5">My Locations</p>
+                        {savedLocations.map((loc, i) => (
+                          <button
+                            key={i}
+                            onClick={() => handleSelectSavedLocation(loc)}
+                            className={`w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
+                              selectedLocation === loc.locationName
+                                ? 'bg-orange-50 text-[#FF9933] font-medium'
+                                : 'text-seva-charcoal hover:bg-slate-50'
+                            }`}
+                          >
+                            <span className="text-base leading-none">{getLocIcon(loc.label)}</span>
+                            <span className="flex-1">{loc.label}</span>
+                            {loc.locationName && (
+                              <span className="text-[11px] text-slate-400">({loc.locationName})</span>
+                            )}
+                            {selectedLocation === loc.locationName && (
+                              <Check size={12} className="text-[#FF9933] shrink-0" />
+                            )}
+                          </button>
+                        ))}
+                        <Link
+                          href="/dashboard/settings"
+                          onClick={() => setLocationOpen(false)}
+                          className="flex items-center gap-1 px-3 py-1.5 text-[11px] text-slate-400 hover:text-leaf-blue transition-colors"
+                        >
+                          <Settings size={10} />
+                          Manage locations
+                        </Link>
+                      </div>
+                    )}
+
+                    {/* All India */}
                     <div className="px-3 pt-3 pb-2 border-b border-slate-50">
                       <button
                         onClick={() => { setSelectedLocation('India'); setLocationOpen(false); router.push('/'); }}
@@ -164,24 +337,19 @@ const Navbar = () => {
                       </button>
                     </div>
 
-                    <div className="max-h-72 overflow-y-auto px-3 py-3 space-y-4">
+                    {/* Featured locations */}
+                    <div className="max-h-56 overflow-y-auto px-3 py-3 space-y-4">
                       {(Object.keys(featuredGroups).length === 0
                         ? TIER_ORDER.map(t => [t, []] as [string, FeaturedLocation[]])
                         : TIER_ORDER.filter(t => featuredGroups[t]?.length).map(t => [t, featuredGroups[t]] as [string, FeaturedLocation[]])
                       ).map(([group, places]) => (
                         <div key={group}>
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1 mb-2">
-                            {group}
-                          </p>
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1 mb-2">{group}</p>
                           <div className="flex flex-wrap gap-1.5">
                             {(places as FeaturedLocation[]).map((loc) => (
                               <button
                                 key={loc.id}
-                                onClick={() => {
-                                  setSelectedLocation(loc.name);
-                                  setLocationOpen(false);
-                                  router.push(`/locality/${loc.slug}`);
-                                }}
+                                onClick={() => { setSelectedLocation(loc.name); setLocationOpen(false); router.push(`/locality/${loc.slug}`); }}
                                 className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
                                   selectedLocation === loc.name
                                     ? 'bg-[#FF9933] text-white font-medium'
@@ -205,10 +373,78 @@ const Navbar = () => {
                 )}
               </AnimatePresence>
             </div>
+
+            {/* Guest intent badge — desktop only, non-authenticated */}
+            {!user && <GuestIntentBadge />}
+
+            {/* Cause pill — desktop only, authenticated users with causes */}
+            {user && activeCauseIds.length > 0 && (
+              <div ref={causeRef} className="relative hidden md:block">
+                <button
+                  onClick={() => setCauseOpen((v) => !v)}
+                  className="flex items-center gap-1.5 text-xs font-medium text-seva-charcoal-soft hover:text-seva-charcoal transition-colors border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 bg-white/60 hover:bg-white/90"
+                >
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: defaultCause?.color ?? '#FF9933' }}
+                  />
+                  <span className="max-w-[90px] truncate">{defaultCause?.label ?? 'Causes'}</span>
+                  <ChevronDown size={11} className={`shrink-0 transition-transform duration-200 ${causeOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                <AnimatePresence>
+                  {causeOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute top-full left-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-[100]"
+                    >
+                      <div className="px-3 pt-3 pb-1">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">My Causes</p>
+                        <div className="space-y-0.5">
+                          {userCategories.map(cat => {
+                            const isActive = (defaultCause?.id ?? userCategories[0]?.id) === cat.id;
+                            return (
+                              <button
+                                key={cat.id}
+                                onClick={() => handleSetDefaultCause(cat.id)}
+                                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors text-left ${
+                                  isActive
+                                    ? 'bg-orange-50 text-[#FF9933] font-medium'
+                                    : 'text-seva-charcoal hover:bg-slate-50'
+                                }`}
+                              >
+                                <span
+                                  className="w-2 h-2 rounded-full shrink-0"
+                                  style={{ backgroundColor: cat.color ?? '#888' }}
+                                />
+                                <span className="flex-1">{cat.label}</span>
+                                {isActive && <Check size={12} className="text-[#FF9933] shrink-0" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      <div className="px-3 py-2 border-t border-slate-50">
+                        <Link
+                          href="/dashboard/settings"
+                          onClick={() => setCauseOpen(false)}
+                          className="text-[11px] text-leaf-blue hover:text-[#0047B8] transition-colors font-medium"
+                        >
+                          Edit my causes →
+                        </Link>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
           </div>
 
           {/* ── Right: Nav links (desktop) ── */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-6">
             {navLinks.map((link) => {
               if (link.name === 'Changemakers') {
                 return (
@@ -222,15 +458,9 @@ const Navbar = () => {
                       `}
                     >
                       Changemakers
-                      <ChevronDown
-                        size={13}
-                        className={`shrink-0 transition-transform duration-200 ${changemakerOpen ? 'rotate-180' : ''}`}
-                      />
+                      <ChevronDown size={13} className={`shrink-0 transition-transform duration-200 ${changemakerOpen ? 'rotate-180' : ''}`} />
                       {isChangemakerActive && (
-                        <motion.div
-                          layoutId="activeNavSeva"
-                          className="absolute -bottom-1 left-0 right-0 h-0.5 bg-leaf-blue rounded-full"
-                        />
+                        <motion.div layoutId="activeNavSeva" className="absolute -bottom-1 left-0 right-0 h-0.5 bg-leaf-blue rounded-full" />
                       )}
                     </button>
 
@@ -288,19 +518,16 @@ const Navbar = () => {
                 >
                   {link.name}
                   {isActive && link.name !== 'Join' && (
-                    <motion.div
-                      layoutId="activeNavSeva"
-                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-leaf-blue rounded-full"
-                    />
+                    <motion.div layoutId="activeNavSeva" className="absolute -bottom-1 left-0 right-0 h-0.5 bg-leaf-blue rounded-full" />
                   )}
                 </Link>
               );
             })}
             {user && (
-              <UserMenu 
-                unreadCount={unreadCount} 
-                showNotifications={true} 
-              />
+              <ProfileSwitcher className="hidden lg:block" />
+            )}
+            {user && (
+              <UserMenu unreadCount={unreadCount} showNotifications={true} />
             )}
           </div>
 
@@ -308,10 +535,7 @@ const Navbar = () => {
           <div className="md:hidden flex items-center gap-2">
             {user && (
               <div className="relative z-[60]">
-                <UserMenu 
-                  unreadCount={unreadCount} 
-                  showNotifications={true} 
-                />
+                <UserMenu unreadCount={unreadCount} showNotifications={true} />
               </div>
             )}
             <button
@@ -356,9 +580,63 @@ const Navbar = () => {
                 </button>
               </div>
 
-              {/* Mobile location picker */}
+              {/* Mobile: guest intent context */}
+              {!user && <GuestIntentMobileSection onClose={() => setMobileOpen(false)} />}
+
+              {/* Mobile: saved locations */}
+              {user && savedLocations.length > 0 && (
+                <div className="px-6 py-4 border-b border-slate-50">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">My Locations</p>
+                  <div className="space-y-1">
+                    {savedLocations.map((loc, i) => (
+                      <button
+                        key={i}
+                        onClick={() => { handleSelectSavedLocation(loc); setMobileOpen(false); }}
+                        className={`w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
+                          selectedLocation === loc.locationName
+                            ? 'bg-orange-50 text-[#FF9933] font-medium'
+                            : 'text-seva-charcoal hover:bg-slate-50'
+                        }`}
+                      >
+                        <span>{getLocIcon(loc.label)}</span>
+                        <span className="flex-1">{loc.label}</span>
+                        {loc.locationName && <span className="text-[11px] text-slate-400">({loc.locationName})</span>}
+                        {selectedLocation === loc.locationName && <Check size={12} className="text-[#FF9933]" />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Mobile: cause switcher */}
+              {user && userCategories.length > 0 && (
+                <div className="px-6 py-4 border-b border-slate-50">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">My Causes</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {userCategories.map(cat => {
+                      const isActive = (defaultCause?.id ?? userCategories[0]?.id) === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          onClick={() => { handleSetDefaultCause(cat.id); }}
+                          className={`flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full transition-colors border ${
+                            isActive
+                              ? 'bg-orange-50 text-[#FF9933] border-orange-200 font-medium'
+                              : 'bg-slate-50 text-seva-charcoal border-slate-200 hover:bg-orange-50 hover:text-[#FF9933]'
+                          }`}
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: cat.color ?? '#888' }} />
+                          {cat.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Mobile location picker (featured) */}
               <div className="px-6 py-4 border-b border-slate-50">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Location</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Browse Locations</p>
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     onClick={() => { setSelectedLocation('India'); setMobileOpen(false); router.push('/'); }}
@@ -371,11 +649,7 @@ const Navbar = () => {
                   {Object.values(featuredGroups).flat().map((loc: FeaturedLocation) => (
                     <button
                       key={loc.id}
-                      onClick={() => {
-                        setSelectedLocation(loc.name);
-                        setMobileOpen(false);
-                        router.push(`/locality/${loc.slug}`);
-                      }}
+                      onClick={() => { setSelectedLocation(loc.name); setMobileOpen(false); router.push(`/locality/${loc.slug}`); }}
                       className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
                         selectedLocation === loc.name
                           ? 'bg-[#FF9933] text-white font-medium'
@@ -403,10 +677,7 @@ const Navbar = () => {
                           }`}
                         >
                           Changemakers
-                          <ChevronDown
-                            size={16}
-                            className={`transition-transform duration-200 ${mobileChangemakerOpen ? 'rotate-180' : ''}`}
-                          />
+                          <ChevronDown size={16} className={`transition-transform duration-200 ${mobileChangemakerOpen ? 'rotate-180' : ''}`} />
                         </button>
                         <AnimatePresence>
                           {mobileChangemakerOpen && (

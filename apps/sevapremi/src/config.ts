@@ -6,7 +6,8 @@ export const appConfig: AppConfig = {
   domain: "sevapremi.com",
   logo: "/sevapremi-logo.jpg",
   email: "info@sevapremi.com",
-  auth: { google: true },
+  auth: { google: true, showProfileTypeAtSignup: false, confirmRedirectPath: '/dashboard' },
+  allowedProfileTypes: ['volunteer', 'donor', 'startup', 'ngo-founder', 'innovator'],
   features: {
     stories: {
       enabled: false,
@@ -49,6 +50,6 @@ export const appConfig: AppConfig = {
     { label: "Circles", href: "/circles", feature: "circles" },
     { label: "Community", href: "/community", feature: "community" },
     { label: "Changemakers", href: "/changemakers" },
-    { label: "About", href: "/#about" },
+    { label: "About", href: "/about-sevapremi" },
   ],
 };

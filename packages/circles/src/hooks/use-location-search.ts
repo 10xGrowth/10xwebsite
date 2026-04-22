@@ -1,7 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@platform/auth';
 
 export interface LocationPickerOption {
   id: string;
@@ -44,29 +43,11 @@ export function useLocationSearch(query: string) {
         };
       }
 
-      // Free-text → search locations by name with parent info
-      const { data, error } = await supabase
-        .from('locations')
-        .select('id, name, name_hi, code, type, slug, parent:parent_id(name)')
-        .ilike('name', `%${query}%`)
-        .limit(8);
-
-      if (error) return { results: [] };
-
-      return {
-        results: (data ?? []).map((r) => {
-          const parent = r.parent as unknown as { name: string } | null;
-          return {
-            id: r.id,
-            name: r.name,
-            nameHi: r.name_hi,
-            code: r.code,
-            type: r.type,
-            slug: r.slug,
-            parentName: parent?.name ?? null,
-          };
-        }),
-      };
+      // Free-text → server API route (uses Drizzle, bypasses RLS)
+      const res = await fetch(`/api/location-search?q=${encodeURIComponent(query)}`);
+      if (!res.ok) return { results: [] };
+      const json = await res.json();
+      return { results: (json.results ?? []) as LocationPickerOption[] };
     },
     enabled: query.length >= 2,
     staleTime: 1000 * 60 * 5,
