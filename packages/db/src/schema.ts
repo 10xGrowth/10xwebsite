@@ -60,6 +60,8 @@ export const userProfiles = pgTable("user_profiles", {
   metadata: jsonb("metadata").$type<Record<string, unknown>>(),
   publicId: text("public_id").unique(), // 8-char base62 stable URL token
   isPrimary: boolean("is_primary").default(false),
+  featuredVolunteerAt: timestamp("featured_volunteer_at"),
+  featuredDonorAt: timestamp("featured_donor_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

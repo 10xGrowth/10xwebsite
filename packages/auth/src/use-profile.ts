@@ -259,6 +259,33 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
   };
 }
 
+export interface CategorySummary {
+  id: string;
+  slug: string;
+  label: string;
+  icon: string | null;
+  color: string | null;
+}
+
+export function useUserCategories(ids: string[]) {
+  const [categories, setCategories] = useState<CategorySummary[]>([]);
+  const [loading, setLoading] = useState(false);
+  const key = ids.slice().sort().join(',');
+
+  useEffect(() => {
+    if (!ids.length) { setCategories([]); return; }
+    setLoading(true);
+    supabase
+      .from('categories')
+      .select('id, slug, label, icon, color')
+      .in('id', ids)
+      .then(({ data }) => { setCategories((data as CategorySummary[]) || []); setLoading(false); });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  return { categories, loading };
+}
+
 export function useProfileTypes() {
   const { allowedProfileTypes } = useAppConfig();
   const [types, setTypes] = useState<ProfileType[]>([]);

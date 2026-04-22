@@ -79,6 +79,32 @@ async function findCity(name: string, stateId: string): Promise<LocationRow | nu
   return rows[0] ?? null;
 }
 
+// Auto-insert a city/town/village from Nominatim data when not seeded.
+// slug: null avoids the unique(slug, parentId) constraint — PostgreSQL treats NULLs as distinct.
+async function findOrCreateCity(
+  name: string,
+  stateId: string,
+  locType: 'city' | 'town' | 'village',
+  lat: string,
+  lng: string,
+): Promise<LocationRow> {
+  const existing = await findCity(name, stateId);
+  if (existing) return existing;
+
+  const [inserted] = await db
+    .insert(locations)
+    .values({
+      parentId: stateId,
+      type: locType,
+      name,
+      slug: null,
+      lat,
+      lng,
+    })
+    .returning(COLS);
+  return inserted;
+}
+
 export async function GET(req: NextRequest) {
   const lat = parseFloat(req.nextUrl.searchParams.get('lat') ?? '');
   const lng = parseFloat(req.nextUrl.searchParams.get('lng') ?? '');
@@ -117,9 +143,14 @@ export async function GET(req: NextRequest) {
       ? await findByName(districtName, 'district', stateRow.id)
       : null;
 
-    // ── 3. City / town / village ──────────────────────────────────────────────
+    // ── 3. City / town / village — auto-create if not seeded ──────────────────
     const cityName = addr.city ?? addr.town ?? addr.village ?? addr.hamlet;
-    const cityRow = cityName ? await findCity(cityName, stateRow.id) : null;
+    const addrLocType: 'city' | 'town' | 'village' =
+      addr.city ? 'city' : addr.town ? 'town' : 'village';
+    const cityRow =
+      cityName
+        ? await findOrCreateCity(cityName, stateRow.id, addrLocType, String(nom.lat), String(nom.lon))
+        : null;
 
     // ── 4. Ward / suburb (under city) ────────────────────────────────────────
     const suburbName = addr.suburb ?? addr.neighbourhood ?? addr.city_district;

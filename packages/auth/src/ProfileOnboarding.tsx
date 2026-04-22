@@ -54,6 +54,7 @@ export interface WizardState {
   stateName: string;
   cityId: string;
   cityName: string;
+  locationLabel: string;
   availableHours: string;
   skills: string;
   budgetRange: string;
@@ -65,9 +66,14 @@ export interface WizardState {
 
 const EMPTY_STATE: WizardState = {
   roleSlug: '', roleLabel: '', selectedCauses: [],
-  stateId: '', stateName: '', cityId: '', cityName: '',
+  stateId: '', stateName: '', cityId: '', cityName: '', locationLabel: 'Home',
   availableHours: '', skills: '', budgetRange: '',
   orgName: '', stage: '', registrationNumber: '', innovationArea: '',
+};
+
+const LOCATION_LABEL_PRESETS = ['Home', 'Work', 'Village', 'Other'] as const;
+const LOCATION_LABEL_ICONS: Record<string, string> = {
+  Home: '🏠', Work: '💼', Village: '🏘️', Other: '📍',
 };
 
 // ─── Role cards ──────────────────────────────────────────────────────────────
@@ -190,15 +196,19 @@ function SearchablePicker({
 
 function LocationStep({
   states, cities, loadingStates, loadingCities,
-  stateId, cityId,
-  onStateChange, onCityChange,
+  stateId, cityId, locationLabel,
+  onStateChange, onCityChange, onLabelChange,
 }: {
   states: LocationRow[]; cities: LocationRow[];
   loadingStates: boolean; loadingCities: boolean;
   stateId: string; stateName: string; cityId: string; cityName: string;
+  locationLabel: string;
   onStateChange: (id: string, name: string) => void;
   onCityChange: (id: string, name: string) => void;
+  onLabelChange: (label: string) => void;
 }) {
+  const isCustom = !LOCATION_LABEL_PRESETS.includes(locationLabel as typeof LOCATION_LABEL_PRESETS[number]);
+
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground text-center flex items-center justify-center gap-1">
@@ -222,6 +232,48 @@ function LocationStep({
           />
         </div>
       )}
+      <div className="space-y-2 pt-1">
+        <Label>Name this location <span className="text-muted-foreground font-normal">(optional)</span></Label>
+        <div className="flex flex-wrap gap-2">
+          {LOCATION_LABEL_PRESETS.map(preset => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => onLabelChange(preset)}
+              className={cn(
+                'flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 text-sm transition-all',
+                (!isCustom && locationLabel === preset)
+                  ? 'border-primary bg-primary/5 font-medium text-primary'
+                  : 'border-slate-200 bg-white hover:border-slate-300 text-foreground'
+              )}
+            >
+              <span>{LOCATION_LABEL_ICONS[preset]}</span>
+              {preset}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => onLabelChange('')}
+            className={cn(
+              'flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 text-sm transition-all',
+              isCustom
+                ? 'border-primary bg-primary/5 font-medium text-primary'
+                : 'border-slate-200 bg-white hover:border-slate-300 text-foreground'
+            )}
+          >
+            ✏️ Custom
+          </button>
+        </div>
+        {isCustom && (
+          <Input
+            autoFocus
+            placeholder="e.g. Grandma's village, Office 2…"
+            value={locationLabel}
+            onChange={e => onLabelChange(e.target.value)}
+            className="rounded-xl"
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -334,12 +386,24 @@ export function ProfileOnboarding({
     }));
 
   const buildMetadata = (): Record<string, unknown> => {
+    const locationId = state.cityId || state.stateId || null;
+    const locationName = state.cityName || state.stateName || null;
+    const savedLocation = locationId
+      ? [{
+          label: state.locationLabel || 'Home',
+          locationId,
+          locationName,
+          stateId: state.stateId || null,
+        }]
+      : [];
+
     const m: Record<string, unknown> = {
       causes: state.selectedCauses,
       stateId: state.stateId || null,
-      locationId: state.cityId || state.stateId || null,
-      locationName: state.cityName || state.stateName || null,
+      locationId,
+      locationName,
       locationState: state.stateName || null,
+      savedLocations: savedLocation,
     };
     if (state.roleSlug === 'volunteer') {
       m.availableHoursPerWeek = state.availableHours;
@@ -510,8 +574,10 @@ export function ProfileOnboarding({
             loadingStates={loadingStates} loadingCities={loadingCities}
             stateId={state.stateId} stateName={state.stateName}
             cityId={state.cityId} cityName={state.cityName}
+            locationLabel={state.locationLabel}
             onStateChange={(id, name) => setState(s => ({ ...s, stateId: id, stateName: name, cityId: '', cityName: '' }))}
             onCityChange={(id, name) => setState(s => ({ ...s, cityId: id, cityName: name }))}
+            onLabelChange={(label) => setState(s => ({ ...s, locationLabel: label }))}
           />
         )}
 

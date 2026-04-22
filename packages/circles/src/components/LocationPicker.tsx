@@ -41,10 +41,13 @@ export function LocationPicker({
   const [isOpen, setIsOpen] = useState(false);
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle');
   const [geoError, setGeoError] = useState<string | null>(null);
+  const [geoAvailable, setGeoAvailable] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const geoErrorTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const geoAvailable = typeof navigator !== 'undefined' && 'geolocation' in navigator;
+  useEffect(() => {
+    setGeoAvailable('geolocation' in navigator);
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQuery(inputValue.trim()), 300);

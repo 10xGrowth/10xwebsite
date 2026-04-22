@@ -50,6 +50,6 @@ export const appConfig: AppConfig = {
     { label: "Circles", href: "/circles", feature: "circles" },
     { label: "Community", href: "/community", feature: "community" },
     { label: "Changemakers", href: "/changemakers" },
-    { label: "About", href: "/#about" },
+    { label: "About", href: "/about-sevapremi" },
   ],
 };

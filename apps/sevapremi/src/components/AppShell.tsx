@@ -1,8 +1,8 @@
 'use client';
 
 import { usePathname } from "next/navigation";
-import { useAuth, ProfileSwitcher } from "@platform/auth";
-import { DashboardLayout } from "@platform/ui/components/dashboard";
+import { useAuth } from "@platform/auth";
+import { Sidebar } from "@platform/ui/components/dashboard";
 import { useDashboardMenu } from "@/hooks/use-dashboard-menu";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -18,11 +18,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (!loading && user && !isAuthRoute) {
     return (
-      <DashboardLayout menuItems={menuItems} profileSwitcher={<ProfileSwitcher />}>
-        <div className="flex-1 overflow-y-auto">
-          {children}
+      <>
+        <Navbar />
+        <div className="flex pt-16 min-h-screen">
+          <Sidebar menuItems={menuItems} />
+          <main className="flex-1 overflow-y-auto">
+            {children}
+          </main>
         </div>
-      </DashboardLayout>
+      </>
     );
   }
 

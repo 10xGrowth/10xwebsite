@@ -2,11 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, ProfileSwitcher, ProfileOnboarding, useUserProfiles } from "@platform/auth";
-import { DashboardLayout } from "@platform/ui/components/dashboard";
-import { useDashboardMenu } from "@/hooks/use-dashboard-menu";
+import { useAuth, ProfileOnboarding, useUserProfiles } from "@platform/auth";
 import { Loader2 } from "lucide-react";
-import { NotificationBell } from "@platform/community";
 
 export default function SevaPremiDashboardLayout({
   children,
@@ -16,7 +13,6 @@ export default function SevaPremiDashboardLayout({
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const { profiles, loading: profilesLoading, refetch } = useUserProfiles();
-  const menuItems = useDashboardMenu();
 
   useEffect(() => {
     if (!authLoading && !user) router.push("/login");
@@ -24,7 +20,7 @@ export default function SevaPremiDashboardLayout({
 
   if (authLoading || profilesLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="flex items-center justify-center py-20">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
       </div>
     );
@@ -32,20 +28,10 @@ export default function SevaPremiDashboardLayout({
 
   if (!user) return null;
 
-  // Hard gate: no profiles → full-screen onboarding wizard (no sidebar)
+  // Hard gate: no profiles → onboarding wizard
   if (profiles.length === 0) {
     return <ProfileOnboarding onComplete={refetch} />;
   }
 
-  return (
-    <DashboardLayout
-      menuItems={menuItems}
-      profileSwitcher={<ProfileSwitcher />}
-      headerActions={<NotificationBell />}
-    >
-      <div className="flex-1 overflow-y-auto">
-        {children}
-      </div>
-    </DashboardLayout>
-  );
+  return <>{children}</>;
 }

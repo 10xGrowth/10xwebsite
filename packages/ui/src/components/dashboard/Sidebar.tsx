@@ -167,7 +167,7 @@ export function Sidebar({ className, menuItems }: SidebarProps) {
       </aside>
 
       {/* Mobile Sidebar Toggle */}
-      <div className="md:hidden w-full sticky top-[80px] sm:top-[90px] z-30 bg-background/95 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-start gap-4 shadow-sm">
+      <div className="md:hidden w-full sticky top-16 z-30 bg-background/95 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-start gap-4 shadow-sm">
         <button
           onClick={() => setMobileOpen(true)}
           className="p-2 border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors flex items-center justify-center relative z-40"
@@ -193,7 +193,7 @@ export function Sidebar({ className, menuItems }: SidebarProps) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 250 }}
-              className="fixed top-0 left-0 z-[48] h-full w-64 bg-background border-r border-border pt-20 flex flex-col md:hidden shadow-2xl"
+              className="fixed top-0 left-0 z-[48] h-full w-64 bg-background border-r border-border pt-16 flex flex-col md:hidden shadow-2xl"
             >
               <button
                 onClick={() => setMobileOpen(false)}
