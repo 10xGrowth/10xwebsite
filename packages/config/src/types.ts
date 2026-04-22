@@ -64,6 +64,10 @@ export interface AppConfig {
   auth?: {
     google?: boolean;
     github?: boolean;
+    /** Show profile-type selector in signup form (default: true) */
+    showProfileTypeAtSignup?: boolean;
+    /** Path to redirect after email confirmation (default: '/login') */
+    confirmRedirectPath?: string;
   };
   /** Navigation links */
   navLinks: NavLink[];

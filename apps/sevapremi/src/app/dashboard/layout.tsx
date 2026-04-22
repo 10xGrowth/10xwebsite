@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, ProfileSwitcher } from "@platform/auth";
+import { useAuth, ProfileSwitcher, ProfileOnboarding, useUserProfiles } from "@platform/auth";
 import { DashboardLayout } from "@platform/ui/components/dashboard";
 import { useDashboardMenu } from "@/hooks/use-dashboard-menu";
+import { Loader2 } from "lucide-react";
 
 export default function SevaPremiDashboardLayout({
   children,
@@ -12,19 +13,27 @@ export default function SevaPremiDashboardLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const { profiles, loading: profilesLoading, refetch } = useUserProfiles();
   const menuItems = useDashboardMenu();
 
   useEffect(() => {
-    if (!loading && !user) router.push("/login");
-  }, [user, loading, router]);
+    if (!authLoading && !user) router.push("/login");
+  }, [user, authLoading, router]);
 
-  if (loading || !user) {
+  if (authLoading || profilesLoading) {
     return (
-      <div className="min-h-screen pt-32 flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary" />
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
       </div>
     );
+  }
+
+  if (!user) return null;
+
+  // Hard gate: no profiles → full-screen onboarding wizard (no sidebar)
+  if (profiles.length === 0) {
+    return <ProfileOnboarding onComplete={refetch} />;
   }
 
   return (

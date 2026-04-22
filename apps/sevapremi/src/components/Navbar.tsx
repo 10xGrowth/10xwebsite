@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X, MapPin, ChevronDown } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { getVisibleNavLinks, useAppConfig } from '@platform/config';
-import { UserMenu, useAuth } from '@platform/auth';
+import { UserMenu, useAuth, useUserProfiles, TYPE_COLORS } from '@platform/auth';
 import { useNotifications } from '@platform/community';
 import { useFeaturedLocations } from '@platform/circles';
 import type { FeaturedLocation } from '@platform/circles';
@@ -62,15 +62,25 @@ function SevaPremiLogo({ name }: { name: string }) {
 const Navbar = () => {
   const appConfig = useAppConfig();
   const { user } = useAuth();
+  const { activeProfile } = useUserProfiles();
   const { name } = appConfig;
   const pathname = usePathname();
   const router = useRouter();
   const { unreadCount } = useNotifications();
 
+  const activeProfileType = activeProfile?.profile_type?.slug ?? '';
+  const activeProfileLabel = activeProfile?.profile_type?.label ?? '';
+  const activeProfileLocation = (activeProfile?.metadata as Record<string, unknown> | null)?.locationName as string | undefined;
+
   const [scrolled, setScrolled]                   = useState(false);
   const [mobileOpen, setMobileOpen]               = useState(false);
   const [locationOpen, setLocationOpen]           = useState(false);
   const [selectedLocation, setSelectedLocation]   = useState('India');
+
+  // Sync location pill with active profile's locality
+  useEffect(() => {
+    if (activeProfileLocation) setSelectedLocation(activeProfileLocation);
+  }, [activeProfileLocation]);
   const [changemakerOpen, setChangemakerOpen]     = useState(false);
   const [mobileChangemakerOpen, setMobileChangemakerOpen] = useState(false);
 
@@ -296,10 +306,15 @@ const Navbar = () => {
                 </Link>
               );
             })}
+            {user && activeProfileType && (
+              <span className={`text-xs font-medium px-2.5 py-1 rounded-full border ${TYPE_COLORS[activeProfileType] ?? 'bg-slate-100 text-slate-600'}`}>
+                {activeProfileLabel}
+              </span>
+            )}
             {user && (
-              <UserMenu 
-                unreadCount={unreadCount} 
-                showNotifications={true} 
+              <UserMenu
+                unreadCount={unreadCount}
+                showNotifications={true}
               />
             )}
           </div>

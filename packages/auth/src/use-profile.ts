@@ -73,18 +73,27 @@ export function useUserProfiles(options?: { allApps?: boolean }) {
   const [profiles, setProfiles] = useState<UserProfileWithType[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Load from localStorage on mount
+  // Load from localStorage (fast) or auth metadata (cross-device) on mount
   useEffect(() => {
-    if (user && currentAppSlug) {
-      const savedId = localStorage.getItem(`active_profile_${user.id}_${currentAppSlug}`);
-      if (savedId) setActiveProfileIdState(savedId);
+    if (!user || !currentAppSlug) return;
+    const lsKey = `active_profile_${user.id}_${currentAppSlug}`;
+    const fromLS = localStorage.getItem(lsKey);
+    if (fromLS) {
+      setActiveProfileIdState(fromLS);
+    } else {
+      // Fall back to auth metadata (persisted across devices)
+      const fromMeta = (user.user_metadata as Record<string, string> | undefined)?.[`active_profile_${currentAppSlug}`];
+      if (fromMeta) setActiveProfileIdState(fromMeta);
     }
   }, [user, currentAppSlug]);
 
   const setActiveProfileId = (id: string) => {
     setActiveProfileIdState(id);
     if (user && currentAppSlug) {
-      localStorage.setItem(`active_profile_${user.id}_${currentAppSlug}`, id);
+      const lsKey = `active_profile_${user.id}_${currentAppSlug}`;
+      localStorage.setItem(lsKey, id);
+      // Persist to auth metadata for cross-device sync (fire-and-forget)
+      supabase.auth.updateUser({ data: { [`active_profile_${currentAppSlug}`]: id } });
     }
   };
 

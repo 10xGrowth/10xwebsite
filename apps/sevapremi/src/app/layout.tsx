@@ -3,8 +3,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 import { AppProviders } from "@/components/AppProviders";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { AppShell } from "@/components/AppShell";
 import ChatWidget from "@/components/ChatWidget";
 
 export const viewport: Viewport = {
@@ -94,9 +93,9 @@ export default function RootLayout({
           `}
         </Script>
         <AppProviders>
-          <Navbar />
-          {children}
-          <Footer />
+          <AppShell>
+            {children}
+          </AppShell>
           <ChatWidget />
         </AppProviders>
       </body>

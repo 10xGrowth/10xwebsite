@@ -23,4 +23,5 @@ export { SocialAuth } from "./SocialAuth";
 export { AuthProvider } from "./AuthProvider";
 export { AuthSyncProvider } from "./AuthSyncProvider";
 export { ProfileOnboarding } from "./ProfileOnboarding";
+export { AvatarUpload } from "./AvatarUpload";
 

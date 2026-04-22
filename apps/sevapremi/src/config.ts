@@ -6,7 +6,8 @@ export const appConfig: AppConfig = {
   domain: "sevapremi.com",
   logo: "/sevapremi-logo.jpg",
   email: "info@sevapremi.com",
-  auth: { google: true },
+  auth: { google: true, showProfileTypeAtSignup: false, confirmRedirectPath: '/dashboard' },
+  allowedProfileTypes: ['volunteer', 'donor', 'startup', 'ngo-founder', 'innovator'],
   features: {
     stories: {
       enabled: false,

@@ -69,6 +69,11 @@ async function seed() {
     { slug: "organizer", label: "Organizer" },
     { slug: "donor", label: "Donor" },
     { slug: "ngo", label: "NGO" },
+    { slug: "startup", label: "Startup Founder" },
+    { slug: "innovator", label: "Innovator" },
+    { slug: "ngo-founder", label: "NGO Founder" },
+    { slug: "ngo-staff", label: "NGO Staff" },
+    { slug: "change-leader", label: "ChangeLeader" },
   ];
 
   const typeMap: Record<string, string> = {};
