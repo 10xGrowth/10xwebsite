@@ -3,15 +3,15 @@
 import { useEffect, useState, useRef } from "react";
 import { useAuth, useUserProfiles } from "@platform/auth";
 import { useAppConfig } from "@platform/config";
+import { useToast } from "@platform/ui";
 import { callLLMStream, fetchChatHistory, saveChatMessage } from "./client";
-import { syncAllKnowledgeAction } from "./rag-service";
 import type { LLMMessage, ChatWidgetConfig } from "./types";
 
 export function ChatWidget({ config, variant = 'floating' }: { config: ChatWidgetConfig; variant?: 'floating' | 'inline' }) {
   const inline = variant === 'inline';
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
-  
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -21,13 +21,13 @@ export function ChatWidget({ config, variant = 'floating' }: { config: ChatWidge
   return <ChatWidgetContent config={config} variant={variant} open={open} setOpen={setOpen} />;
 }
 
-function ChatWidgetContent({ 
-  config, 
-  variant, 
-  open, 
-  setOpen 
-}: { 
-  config: ChatWidgetConfig; 
+function ChatWidgetContent({
+  config,
+  variant,
+  open,
+  setOpen
+}: {
+  config: ChatWidgetConfig;
   variant: 'floating' | 'inline';
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -35,6 +35,7 @@ function ChatWidgetContent({
   const inline = variant === 'inline';
   const { user } = useAuth();
   const { profiles, updateProfile, refetch } = useUserProfiles();
+  const { toast } = useToast();
   const appConfig = useAppConfig();
   const storagePrefix = appConfig.slug;
 
@@ -52,8 +53,21 @@ function ChatWidgetContent({
     }
   }, [storagePrefix]);
 
-  const aiProvider = _dbProvider || (localProvider ?? undefined);
-  const aiApiKey = _dbKey || (localKey ?? undefined);
+  // Preference: 1. DB Key, 2. Local Key
+  const aiProvider = (_dbProvider || localProvider || "groq").trim();
+  const aiApiKey = (_dbKey || localKey || "").trim();
+  const hasKey = aiApiKey.length > 0;
+
+  useEffect(() => {
+    console.log(`[ChatWidget] Auth State:`, {
+      hasUser: !!user,
+      profileId: profile?.id,
+      dbKey: !!_dbKey,
+      localKey: !!localKey,
+      resolvedProvider: aiProvider,
+      resolvedKey: !!aiApiKey
+    });
+  }, [user, profile, _dbKey, localKey, aiProvider, aiApiKey]);
 
   const isOpen = inline || open;
   const [msgs, setMsgs] = useState<LLMMessage[]>([]);
@@ -63,14 +77,19 @@ function ChatWidgetContent({
   const endRef = useRef<HTMLDivElement>(null);
 
   const [showSettings, setShowSettings] = useState(false);
-  const [tempProvider, setTempProvider] = useState("groq");
-  const [tempKey, setTempKey] = useState("");
+  const [tempProvider, setTempProvider] = useState(aiProvider || "groq");
+  const [tempKey, setTempKey] = useState(aiApiKey || "");
   const [saving, setSaving] = useState(false);
-  const [syncing, setSyncing] = useState(false);
-  const [syncMessage, setSyncMessage] = useState("");
 
   // We no longer auto-show settings to avoid interrupting the user experience.
   // The user can manually click the gear icon to set their API key.
+
+  useEffect(() => {
+    if (showSettings) {
+      setTempProvider(aiProvider || "groq");
+      setTempKey(aiApiKey || "");
+    }
+  }, [showSettings, aiProvider, aiApiKey]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -97,13 +116,14 @@ function ChatWidgetContent({
 
       setTimeout(() => {
         const reply = config.getStaticResponse(message);
-        setMsgs([...next, { role: "assistant", content: reply }]);
+        const hint = "\n\n(To unlock full AI capabilities, click the gear icon in the top right to set your API key.)";
+        setMsgs([...next, { role: "assistant", content: reply + hint }]);
         setLoading(false);
       }, 600);
       return;
     }
 
-    if (user && (!aiProvider || !aiApiKey)) {
+    if (user && !hasKey) {
       const next: LLMMessage[] = [...msgs, { role: "user", content: message }];
       setMsgs(next);
       setInput("");
@@ -111,7 +131,8 @@ function ChatWidgetContent({
 
       setTimeout(() => {
         const reply = config.getStaticResponse(message);
-        setMsgs([...next, { role: "assistant", content: reply }]);
+        const hint = "\n\n(To unlock full AI capabilities, click the gear icon in the top right to set your API key.)";
+        setMsgs([...next, { role: "assistant", content: reply + hint }]);
         setLoading(false);
       }, 1500);
       return;
@@ -120,7 +141,7 @@ function ChatWidgetContent({
     const next: LLMMessage[] = [...msgs, { role: "user", content: message }];
     setMsgs(next);
     setInput("");
-    
+
     let currentSessionId = sessionId;
     if (user) {
       saveChatMessage(user.id, storagePrefix, currentSessionId, { role: "user", content: message })
@@ -134,16 +155,16 @@ function ChatWidgetContent({
 
     setLoading(true);
     const assistantMsgIndex = next.length;
-    
+
     // Add an empty assistant message to be filled
     setMsgs([...next, { role: "assistant", content: "" }]);
 
     try {
       const reply = await callLLMStream(
-        next, 
-        { 
-          userName: user.user_metadata?.full_name || user.email?.split("@")[0] || "", 
-          aiProvider, 
+        next,
+        {
+          userName: user.user_metadata?.full_name || user.email?.split("@")[0] || "",
+          aiProvider,
           aiApiKey,
           appSlug: appConfig.slug
         },
@@ -156,16 +177,20 @@ function ChatWidgetContent({
           });
         }
       );
-      
+
       if (user) {
-         saveChatMessage(user.id, storagePrefix, currentSessionId, { role: "assistant", content: reply });
+        saveChatMessage(user.id, storagePrefix, currentSessionId, { role: "assistant", content: reply });
       }
     } catch (err: any) {
       setLoading(false);
       let errorMsg = `Error: ${err.message || 'Failed to call LLM'}`;
+      if (err.status) {
+        errorMsg += ` (Status: ${err.status})`;
+      }
+
       if (err.status === 401 || err.status === 429) {
-         errorMsg = "It looks like your API key is invalid or has reached its limit. Please update it to continue chatting.";
-         setShowSettings(true);
+        errorMsg = `[${err.status}] It looks like your API key is invalid or has reached its limit. Please update it or wait a minute before trying again.`;
+        setShowSettings(true);
       }
       setMsgs(prev => {
         const nextMsgs = [...prev];
@@ -190,42 +215,33 @@ function ChatWidgetContent({
           },
         });
         await refetch();
-      } else if (typeof window !== 'undefined') {
+      }
+
+      // Always update local state for immediate UI feedback
+      if (typeof window !== 'undefined') {
         localStorage.setItem(`${storagePrefix}_aiProvider`, tempProvider);
         localStorage.setItem(`${storagePrefix}_aiApiKey`, tempKey);
         setLocalProvider(tempProvider);
         setLocalKey(tempKey);
       }
+
+      toast({
+        title: "Settings Saved",
+        description: "Your AI API key has been updated successfully.",
+      });
+
       setShowSettings(false);
+    } catch (err: any) {
+      toast({
+        title: "Save Failed",
+        description: err.message || "Could not save settings.",
+        variant: "destructive"
+      });
     } finally {
       setSaving(false);
     }
   }
 
-  async function handleSync() {
-    if (!aiApiKey || aiProvider !== 'gemini') {
-       setSyncMessage("You must save a valid Gemini API key first.");
-       return;
-    }
-    setSyncing(true);
-    setSyncMessage("Syncing platform knowledge... This may take a minute.");
-    try {
-      // Find the app ID based on the slug. Since we are in the widget, we need the app ID, but syncAllKnowledgeAction 
-      // uses the app ID, OR we can modify it to use the appSlug to find the ID.
-      // Wait, we can just pass appConfig.id if it's available, otherwise we use appSlug and resolve it in action.
-      // I will update rag-service to find appId by slug internally. For now pass appConfig.slug.
-      const res = await syncAllKnowledgeAction(aiApiKey, appConfig.slug);
-      if (res.success) {
-        setSyncMessage(res.message || "Sync successful!");
-      } else {
-        setSyncMessage("Sync failed: " + res.error);
-      }
-    } catch (e: any) {
-      setSyncMessage("Sync failed: " + e.message);
-    } finally {
-      setSyncing(false);
-    }
-  }
 
   const greeting =
     user && user.user_metadata?.full_name
@@ -233,11 +249,11 @@ function ChatWidgetContent({
       : config.guestGreeting;
 
   const chatPanel = (
-    <div 
+    <div
       className={inline ? "flex flex-col h-full w-full bg-background" : "fixed bottom-24 right-6 w-[400px] h-[640px] max-w-[calc(100vw-48px)] max-h-[calc(100vh-120px)] bg-background/70 backdrop-blur-xl rounded-[32px] shadow-[0_32px_80px_rgba(0,0,0,0.4)] flex flex-col border border-white/10 overflow-hidden transition-all duration-500 ease-out"}
       style={!inline ? { zIndex: 100000, position: 'fixed', bottom: '100px', right: '30px', width: '400px', height: '640px' } : {}}
     >
-      <div 
+      <div
         className="bg-primary/80 text-primary-foreground px-8 py-5 flex-shrink-0 flex justify-between items-center shadow-2xl backdrop-blur-md border-b border-white/5 relative overflow-hidden"
         style={{ backgroundColor: 'hsl(var(--primary, 204 56% 59%) / 0.8)' }}
       >
@@ -247,28 +263,35 @@ function ChatWidgetContent({
           <div className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.5)]"></span>
             <span className="text-xs opacity-70 uppercase tracking-[0.2em] font-bold">
-              {aiProvider === 'gemini' ? "✦ Context Aware AI" : "⚡️ Fast Chat AI"}
+              ✦ AI Assistant
             </span>
           </div>
         </div>
-        <button 
-          onClick={() => setShowSettings(!showSettings)} 
+        <button
+          onClick={() => setShowSettings(!showSettings)}
           className="group relative p-2.5 hover:bg-white/10 rounded-2xl transition-all duration-300 active:scale-90"
           title="Update API Key / Settings"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-hover:rotate-90 transition-transform duration-500"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-hover:rotate-90 transition-transform duration-500"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
         </button>
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-3 min-h-0 bg-background text-foreground">
         {showSettings ? (
           <div className="flex flex-col">
-            <form onSubmit={saveSettings} className="space-y-4 p-1">
+            <div className="flex items-center justify-between mb-2 px-1">
               <h3 className="text-sm font-bold">Settings</h3>
-              <select value={tempProvider} onChange={e => setTempProvider(e.target.value)} className="w-full text-xs p-2 rounded border bg-background">
-                <option value="groq">Groq</option>
-                <option value="gemini">Gemini</option>
-                <option value="openai">OpenAI</option>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${hasKey ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-500 border border-amber-500/20'}`}>
+                {hasKey ? '● API Key Active' : '○ Missing API Key'}
+              </span>
+            </div>
+            <form onSubmit={saveSettings} className="space-y-4 p-1">
+              <select value={tempProvider} onChange={e => setTempProvider(e.target.value)} className="w-full text-xs p-2 rounded border bg-background text-foreground">
+                <option value="groq">Groq (Recommended)</option>
+                <option value="gemini">Gemini 2.0 Flash</option>
+                <option value="gemini-lite">Gemini 2.0 Flash-Lite</option>
+                <option value="gemini-pro">Gemini 2.5 Pro</option>
+                <option value="openai">OpenAI GPT-4o Mini</option>
               </select>
               <input type="password" value={tempKey} onChange={e => setTempKey(e.target.value)} placeholder="API Key" className="w-full text-xs p-2 rounded border bg-background" />
               <div className="flex gap-2">
@@ -276,25 +299,6 @@ function ChatWidgetContent({
                 {aiProvider && <button type="button" onClick={() => setShowSettings(false)} className="flex-1 text-xs bg-muted p-2 rounded">Cancel</button>}
               </div>
             </form>
-            
-            {aiProvider === 'gemini' && aiApiKey && (
-              <div className="mt-4 p-4 border-t border-border/10 space-y-3">
-                <h3 className="text-sm font-bold">Vector Knowledge Sync</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  RAG requires your platform data to be vectorized. Click below to synchronize your Posts and Circles with the AI database using your Gemini key.
-                </p>
-                <button 
-                  onClick={handleSync}
-                  disabled={syncing}
-                  className="w-full text-xs font-semibold px-4 py-2 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 border border-emerald-500/20 rounded transition-colors disabled:opacity-50"
-                >
-                  {syncing ? "Synchronizing Data..." : "Run Knowledge Sync Now"}
-                </button>
-                {syncMessage && (
-                  <p className="text-[10px] text-emerald-500 mt-1">{syncMessage}</p>
-                )}
-              </div>
-            )}
           </div>
         ) : (
           <>
@@ -302,13 +306,12 @@ function ChatWidgetContent({
               {greeting}
             </div>
             {msgs.map((m, i) => m.content && (
-              <div 
-                key={i} 
-                className={`p-4 rounded-2xl text-sm leading-relaxed shadow-sm max-w-[90%] ${
-                  m.role === 'user' 
-                    ? 'bg-primary text-primary-foreground ml-auto rounded-tr-none' 
+              <div
+                key={i}
+                className={`p-4 rounded-2xl text-sm leading-relaxed shadow-sm max-w-[90%] ${m.role === 'user'
+                    ? 'bg-primary text-primary-foreground ml-auto rounded-tr-none'
                     : 'bg-muted/50 rounded-tl-none border border-border/50 text-foreground/90'
-                }`}
+                  }`}
                 style={m.role === 'user' ? { backgroundColor: 'hsl(var(--primary))', fontSize: '13px' } : { fontSize: '13px' }}
               >
                 {m.content}
@@ -322,7 +325,7 @@ function ChatWidgetContent({
               </div>
             )}
             <div ref={endRef} />
-            
+
             {msgs.length === 0 && config.suggestedQuestions?.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-4 px-1">
                 {config.suggestedQuestions.map((q, i) => (
@@ -342,20 +345,20 @@ function ChatWidgetContent({
       </div>
 
       <div className="p-4 border-t border-border/30 flex gap-3 bg-background/50 backdrop-blur-sm">
-        <input 
-          value={input} 
-          onChange={e => setInput(e.target.value)} 
-          onKeyDown={e => e.key === 'Enter' && send()} 
-          placeholder="Type a message..." 
+        <input
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && send()}
+          placeholder="Type a message..."
           className="flex-1 text-sm px-4 py-3 rounded-2xl border border-border/50 bg-background/50 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/50"
           style={{ fontSize: '13px' }}
         />
-        <button 
-          onClick={() => send()} 
+        <button
+          onClick={() => send()}
           className="bg-primary text-primary-foreground w-12 h-12 rounded-xl flex items-center justify-center shadow-lg hover:shadow-primary/20 hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-50"
           style={{ backgroundColor: 'hsl(var(--primary))' }}
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></svg>
         </button>
       </div>
     </div>
@@ -368,7 +371,7 @@ function ChatWidgetContent({
       <button
         onClick={() => setOpen(!open)}
         className="fixed z-[100001] w-14 h-14 rounded-full shadow-2xl flex items-center justify-center cursor-pointer border-none outline-none appearance-none"
-        style={{ 
+        style={{
           position: 'fixed',
           bottom: '24px',
           right: '24px',
