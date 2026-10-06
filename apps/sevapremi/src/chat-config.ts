@@ -31,6 +31,6 @@ export const chatConfig: ChatWidgetConfig = {
       response = "I'm here to help you navigate SevaPremi and find ways to take action! For more complex or personalized AI guidance on your cause, please connect your AI API key.";
     }
 
-    return `${response} \n\n(To unlock full AI capabilities, click the gear icon in the top right to set your API key.)`;
+    return response;
   },
 };

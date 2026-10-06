@@ -30,6 +30,6 @@ export const chatConfig: ChatWidgetConfig = {
       response = "I can help you with basic information about SaSarjan! For more complex or personalized AI assistance, please connect your AI API key.";
     }
 
-    return `${response} \n\n(To unlock full AI capabilities, click the gear icon in the top right to set your API key.)`;
+    return response;
   },
 };

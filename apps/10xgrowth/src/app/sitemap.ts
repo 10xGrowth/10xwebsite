@@ -31,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    { url: `${baseUrl}/e31-czar-secure-ai-appliance`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     {
       url: `${baseUrl}/services/growth-operating-system`,
       lastModified,

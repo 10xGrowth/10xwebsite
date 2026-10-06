@@ -1123,12 +1123,12 @@ async function seed() {
   const c10Locs = {
     bengaluru: locationIdMap["IN-KA:Bengaluru"],
     hyderabad: locationIdMap["IN-TS:Hyderabad"],
-    kolkata:   locationIdMap["IN-WB:Kolkata"],
-    chennai:   locationIdMap["IN-TN:Chennai"],
-    jaipur:    locationIdMap["IN-RJ:Jaipur"],
-    pune:      locationIdMap["IN-MH:Pune"],
-    kochi:     locationIdMap["IN-KL:Kochi"],
-    delhi:     locationIdMap["IN-DL:Delhi"],
+    kolkata: locationIdMap["IN-WB:Kolkata"],
+    chennai: locationIdMap["IN-TN:Chennai"],
+    jaipur: locationIdMap["IN-RJ:Jaipur"],
+    pune: locationIdMap["IN-MH:Pune"],
+    kochi: locationIdMap["IN-KL:Kochi"],
+    delhi: locationIdMap["IN-DL:Delhi"],
   };
 
   await seedCityCircle({

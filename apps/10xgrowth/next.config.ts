@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
     "@platform/api-contract",
     "@platform/tailwind-config",
   ],
+  async redirects() {
+    return [
+      { source: "/e31", destination: "/e31-czar-secure-ai-appliance", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },

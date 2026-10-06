@@ -30,6 +30,6 @@ export const chatConfig: ChatWidgetConfig = {
       response = "I can help you with basic growth strategies and information about 10xGrowth! For more complex or personalized AI advising, please connect your AI API key.";
     }
 
-    return `${response} \n\n(To unlock full AI growth capabilities, click the gear icon in the top right to set your API key.)`;
+    return response;
   },
 };

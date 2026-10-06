@@ -84,3 +84,6 @@ If you need to update a policy (for example, to allow Circle Creators to see mor
 - **Missing `user_id`**: If a table doesn't have a `user_id` column, you must "join" to a table that does (see the `wallet_transactions` example above).
 - **Infinite Loops**: Avoid using a table in its own policy without careful logic (e.g., checking `global_profiles` while inside a `global_profiles` policy).
 - **Service Role**: Remember that your Next.js backend (using the `service_role` key or a direct connection) **bypasses** RLS. RLS only applies to the `authenticated` and `anon` roles.
+
+Prevention from password leaks:
+In supabase, go to authentication --> attack protection --> Enable prevent use of leaked passwords.
