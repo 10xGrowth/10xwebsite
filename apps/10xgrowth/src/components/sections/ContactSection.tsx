@@ -4,7 +4,7 @@ import { useForm, type ControllerRenderProps } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { insertInquirySchema, insertSubscriberSchema, type InsertInquiry, type InsertSubscriber } from "@platform/db";
+import { contactSchema, newsletterSchema, type ContactInput, type NewsletterInput } from "@/lib/forms";
 import { useContact } from "@/hooks/use-contact";
 import { useNewsletter } from "@/hooks/use-newsletter";
 import { Button } from "@platform/ui/components/button";
@@ -13,24 +13,24 @@ import { Textarea } from "@platform/ui/components/textarea";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@platform/ui/components/form";
 
 export function ContactSection() {
-  const contactForm = useForm<InsertInquiry>({
-    resolver: zodResolver(insertInquirySchema),
+  const contactForm = useForm<ContactInput>({
+    resolver: zodResolver(contactSchema),
     defaultValues: { name: "", email: "", message: "", phone: "" },
   });
 
-  const newsletterForm = useForm<InsertSubscriber>({
-    resolver: zodResolver(insertSubscriberSchema),
+  const newsletterForm = useForm<NewsletterInput>({
+    resolver: zodResolver(newsletterSchema),
     defaultValues: { email: "" },
   });
 
   const contactMutation = useContact();
   const newsletterMutation = useNewsletter();
 
-  const onContactSubmit = (data: InsertInquiry) => {
+  const onContactSubmit = (data: ContactInput) => {
     contactMutation.mutate(data, { onSuccess: () => contactForm.reset() });
   };
 
-  const onNewsletterSubmit = (data: InsertSubscriber) => {
+  const onNewsletterSubmit = (data: NewsletterInput) => {
     newsletterMutation.mutate(data, { onSuccess: () => newsletterForm.reset() });
   };
 
@@ -77,7 +77,7 @@ export function ContactSection() {
                   <FormField
                     control={newsletterForm.control}
                     name="email"
-                    render={({ field }: { field: ControllerRenderProps<InsertSubscriber, "email"> }) => (
+                    render={({ field }: { field: ControllerRenderProps<NewsletterInput, "email"> }) => (
                       <FormItem className="flex-1">
                         <FormControl>
                           <Input
@@ -115,7 +115,7 @@ export function ContactSection() {
                 <FormField
                   control={contactForm.control}
                   name="name"
-                  render={({ field }: { field: ControllerRenderProps<InsertInquiry, "name"> }) => (
+                  render={({ field }: { field: ControllerRenderProps<ContactInput, "name"> }) => (
                     <FormItem>
                       <FormControl>
                         <Input
@@ -132,7 +132,7 @@ export function ContactSection() {
                   <FormField
                     control={contactForm.control}
                     name="email"
-                    render={({ field }: { field: ControllerRenderProps<InsertInquiry, "email"> }) => (
+                    render={({ field }: { field: ControllerRenderProps<ContactInput, "email"> }) => (
                       <FormItem>
                         <FormControl>
                           <Input
@@ -148,7 +148,7 @@ export function ContactSection() {
                   <FormField
                     control={contactForm.control}
                     name="phone"
-                    render={({ field }: { field: ControllerRenderProps<InsertInquiry, "phone"> }) => (
+                    render={({ field }: { field: ControllerRenderProps<ContactInput, "phone"> }) => (
                       <FormItem>
                         <FormControl>
                           <Input
@@ -166,7 +166,7 @@ export function ContactSection() {
                 <FormField
                   control={contactForm.control}
                   name="message"
-                  render={({ field }: { field: ControllerRenderProps<InsertInquiry, "message"> }) => (
+                  render={({ field }: { field: ControllerRenderProps<ContactInput, "message"> }) => (
                     <FormItem>
                       <FormControl>
                         <Textarea

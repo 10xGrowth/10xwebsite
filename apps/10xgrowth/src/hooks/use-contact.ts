@@ -1,14 +1,14 @@
 'use client';
 
 import { useMutation } from "@tanstack/react-query";
-import { type InsertInquiry } from "@platform/db";
+import { type ContactInput } from "@/lib/forms";
 import { useToast } from "@platform/ui";
 
 export function useContact() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (data: InsertInquiry) => {
+    mutationFn: async (data: ContactInput) => {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

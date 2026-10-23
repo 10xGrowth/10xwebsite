@@ -5,25 +5,11 @@ import Link from 'next/link';
 import { useAppConfig } from '@platform/config';
 import { cn } from '../utils';
 
-const accentBySlug: Record<string, { heroFrom: string; heroTo: string; chip: string; link: string }> = {
-  '10xgrowth': {
-    heroFrom: 'from-[#0A1628]',
-    heroTo: 'to-[#0F2540]',
-    chip: 'bg-blue-500/10 text-blue-300 border-blue-400/20',
-    link: 'text-blue-600 hover:text-blue-700',
-  },
-  'sasarjan': {
-    heroFrom: 'from-[#0F172A]',
-    heroTo: 'to-[#1E1B3A]',
-    chip: 'bg-purple-500/10 text-purple-300 border-purple-400/20',
-    link: 'text-purple-600 hover:text-purple-700',
-  },
-  'sevapremi': {
-    heroFrom: 'from-[#0D2626]',
-    heroTo: 'to-[#113C3C]',
-    chip: 'bg-teal-500/10 text-teal-300 border-teal-400/20',
-    link: 'text-teal-700 hover:text-teal-800',
-  },
+const accent = {
+  heroFrom: 'from-[#0A1628]',
+  heroTo: 'to-[#0F2540]',
+  chip: 'bg-blue-500/10 text-blue-300 border-blue-400/20',
+  link: 'text-blue-600 hover:text-blue-700',
 };
 
 export interface LegalArticleProps {
@@ -34,8 +20,7 @@ export interface LegalArticleProps {
 }
 
 export function LegalArticle({ title, subtitle, updatedDate, children }: LegalArticleProps) {
-  const { slug, name, email } = useAppConfig();
-  const accent = accentBySlug[slug] ?? accentBySlug['10xgrowth'];
+  const { name, email } = useAppConfig();
 
   return (
     <>

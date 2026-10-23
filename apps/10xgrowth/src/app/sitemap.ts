@@ -2,9 +2,8 @@ import type { MetadataRoute } from "next";
 
 type Entry = [path: string, changeFrequency: "weekly" | "monthly" | "yearly", priority: number];
 
-// Every public, indexable page. Auth, dashboard and profile routes are
-// intentionally left out (they're noindex / disallowed in robots.ts), as is
-// /our-vision, and redirect-only routes like
+// Every public, indexable page. /our-vision is intentionally left out
+// (disallowed in robots.ts), as are redirect-only routes like
 // /services/continuous-innovation-framework. Add new pages here when you
 // create them.
 const pages: Entry[] = [
@@ -35,11 +34,6 @@ const pages: Entry[] = [
   ["/services/zoho-business-operating-system", "monthly", 0.7],
   ["/vertical/Higher-Education", "monthly", 0.7],
 
-  // Community directories
-  ["/community", "weekly", 0.6],
-  ["/jobs", "weekly", 0.6],
-  ["/problems", "weekly", 0.6],
-  ["/solutions", "weekly", 0.6],
 
   // Legal
   ["/privacy", "yearly", 0.3],

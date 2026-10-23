@@ -1,19 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { api } from "@platform/api-contract";
 import { z } from "zod";
-import { storage } from "@platform/db/server";
+import { newsletterSchema } from "@/lib/forms";
+import { createNotionSubmission } from "@/lib/notion";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const input = api.newsletter.subscribe.input.parse(body);
+    const input = newsletterSchema.parse(body);
 
-    const existing = await storage.getSubscriberByEmail(input.email);
-    if (existing) {
-      return NextResponse.json({ message: "Already subscribed" }, { status: 200 });
-    }
-
-    await storage.createSubscriber(input);
+    await createNotionSubmission({
+      type: "Newsletter",
+      name: input.email,
+      email: input.email,
+    });
 
     return NextResponse.json({ message: "Subscribed successfully" }, { status: 201 });
   } catch (err) {

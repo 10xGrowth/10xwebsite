@@ -4,45 +4,18 @@
   "scripts": {
     "dev": "turbo run dev",
     "dev:10x": "turbo run dev --filter=10xgrowth-website",
-    "dev:sasarjan": "turbo run dev --filter=sasarjan-website",
-    "dev:sevapremi": "turbo run dev --filter=sevapremi-website",
     "build": "turbo run build",
     "build:10x": "turbo run build --filter=10xgrowth-website",
-    "build:sasarjan": "turbo run build --filter=sasarjan-website",
-    "build:sevapremi": "turbo run build --filter=sevapremi-website",
     "check": "turbo run check",
     "check:10x": "turbo run check --filter=10xgrowth-website",
-    "check:sasarjan": "turbo run check --filter=sasarjan-website",
-    "check:sevapremi": "turbo run check --filter=sevapremi-website",
-    "db:push": "dotenv -e apps/10xgrowth/.env.local -- drizzle-kit push --force",
-    "db:push:prod": "dotenv -e apps/10xgrowth/.env.production -- drizzle-kit push --force",
-    "db:seed": "dotenv -e apps/10xgrowth/.env.local -- tsx packages/db/src/seed.ts",
-    "db:seed:prod": "dotenv -e apps/10xgrowth/.env.production -- tsx packages/db/src/seed.ts",
 
     "git-deploy": "bash scripts/git-deploy.sh",
-    "deploy": "bash scripts/deploy.sh all",
-    "deploy:10x": "bash scripts/deploy.sh 10xgrowth",
-    "deploy:sasarjan": "bash scripts/deploy.sh sasarjan",
-    "deploy:sevapremi": "bash scripts/deploy.sh sevapremi",
-    "deploy:preview": "bash scripts/deploy.sh all preview",
-    "deploy:10x:preview": "bash scripts/deploy.sh 10xgrowth preview",
-    "deploy:sasarjan:preview": "bash scripts/deploy.sh sasarjan preview",
-    "deploy:sevapremi:preview": "bash scripts/deploy.sh sevapremi preview",
-
-    "dev:devtools": "turbo run dev --filter=devtools-website",
-    "build:devtools": "turbo run build --filter=devtools-website"
+    "deploy": "bash scripts/deploy.sh 10xgrowth",
+    "deploy:preview": "bash scripts/deploy.sh 10xgrowth preview"
   },
 
   "devDependencies": {
-    "dotenv-cli": "^11.0.0",
-    "drizzle-kit": "^0.31.8",
-    "tsx": "^4.21.0",
     "turbo": "^2.4.0"
   },
-  "packageManager": "pnpm@9.15.0",
-  "overrides": {
-    "drizzle-kit": {
-      "@esbuild-kit/esm-loader": "npm:tsx@^4.20.4"
-    }
-  }
+  "packageManager": "pnpm@9.15.0"
 }

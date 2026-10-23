@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 import { AppProviders } from "@/components/AppProviders";
-import ChatWidget from "@/components/ChatWidget";
 import davidImage from "@/assets/david.jpeg";
 
 export const viewport: Viewport = {
@@ -106,7 +105,6 @@ export default function RootLayout({
       <body className="overflow-x-hidden" suppressHydrationWarning>
         <AppProviders>
           {children}
-          <ChatWidget />
         </AppProviders>
       </body>
     </html>

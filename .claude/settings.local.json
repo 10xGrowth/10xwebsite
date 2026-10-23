@@ -108,21 +108,31 @@
       "Bash(netstat -ano)",
       "Bash(findstr \":3002\")",
       "Bash(taskkill /PID 4972 /F)",
-      "PowerShell(Stop-Process -Id 4972 -Force)"
-    ]
-  },
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node .claude/hooks/doc-reminder.js",
-            "timeout": 5
-          }
-        ]
-      }
+      "PowerShell(Stop-Process -Id 4972 -Force)",
+      "PowerShell(git pull --ff-only)",
+      "PowerShell(Get-Content apps/10xgrowth/public/sitemap.xml -TotalCount 15; \\(Get-Content apps/10xgrowth/public/sitemap.xml | Measure-Object -Line\\).Lines; Get-Content apps/10xgrowth/public/robots.txt; Get-Content apps/10xgrowth/src/app/robots.ts)",
+      "PowerShell(Rename-Item apps/10xgrowth/public/e31/czar-first-look.jpg e31-czar-sovereign-ai-appliance.jpg)",
+      "PowerShell(pnpm turbo run check --filter=10xgrowth-website 2>&1)",
+      "PowerShell(Get-Content apps/10xgrowth/src/app/globals.css | Select-Object -Last 25; \\(Get-Content apps/10xgrowth/src/app/globals.css\\).Count)",
+      "PowerShell(git add apps/10xgrowth/next.config.ts apps/10xgrowth/public/sitemap.xml apps/10xgrowth/src/app/globals.css apps/10xgrowth/src/app/sitemap.ts apps/10xgrowth/public/e31 apps/10xgrowth/src/app/e31-czar-secure-ai-appliance apps/10xgrowth/src/components/e31 apps/10xgrowth/src/views/E31Czar.tsx)",
+      "PowerShell(git push fork pre-main 2>&1)",
+      "PowerShell(git push origin pre-main 2>&1)",
+      "PowerShell(git commit -q -F \"C:\\\\Users\\\\ajay\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-ajay-OneDrive-Desktop-Happy-Coder-10xwebsite\\\\e44f2533-7843-4f15-b2e3-b2992cf16a3f\\\\scratchpad\\\\commit-msg.txt\")",
+      "PowerShell(gh api \"repos/ajaysanghani/10xwebsite/deployments?sha=28ebb9b0\" --jq '.[] | [.environment, .id] | @tsv' 2>&1)",
+      "PowerShell(gh api repos/ajaysanghani/10xwebsite/commits/pre-main/statuses --jq '.[] | [.context, .state, .target_url] | @tsv' 2>&1)",
+      "PowerShell(gh api repos/ajaysanghani/10xwebsite --jq .default_branch)",
+      "PowerShell($d = gh api \"repos/ajaysanghani/10xwebsite/deployments?ref=pre-main&per_page=10\" --jq '.[] | [.id, .environment] | @tsv'; $d; foreach \\($line in $d\\) { $id = \\($line -split \"`t\"\\)[0]; gh api \"repos/ajaysanghani/10xwebsite/deployments/$id/statuses\" --jq '.[0] | .state + \" \" + .environment_url' })",
+      "PowerShell(gh api \"repos/ajaysanghani/10xwebsite/commits/28ebb9b/check-runs\" --jq '.check_runs[] | [.name, .conclusion, .details_url, .output.summary] | @tsv' 2>&1)",
+      "PowerShell(gh api \"repos/ajaysanghani/10xwebsite/commits/28ebb9b/comments\" --jq '.[].body' 2>&1)",
+      "PowerShell(git fetch fork 2>&1)",
+      "PowerShell(git fetch origin 2>&1)",
+      "PowerShell(gh pr list --repo ajaysanghani/10xwebsite --head pre-main --state open)",
+      "PowerShell(gh api repos/10xGrowth/10xwebsite/commits/28ebb9b/statuses --jq '.[].context' 2>&1)",
+      "PowerShell(gh pr list --repo 10xGrowth/10xwebsite --head pre-main --state all --limit 3 2>&1)",
+      "PowerShell(gh pr list --repo ajaysanghani/10xwebsite --state all --limit 3 2>&1)",
+      "PowerShell(gh pr create --repo 10xGrowth/10xwebsite --base main --head pre-main --title \"Add Element 31 partner landing page \\(+ chatbot updates\\)\" --body-file \"C:\\\\Users\\\\ajay\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-ajay-OneDrive-Desktop-Happy-Coder-10xwebsite\\\\e44f2533-7843-4f15-b2e3-b2992cf16a3f\\\\scratchpad\\\\pr-body.md\" 2>&1)",
+      "PowerShell(git ls-files | Where-Object { $_ -notmatch '^apps/\\(sasarjan|sevapremi\\)/' } | Where-Object { $_ -notmatch '\\\\.\\(png|jpg|jpeg|svg|webp|ico|gif|woff2?\\)$' }; \"---\"; git ls-files apps/sasarjan apps/sevapremi | Measure-Object | Select-Object -ExpandProperty Count; Get-ChildItem apps, packages -Directory | Select-Object FullName)",
+      "PowerShell($a = \"apps/10xgrowth\"; git rm -r -q \"$a/src/app/login\" \"$a/src/app/signup\" \"$a/src/app/forgot-password\" \"$a/src/app/reset-password\" \"$a/src/app/dashboard\" \"$a/src/app/profile\" \"$a/src/app/myprofile\" \"$a/src/app/community\" \"$a/src/app/jobs\" \"$a/src/app/problems\" \"$a/src/app/solutions\" \"$a/src/app/chat\" \"$a/src/app/api/billing\" \"$a/src/app/api/chat\" \"$a/src/app/api/newsletter\" \"$a/src/components/dashboard\" \"$a/src/components/ChatWidget.tsx\" \"$a/src/chat-config.ts\" \"$a/src/views/BillingPage.tsx\" \"$a/src/views/DashboardPage.tsx\" \"$a/src/views/ProfilePage.tsx\" \"$a/src/hooks/use-newsletter.ts\" \"$a/scripts\" \"$a/tsc_errors.txt\" \"$a/tsc_output.txt\" \"$a/scratch\"; Remove-Item -Recurse -Force \"$a/src/app/dashboard\",\"$a/src/app/community\",\"$a/scripts\",\"$a/scratch\" -ErrorAction SilentlyContinue; Get-Content \"$a/.env.example\")"
     ]
   }
 }

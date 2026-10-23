@@ -1,14 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-import { api } from "@platform/api-contract";
 import { z } from "zod";
-import { storage } from "@platform/db/server";
+import { contactSchema } from "@/lib/forms";
+import { createNotionSubmission } from "@/lib/notion";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const input = api.contact.submit.input.parse(body);
+    const input = contactSchema.parse(body);
 
-    await storage.createInquiry(input);
+    await createNotionSubmission({
+      type: input.subject || "Contact",
+      name: input.name,
+      email: input.email,
+      phone: input.phone,
+      message: input.message,
+    });
 
     return NextResponse.json({
       message: "Inquiry submitted successfully",

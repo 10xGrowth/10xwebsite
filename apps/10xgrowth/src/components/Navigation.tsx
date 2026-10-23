@@ -2,17 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
 import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { Button } from "@platform/ui/components/button";
-import { Menu, X, User, LogOut } from "lucide-react";
-import { UserMenu, useAuth, useWallet } from "@platform/auth";
-import { getVisibleNavLinks, useAppConfig } from "@platform/config";
-import { useNotifications } from "@platform/community";
-import { Zap } from "lucide-react";
-
-import logoImg from "@/assets/logo.png";
+import { Menu, X } from "lucide-react";
+import { useAppConfig } from "@platform/config";
 
 const darkHeroPages = [
   "/David-Innovation-Strategy-Leadership",
@@ -24,21 +17,15 @@ const darkHeroPages = [
   "/services/performance-marketing",
 ];
 
-function WalletBalance() {
-  const { wallet } = useWallet();
-  return <span>{wallet?.balance ?? 0}</span>;
-}
 export function Navigation() {
   const appConfig = useAppConfig();
-  const navLinks = getVisibleNavLinks(appConfig).map((link) => ({
+  const navLinks = appConfig.navLinks.map((link) => ({
     name: link.label,
     href: link.href,
     type: link.href.startsWith("/#") ? "hash" : "route",
   }));
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const { user } = useAuth();
-  const { unreadCount } = useNotifications();
   const { scrollY } = useScroll();
   const pathname = usePathname();
   const router = useRouter();
@@ -149,32 +136,6 @@ export function Navigation() {
                 </button>
               );
             })}
-
-            {user ? (
-              <div className="flex items-center gap-4">
-                <Link href="/dashboard/billing">
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-xs font-bold border border-primary/20"
-                  >
-                    <Zap size={14} className="fill-primary" />
-                    <WalletBalance />
-                  </motion.div>
-                </Link>
-                <UserMenu 
-                  unreadCount={unreadCount} 
-                  showNotifications={true} 
-                />
-              </div>
-            ) : (
-              <Button
-                onClick={() => router.push("/login")}
-                className="bg-[hsl(var(--orange-action))] hover:bg-[hsl(var(--orange-action))/90] text-white rounded-full px-6 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
-              >
-                Login
-              </Button>
-            )}
           </div>
 
           {/* Mobile Controls */}
@@ -186,14 +147,6 @@ export function Navigation() {
             >
               {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
-            {user && (
-              <div className="relative z-[60]">
-                <UserMenu 
-                  unreadCount={unreadCount} 
-                  showNotifications={true} 
-                />
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -224,19 +177,6 @@ export function Navigation() {
                   </button>
                 );
               })}
-              <div className="pt-2">
-                {!user && (
-                  <Button
-                    onClick={() => {
-                      router.push("/login");
-                      setIsMobileOpen(false);
-                    }}
-                    className="w-full bg-[hsl(var(--orange-action))] text-white rounded-full mt-4"
-                  >
-                    Login
-                  </Button>
-                )}
-              </div>
             </div>
           </motion.div>
         )}
